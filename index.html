@@ -434,6 +434,84 @@ html:has(body.scrolled){background:var(--bg)}
 .rd{animation:rain .9s linear infinite}
 @keyframes rain{from{transform:translate(0,-20px);opacity:0}15%{opacity:.85}to{transform:translate(-18px,190px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.spet.poke svg,.spet.cheer svg,.spet.dizzy svg,.rd{animation:none}.fx{display:none}}
+.iconpick{padding-bottom:14px}
+.icorow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.icopick{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:20px;border:3px solid transparent;scroll-snap-align:start}
+.icopick img{width:64px;height:64px;border-radius:15px;display:block;box-shadow:0 3px 8px -3px rgba(0,0,0,.4)}
+.icopick small{font-size:11.5px;font-weight:800;color:var(--ink2)}
+.icopick.on{border-color:#2fb86a;background:color-mix(in srgb,#2fb86a 14%,var(--surface))}
+
+.ob{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;color:#fff;background:radial-gradient(circle at 12% 6%,rgba(167,139,250,.5),transparent 45%),radial-gradient(circle at 92% 96%,rgba(255,111,181,.35),transparent 45%),linear-gradient(160deg,#1b2a80,#0d4a7a 55%,#0a6a6a);padding:calc(env(safe-area-inset-top) + 12px) max(22px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 16px) max(22px,env(safe-area-inset-left))}
+.obtop{display:flex;align-items:center;gap:10px;min-height:38px}
+.obback{width:30px;height:36px;color:#fff;font-size:30px;line-height:1;opacity:.85}
+.obdots{flex:1;display:flex;gap:6px;justify-content:center}
+.obdots i{width:8px;height:8px;border-radius:5px;background:rgba(255,255,255,.3);transition:all .25s}
+.obdots i.on{width:24px;background:#5ff0c0}
+.obbody{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:12px;padding:6px 0;animation:obin .35s ease}
+@keyframes obin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.obbody>:first-child{margin-top:auto}.obbody>:last-child{margin-bottom:auto}
+.obbody h2{font-size:29px;font-weight:800;line-height:1.1;margin:0;letter-spacing:-.01em}
+.obsub{font-size:16px;line-height:1.4;opacity:.92;margin:0;max-width:330px}
+.obill{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:240px}
+.obsvg{width:100%;max-width:300px}
+.obfoot{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+.obgo{width:100%;max-width:380px;height:54px;border-radius:999px;font-weight:800;font-size:17px;color:#073b2e;background:linear-gradient(#7cf5c8,#3fdba0);box-shadow:0 5px 0 #1f9b72}
+.obgo:active{transform:translateY(3px);box-shadow:0 2px 0 #1f9b72}
+.oblink{height:36px;color:#fff;opacity:.8;font-weight:700;font-size:14px}
+.obc{opacity:0;transform-box:fill-box;transform-origin:center;animation:obleak 3.4s ease-in infinite}
+@keyframes obleak{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-130px) rotate(40deg) scale(1)}}
+.obphone{width:292px;border-radius:30px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);padding:14px;text-align:left}
+.obnotif{display:flex;align-items:center;gap:10px;background:#fff;color:#1d2a2c;border-radius:16px;padding:10px 12px;box-shadow:0 12px 22px -12px rgba(0,0,0,.6);animation:obnotif 4.5s ease infinite}
+.obnotif small{display:block;color:#5b6f72;font-size:12px}.obnotif>b:last-child{margin-left:auto}
+.obni{width:30px;height:30px;border-radius:9px;background:#111;display:grid;place-items:center;flex:none}
+.obni svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes obnotif{0%{opacity:0;transform:translateY(-26px)}12%,55%{opacity:1;transform:none}70%,100%{opacity:0;transform:translateY(8px)}}
+.oblist{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.obrow{display:flex;align-items:center;gap:10px;background:#fff;color:#1d2a2c;border-radius:14px;padding:9px 11px}
+.obrow i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none}
+.obrow i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.obrow span{flex:1}.obrow b{font-size:14px}.obrow small{display:block;font-size:11.5px;color:#5b6f72}
+.obrow.new{animation:obrow 4.5s ease infinite}
+@keyframes obrow{0%,40%{opacity:0;transform:translateY(-14px) scale(.96)}58%,100%{opacity:1;transform:none}}
+.obsee{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border-radius:26px;padding:16px 18px}
+.obdonut{width:138px;height:138px;flex:none;animation:obpop .8s ease both}
+@keyframes obpop{from{opacity:0;transform:rotate(-40deg) scale(.8)}to{opacity:1;transform:none}}
+.obleg{display:flex;flex-direction:column;gap:10px;text-align:left;font-size:14px;font-weight:700}
+.obleg span{display:flex;align-items:center;gap:8px}.obleg i{width:12px;height:12px;border-radius:4px;flex:none}.obleg b{margin-left:auto;padding-left:10px}
+.obchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.obchips span{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13.5px}
+.obcards{position:relative;width:292px;height:216px}
+.obcard{position:absolute;left:0;right:0;border-radius:24px}
+.obcard.c2{top:0;height:150px;transform:rotate(-6deg) translateY(8px);background:linear-gradient(135deg,#ff7eb0,#b69cff);opacity:.9}
+.obcard.c1{top:36px;height:172px;background:linear-gradient(135deg,#0f766e,#14b8a6);padding:16px 18px;text-align:left;box-shadow:0 18px 30px -16px rgba(0,0,0,.7)}
+.obcbank{font-weight:800;font-size:15px;opacity:.95}.obcnum{font-size:20px;font-weight:800;letter-spacing:.06em;margin-top:18px}.obcdue{font-size:13px;font-weight:700;opacity:.9;margin-top:4px}
+.obbar{height:10px;border-radius:6px;background:rgba(0,0,0,.25);margin-top:14px;overflow:hidden}.obbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe08a,#ffc83d);border-radius:6px}
+.obcard small{display:block;font-size:12px;font-weight:700;margin-top:6px;opacity:.95}
+.obmiles{position:absolute;right:-6px;top:14px;background:#ffc83d;color:#5a3600;font-weight:800;font-size:14px;padding:8px 13px;border-radius:999px;box-shadow:0 4px 0 #d58f00;transform:rotate(6deg);animation:obbob 2.4s ease-in-out infinite}
+@keyframes obbob{50%{transform:rotate(6deg) translateY(-6px)}}
+.obgame{width:300px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.obhud{display:flex;gap:8px}
+.obgame .ms{width:100%;text-align:left;color:#1d2a2c;background:#fff}
+.obgame .mmid small{color:#5b6f72}
+.obpick{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.obstage{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,255,255,.2)}
+.obpick h3{margin:6px 0 0;font-size:24px;font-weight:800}
+.obtitle{font-weight:800;font-size:14px;color:#5ff0c0}
+.obblurb{margin:0;font-size:13.5px;line-height:1.3;opacity:.9;max-width:320px}
+.obgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px;width:100%}
+.obp{aspect-ratio:1;border-radius:18px;display:grid;place-items:center;border:3px solid transparent;opacity:.78}
+.obp.on{border-color:#5ff0c0;opacity:1;transform:scale(1.06);box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+.obp svg{width:90%;height:90%}
+.obname{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;text-align:left;width:100%;margin-top:6px;opacity:.95}
+.obname input{height:42px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:0 14px}
+.obicon{border-radius:26px;box-shadow:0 14px 28px -12px rgba(0,0,0,.7);animation:obpop .6s ease both}
+.obsteps{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;font-size:15.5px}
+.obsteps li{display:flex;align-items:center;gap:12px}
+.obsteps .sic{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.obsteps .sic svg{width:20px;height:20px;fill:none;stroke:#5ff0c0;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.obsmall{font-size:13px;opacity:.8;margin:6px 0 0;max-width:300px}
+@media (max-height:700px){.obill{min-height:200px}.obbody h2{font-size:25px}.obstage{width:96px;height:96px}.obstage svg{width:84px;height:84px}.obblurb{display:none}}
+@media (prefers-reduced-motion:reduce){.obbody,.obc,.obnotif,.obrow.new,.obdonut,.obmiles,.obicon{animation:none}.obnotif,.obrow.new{opacity:1}}
 </style>
 </head>
 <body>
@@ -567,11 +645,11 @@ var MIN_BACKEND='2026.12.18';
 function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
 function oldScriptNote(){return (window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'';}
 function viewOv(x){
-  if(!D.rows.length)return '<main>'+oldScriptNote()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
+  if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
-  return '<main>'+oldScriptNote()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+  return '<main>'+oldScriptNote()+iconCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
 
@@ -1001,6 +1079,8 @@ function wireMo(){
   var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
   var bd=$('#buddy');if(bd)bd.onclick=pokeBuddy;
   var bpl=$('#bplate');if(bpl)bpl.onclick=openBuddy;
+  document.querySelectorAll('[data-icon]').forEach(function(b){b.onclick=function(){try{localStorage.setItem('fh_icon',b.dataset.icon);}catch(e){}applyIcon(b.dataset.icon);render();};});
+  var ih=$('#iconHide');if(ih)ih.onclick=function(){try{localStorage.setItem('fh_iconhide','1');}catch(e){}render();};
   var hl=$('#hLv');if(hl)hl.onclick=openBuddy;
   var hc=$('#hCoin');if(hc)hc.onclick=function(){openShop();};
   var hs=$('#hStreak');if(hs)hs.onclick=function(){var n=streak();toast(n+(n===1?' day':' days')+' in a row. Open the app every day to keep your streak.');};
@@ -1305,10 +1385,11 @@ function openProfile(){
     '<p>'+esc(P.blurb)+'</p><ul class="facts">'+pr.facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'+vibe+
     '<div class="tipbox"><b>Buddy tip</b><br>'+esc(P.tip)+'</div></div>'+
     '<h4>Achievements</h4><div class="achs">'+ach+'</div>'+
-    '<h4>How to earn XP</h4><p class="fine" style="margin-left:0">Open the app each day (+10), no-spend days (+15), confirm a payment in Review (+5), mark a card paid (+40), get a split bill paid back (+25). Every 2 XP is also 1 coin, and daily missions pay extra coins. Spend coins in the shop on hats, glasses and new scenes.</p>'+
+    '<h4>How to earn XP</h4><p class="fine" style="margin-left:0">Open the app each day (+10), no-spend days (+15), confirm a payment in Review (+5), mark a card paid (+40), get a split bill paid back (+25). Every 2 XP is also 1 coin, and daily missions pay extra coins. Spend coins in the shop on hats, glasses and new scenes.</p><h4>Home Screen icon</h4><p class="fine" style="margin-left:0">To change your app icon, delete the app from your Home Screen, open your link in Safari again, pick an icon on the Home tab and tap Share, Add to Home Screen.</p><button class="btn" id="bintro" style="margin-top:8px">Replay the intro</button>'+
     '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="brn">Rename</button><button class="btn" id="bshop">Shop</button><button class="btn pri" id="bok">Done</button></div>',function(){
       $('#bok').onclick=closeSheet;
       $('#bshop').onclick=function(){openShop();};
+      $('#bintro').onclick=function(){closeSheet();OB={step:0,sel:BUDDY.pet||'bao',nick:'',replay:true};openIntro();};
       $('#brn').onclick=function(){var n=prompt('New name for your buddy',BUDDY.nick||P.name);if(n){BUDDY.nick=n.trim().slice(0,16);saveBuddy();closeSheet();render();}};
     });
 }
@@ -1390,6 +1471,117 @@ function stageHtml(){
     msg=e.ready?'Something is wiggling in there...':'Keep tracking and I will hatch into a buddy that matches how you spend.';
   }
   return '<div class="stage"><button class="spet" id="buddy" aria-label="Poke your buddy">'+pet+'</button><div class="sbub">'+msg+'</div><button class="nameplate" id="bplate" aria-label="Open buddy profile">'+plate+'</button></div>';
+}
+/* ---- onboarding: a short story, then choose your buddy, then add to Home Screen ---- */
+var OBS=['leak','auto','see','cards','game','choose','add'],OB=null;
+var SHARE_IC='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function obRow(ic,col,t,s,a,cls){return '<div class="obrow '+(cls||'')+'"><i style="background:'+col+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[ic]+'"/></svg></i><span><b>'+t+'</b><small>'+s+'</small></span><b>'+a+'</b></div>';}
+function obIllo(k){
+  if(k==='leak'){
+    var cs='';[[-80,0],[-40,.7],[0,1.4],[40,.35],[80,1.05]].forEach(function(c){cs+='<g class="obc" style="--dx:'+c[0]+'px;animation-delay:'+c[1]+'s"><circle cx="150" cy="120" r="15" fill="#ffc83d" stroke="#e39a00" stroke-width="3"/><text x="150" y="126" text-anchor="middle" font-size="17" font-weight="900" fill="#b87400" font-family="Arial,sans-serif">$</text></g>';});
+    return '<svg viewBox="0 0 300 220" class="obsvg" aria-hidden="true"><ellipse cx="150" cy="200" rx="90" ry="10" fill="#000" opacity=".22"/>'+cs+'<rect x="86" y="112" width="128" height="86" rx="22" fill="#f2a93b"/><path d="M86 136h128" stroke="#d98e1f" stroke-width="4"/><rect x="168" y="146" width="52" height="32" rx="15" fill="#ffd36b" stroke="#d98e1f" stroke-width="4"/><circle cx="188" cy="162" r="5.5" fill="#b87400"/></svg>';
+  }
+  if(k==='auto')return '<div class="obphone"><div class="obnotif"><span class="obni">'+TICK+'</span><span><b>Apple Pay</b><small>Toast Box</small></span><b>S$9.40</b></div><div class="oblist">'+
+    obRow('food','#ff7a3d','Toast Box','Food &amp; dining','S$9.40','new')+obRow('bus','#3b82f6','SimplyGo','Transport','S$1.92')+obRow('cart','#16a34a','FairPrice','Groceries','S$54.20')+'</div></div>';
+  if(k==='see'){
+    var seg=[[27,'#ff8fa3'],[22,'#ffc83d'],[20,'#5ff0c0'],[16,'#7fd1ff'],[15,'#b69cff']],cum=0,C=339.3,arcs='';
+    seg.forEach(function(s){var l=C*s[0]/100;arcs+='<circle cx="80" cy="80" r="54" fill="none" stroke="'+s[1]+'" stroke-width="24" stroke-dasharray="'+(l-3).toFixed(1)+' '+C+'" stroke-dashoffset="'+(-cum).toFixed(1)+'" transform="rotate(-90 80 80)"/>';cum+=l;});
+    return '<div class="obsee"><svg viewBox="0 0 160 160" class="obdonut" aria-hidden="true">'+arcs+'<text x="80" y="76" text-anchor="middle" font-size="11" fill="#fff" opacity=".75" font-family="Arial,sans-serif">Spent</text><text x="80" y="96" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Arial,sans-serif">315</text></svg>'+
+      '<div class="obleg"><span><i style="background:#ff8fa3"></i>Shopping<b>27%</b></span><span><i style="background:#ffc83d"></i>Groceries<b>22%</b></span><span><i style="background:#5ff0c0"></i>Food<b>20%</b></span></div></div>'+
+      '<div class="obchips"><span>Split a bill</span><span>Friends paid you back</span></div>';
+  }
+  if(k==='cards')return '<div class="obcards"><div class="obcard c2"></div><div class="obcard c1"><div class="obcbank">Your card</div><div class="obcnum">\u2022\u2022\u2022\u2022 1234</div><div class="obcdue">Pay by 12 Jan</div><div class="obbar"><i style="width:62%"></i></div><small>S$372 of S$600 earning 4 mpd</small></div><span class="obmiles">+72 miles</span></div>';
+  if(k==='game')return '<div class="obgame"><div class="obhud"><span class="hp">'+FLAME+'<b>5</b></span><span class="hp">'+COIN+'<b>120</b></span></div><div class="obpet">'+petSvg('bao',130,'bob',{hat:'party'})+'</div>'+
+    '<div class="ms" style="--tint:#3fae5a"><span class="mic"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span><span class="mmid"><b>Clear your Review list</b><small>All clear</small></span><span class="claim">'+COIN+'+10</span></div></div>';
+  return '';
+}
+function obText(k){return {
+  leak:['Money slips away quietly','Coffee, the MRT, a PayNow here and there. By month end it is hard to say where it all went.'],
+  auto:['Payments log themselves','Apple Pay, PayNow and bank alerts land here on their own, already sorted into categories.'],
+  see:['See where it goes','Spot patterns, split big bills with friends and get reminded when someone has not paid you back.'],
+  cards:['Every card in one place','Due dates, spending caps and miles for each card, plus a nudge when another card would earn more.'],
+  game:['Make it a game','Open the app, clear your list and stay under budget to earn coins, keep a streak and dress up your buddy.'],
+  choose:['Choose your buddy',''],
+  add:['Take it with you','Add the app to your Home Screen so your buddy is one tap away.']}[k];}
+function obChoose(){
+  var P=PETS[OB.sel],keys=Object.keys(PETS);
+  var grid=keys.map(function(k){return '<button class="obp'+(k===OB.sel?' on':'')+'" data-pk="'+k+'" aria-label="'+esc(PETS[k].name)+'" style="background:'+PETS[k].bg+'">'+petSvg(k,56,'',null)+'</button>';}).join('');
+  return '<div class="obpick"><div class="obstage" style="background:'+P.bg+'">'+petSvg(OB.sel,130,'bob',null)+'</div><h3>'+esc(P.name)+'</h3><div class="obtitle">'+esc(P.title)+'</div><p class="obblurb">'+esc(P.blurb)+'</p><div class="obgrid">'+grid+'</div>'+
+    '<label class="obname">Name your buddy<input id="obnm" maxlength="16" value="'+esc(OB.nick||P.name)+'"></label></div>';
+}
+function obAdd(){
+  var P=PETS[OB.sel],nm=esc(BUDDY.nick||OB.nick||P.name);
+  if(isStandalone())return '<img class="obicon" src="icon-'+OB.sel+'.png" alt="" width="112" height="112"><p class="obsub">You are all set. '+nm+' is on your Home Screen.</p>';
+  return '<img class="obicon" src="icon-'+OB.sel+'.png" alt="" width="112" height="112"><ol class="obsteps"><li><span class="sic">'+SHARE_IC+'</span><div>Tap <b>Share</b> in Safari</div></li><li><span class="sic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><div>Tap <b>Add to Home Screen</b></div></li><li><span class="sic">'+TICK+'</span><div>Keep <b>Open as Web App</b> on, then tap <b>Add</b></div></li></ol><p class="obsmall">The icon is '+nm+'. You can change it later from the buddy profile.</p>';
+}
+function obRender(){
+  var o=$('#ob');if(!o)return;
+  var steps=OB.replay?5:OBS.length,k=OBS[OB.step],t=obText(k),last=OB.step===steps-1;
+  var dots='';for(var i=0;i<steps;i++)dots+='<i'+(i===OB.step?' class="on"':'')+'></i>';
+  var body=(k==='choose'||k==='add')?'':'<div class="obill">'+obIllo(k)+'</div>';
+  if(k==='choose')body=obChoose();if(k==='add')body='<div class="obill">'+obAdd()+'</div>';
+  var go=k==='choose'?'Choose '+esc(PETS[OB.sel].name):last?(OB.replay?'Done':'Start my journey'):'Next';
+  var link=(OB.step<5&&!OB.replay)?'<button class="oblink" id="obskip">Skip the story</button>':(k==='choose'?'<button class="oblink" id="oblater">Decide later</button>':'');
+  o.innerHTML='<div class="obtop"><button class="obback" id="obback" aria-label="Back"'+(OB.step===0||k==='add'?' style="visibility:hidden"':'')+'>\u2039</button><div class="obdots" aria-hidden="true">'+dots+'</div><span style="width:30px"></span></div>'+
+    '<div class="obbody" id="obbody">'+(k==='choose'?'':'<h2>'+esc(t[0])+'</h2>'+(k==='add'?'':'<p class="obsub">'+esc(t[1])+'</p>'))+body+(k==='choose'?'':'')+'</div>'+
+    '<div class="obfoot"><button class="obgo" id="obgo">'+go+'</button>'+link+'</div>';
+  if(k==='choose'){var b=$('#obbody');b.insertAdjacentHTML('afterbegin','<h2>'+esc(t[0])+'</h2>');}
+  if(k==='add'){var b2=$('#obbody');var h=b2.querySelector('h2');if(h)h.insertAdjacentHTML('afterend','<p class="obsub">'+esc(t[1])+'</p>');}
+  $('#obgo').onclick=obNext;
+  var bk=$('#obback');if(bk)bk.onclick=function(){if(OB.step>0){OB.step--;obRender();}};
+  var sk=$('#obskip');if(sk)sk.onclick=function(){OB.step=5;obRender();};
+  var lt=$('#oblater');if(lt)lt.onclick=function(){obClose(true);};
+  o.querySelectorAll('[data-pk]').forEach(function(b){b.onclick=function(){var cur=$('#obnm').value.trim();OB.nick=(!cur||cur===PETS[OB.sel].name)?'':cur;OB.sel=b.dataset.pk;obRender();};});
+}
+function obNext(){
+  var k=OBS[OB.step];
+  if(k==='choose'){
+    var P=PETS[OB.sel],nm=($('#obnm').value.trim()||P.name).slice(0,16);
+    BUDDY.pet=OB.sel;BUDDY.nick=nm;BUDDY.hatched=Date.now();BUDDY.started=BUDDY.started||Date.now();saveBuddy();
+    try{localStorage.setItem('fh_icon',OB.sel);}catch(e){}applyIcon(OB.sel);render();
+    OB.step=6;obRender();return;
+  }
+  var steps=OB.replay?5:OBS.length;
+  if(OB.step>=steps-1){obClose(true);return;}
+  OB.step++;obRender();
+}
+function obClose(done){
+  var o=$('#ob');if(o&&o.parentNode)o.parentNode.removeChild(o);document.body.style.overflow='';
+  if(done&&!OB.replay&&!BUDDY.onboarded){BUDDY.onboarded=true;saveBuddy();}
+  render();
+  if(done&&!OB.replay&&BUDDY.pet)toast((BUDDY.nick||'Your buddy')+' is ready. Let\'s go!');
+}
+function openIntro(){
+  var o=$('#ob');if(!o){o=document.createElement('div');o.id='ob';o.className='ob';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Welcome to FinancialHub');document.body.appendChild(o);}
+  document.body.style.overflow='hidden';
+  var x0=null;
+  o.ontouchstart=function(e){x0=e.touches[0].clientX;};
+  o.ontouchend=function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;var k=OBS[OB.step];if(k==='choose'||k==='add')return;
+    if(dx<-60&&OB.step<4)obNext();else if(dx>60&&OB.step>0){OB.step--;obRender();}};
+  obRender();
+}
+function maybeIntro(){
+  if(BUDDY.onboarded||location.hostname.indexOf('google')>=0)return;
+  var has=BUDDY.pet&&PETS[BUDDY.pet];
+  OB={step:has?6:0,sel:has?BUDDY.pet:'bao',nick:has?(BUDDY.nick||''):'',replay:false};
+  openIntro();
+}
+
+/* app icon picker: iPhone reads the icon at the moment of Add to Home Screen, so we set it before that */
+function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function curIcon(){var k=lsGet('fh_icon');return k||((BUDDY.pet&&PETS[BUDDY.pet])?BUDDY.pet:'bao');}
+function applyIcon(k){
+  var l=document.querySelector('link[rel="apple-touch-icon"]');
+  if(!l){l=document.createElement('link');l.rel='apple-touch-icon';document.head.appendChild(l);}
+  l.href='icon-'+k+'.png';
+}
+function iconCard(){
+  if(D.offset!==0||isStandalone()||lsGet('fh_iconhide')||location.hostname.indexOf('google')>=0)return '';
+  var sel=curIcon();applyIcon(sel);
+  var keys=['bao','glimmer','wanderfin','milo','pip','nibble','hoot','kaleido','egg'];
+  var th=keys.map(function(k){return '<button class="icopick'+(k===sel?' on':'')+'" data-icon="'+k+'" aria-label="'+(PETS[k]?PETS[k].name:'Egg')+'"><img src="icon-'+k+'.png" alt="" width="64" height="64"><small>'+(PETS[k]?PETS[k].name:'Egg')+'</small></button>';}).join('');
+  return '<div class="card iconpick"><h2>Pick your app icon</h2><p class="fine" style="margin:0 0 10px">Choose the character you like, then tap Share and Add to Home Screen. You get the icon you picked.</p><div class="icorow">'+th+'</div><button class="mgo" id="iconHide" style="margin-top:12px;background:var(--bg);color:var(--ink2);box-shadow:none">Hide this</button></div>';
 }
 function coins(G){return Math.max(0,Math.floor(G.xp/2)+(BUDDY.bonus||0)-(BUDDY.spent||0));}
 function syncChrome(t){
@@ -1654,17 +1846,17 @@ function del(){
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){state.tab=b.dataset.tab;state.cat='All';render();window.scrollTo(0,0);};});
 
 if(BOOT.error||!D){$('#app').innerHTML='<main><div class="card"><h2>Could not load</h2><p>'+esc(BOOT.error||'No data')+'</p></div></main>';}
-else render();
+else{render();maybeIntro();}
 };
 </script>
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.18-1856'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.18-1925'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1856')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1925')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
