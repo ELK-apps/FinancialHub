@@ -265,6 +265,45 @@ nav .in{max-width:640px}
 nav button{font-size:10.5px}
 @media (min-width:720px){.cgrid{grid-template-columns:1fr 1fr;align-items:start}}
 @media (min-width:1000px){.cgrid{grid-template-columns:1fr 1fr 1fr}}
+.buddy{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--bb);border-radius:24px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);color:#1d2a2c}
+.bpet{flex:none;display:grid;place-items:center}
+.bmid{flex:1;min-width:0;display:flex;flex-direction:column}
+.bname{font-size:19px;font-weight:800;color:var(--bi);line-height:1.15}
+.btitle{font-size:12.5px;color:#4d6468;font-weight:600}
+.bubble{position:relative;background:#fff;border-radius:14px;padding:8px 11px;font-size:13px;margin:8px 0;color:#2b3a3c;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.bubble::before{content:"";position:absolute;left:-6px;top:12px;border:6px solid transparent;border-right-color:#fff;border-left:0}
+.xpbar{height:8px;border-radius:5px;background:rgba(255,255,255,.75);overflow:hidden}
+.xpbar div{height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb347,#ff6f61)}
+.bmeta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#4d6468;margin-top:5px;gap:6px}
+.bmeta b{color:#c2410c;display:inline-flex;align-items:center;gap:3px}
+.flame{width:16px;height:16px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pet.bob{animation:bob 3s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.pet.wobble{animation:wobble 1.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes shake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.05)}75%{transform:rotate(-8deg)}}
+.pet.shake{animation:shake .4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes pop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.pet.pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
+.hatch{text-align:center;position:relative}
+.hatch h3{font-size:24px;margin:10px 0 2px}
+.htitle{font-weight:700;font-size:14px}
+.hatch p{color:var(--ink2);font-size:14px}
+.reveal{display:inline-grid;place-items:center;border-radius:50%;padding:12px;margin-top:6px}
+.facts{text-align:left;margin:8px 0;padding-left:20px;font-size:13.5px;color:var(--ink)}
+.facts li{margin:4px 0}
+.tipbox{background:var(--bg);border-radius:14px;padding:12px;font-size:13px;text-align:left;margin-top:12px}
+.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ach{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center;opacity:.6}
+.ach.on{opacity:1;background:color-mix(in srgb,#ffc83d 22%,var(--surface))}
+.aic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px;background:var(--rest)}
+.ach.on .aic{background:linear-gradient(135deg,#ffc83d,#ff8a3d)}
+.aic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ach b{display:block;font-size:12px}.ach small{font-size:10.5px;color:var(--ink3)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;height:260px}
+.confetti i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{top:260px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pet.bob,.pet.wobble,.pet.shake,.pet.pop,.confetti i{animation:none}}
 .loading{text-align:center;color:var(--ink3);padding:120px 20px}
 .setup{padding:calc(40px + env(safe-area-inset-top)) 20px;max-width:560px;margin:0 auto}
 .setup label{display:block;font-size:13px;color:var(--ink2);margin:14px 0 6px}
@@ -396,13 +435,16 @@ function rowHtml(r){
   return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split, paid S$'+money(r.a):'')+'</div></span><span class="a num">S$'+money(mine(r))+'</span></button>';
 }
 
+var MIN_BACKEND='2026.12.18';
+function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
+function oldScriptNote(){return (window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'';}
 function viewOv(x){
-  if(!D.rows.length)return '<main><div class="card empty">No payments in '+esc(D.label)+' yet.</div></main>';
+  if(!D.rows.length)return '<main>'+oldScriptNote()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as she pays with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
-  return '<main>'+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
-    '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div></main>';
+  return '<main>'+oldScriptNote()+buddyCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+    '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
 
 function viewTx(){
@@ -456,14 +498,7 @@ var RULES = {
   citi_rewards:{label:'Citi Rewards',base:0.4,bonus:4,cycle:'statement',excl:NO_EARN,buckets:[
     {k:'bonus',name:'Online and fashion',cap:1000,test:function(t){return (t.ch==='online'&&t.c!=='Travel'&&!transit(t))||(t.c==='Shopping'&&FASHION_RE.test(t.m||''));}}]}
 };
-var DEFAULT_CARDS = [
-  {id:'ocbc_frank',product:'none',bank:'OCBC',name:'OCBC FRANK Debit',match:'2207',debit:true},
-  {id:'uob_ladies',product:'uob_ladies',bank:'UOB',name:"UOB Lady's Card",match:'',ladiesCat:'Dining'},
-  {id:'uob_pref',product:'uob_pref',bank:'UOB',name:'UOB Preferred Visa',match:'0254'},
-  {id:'dbs_wwmc',product:'dbs_wwmc',bank:'DBS',name:"DBS Woman's World",match:'9425'},
-  {id:'citi_rewards',product:'citi_rewards',bank:'Citi',name:'Citi Rewards',match:'7458'},
-  {id:'trust',product:'none',bank:'Trust',name:'Trust Card',match:'trust',debit:true}
-];
+var DEFAULT_CARDS = [];   // cards are added as they are spotted in payments, or with Add a card
 var CARDS = (SET.cards && SET.cards.length) ? SET.cards : JSON.parse(JSON.stringify(DEFAULT_CARDS));
 var INCOME = SET.income || {salary:0, extras:[]};
 if(!INCOME.extras)INCOME.extras=[];
@@ -589,13 +624,16 @@ function unknownCards(){
   (D.ext||[]).forEach(function(r){
     var s=String(r.s||''),key,label,bank,last4='',wallet='';
     var m=s.match(/\b(OCBC|UOB|DBS|Citi) card (\d{4})\b/i);
-    if(m){
+    if(!m&&/trust card/i.test(s)){
+      if(CARDS.some(function(c){return parts(c.match).some(function(x){return s.toLowerCase().indexOf(x)>=0;});}))return;
+      key='Trust-card';label='Trust card';bank='Trust';last4='trust card';
+    }else if(m){
       if(CARDS.some(function(c){return parts(c.match).indexOf(m[2])>=0;}))return;
       bank=BANKN[m[1].toUpperCase()]||m[1];key=bank+'-'+m[2];label=bank+' card ending '+m[2];last4=m[2];
     }else{
       var w=s.match(/^Apple Pay: (.+)$/);
       if(!w||/ card \d{4}|trust card/i.test(w[1]))return;
-      wallet=w[1].trim();
+      wallet=w[1].trim();if(!wallet)return;
       if(CARDS.some(function(c){return parts(c.wallet).indexOf(wallet.toLowerCase())>=0;}))return;
       key='W-'+wallet;label=wallet+' (Apple Pay)';bank=guessBank(wallet);
     }
@@ -624,12 +662,13 @@ function openNewCard(key){
   var h='<h3>'+esc(u.label)+'</h3><div class="meta">'+u.n+' payment'+(u.n>1?'s':'')+' this month and last, S$'+money(u.amt)+'</div>'+
     '<label class="fld">Which card is this?<select id="nw"><option value="new">A card not in the app yet</option>'+opts+'</select></label>'+
     '<div id="nwnew"><label class="fld">Card name<input id="nn" value="'+esc(u.wallet||u.bank+' card')+'"></label>'+
-    '<label class="fld">Type<select id="np">'+productOptions('flat')+'</select></label>'+
+    '<label class="fld">Type<select id="np">'+productOptions(u.bank==='Trust'?'none':'flat')+'</select></label>'+
     '<label class="fld" id="nrw">Miles per S$<input id="nr" type="number" inputmode="decimal" step="0.1" value="1.2"></label></div>'+
     '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="nig">Ignore</button><button class="btn pri" id="nsave">Save</button></div>';
   openCustom(h,function(){
     function sync(){$('#nwnew').style.display=$('#nw').value==='new'?'':'none';$('#nrw').style.display=$('#np').value==='flat'?'':'none';}
-    $('#nw').onchange=sync;$('#np').onchange=sync;
+    var touched=false;$('#nn').oninput=function(){touched=true;};
+    $('#nw').onchange=sync;$('#np').onchange=function(){sync();var k=$('#np').value;if(!touched&&k!=='none'&&k!=='flat')$('#nn').value=RULES[k].label;};
     var blank=same.filter(function(c){return !parts(c.match).length&&!parts(c.wallet).length&&c.product!=='none';});if(u.last4&&blank.length===1){$('#nw').value=blank[0].id;}
     sync();
     $('#nig').onclick=function(){
@@ -645,7 +684,7 @@ function openNewCard(key){
         CARDS.push(c);
       }else{
         c=CARDS.filter(function(x){return x.id===v;})[0];
-        if(u.last4)c.match=parts(c.match).concat([u.last4]).join(',');
+        if(u.last4)c.match=parts(c.match).concat([u.last4.toLowerCase()]).join(',');
         if(u.wallet)c.wallet=parts(c.wallet).concat([u.wallet.toLowerCase()]).join(',');
       }
       closeSheet();saveCards('Card linked. Its payments now count for miles.');
@@ -776,8 +815,9 @@ function viewCards(){
     :'<p class="fine" style="margin-left:0">No better card found for this month\'s payments so far.</p>')+
     (A.gapSpend>0?'<div class="note" style="margin:12px 0 0">S$'+money(A.gapSpend)+' this month went on cards that earn no miles ('+esc(A.gapCards.join(', '))+'). Your miles cards would have earned about <b class="num">'+money(A.gapMiles,0)+' miles</b> on it.</div>':'')+
     (A.unlinked?'<p class="fine" style="margin-left:0">'+A.unlinked+' phone tap'+(A.unlinked>1?'s are':' is')+' not linked to a card yet. They link when the bank\'s SMS for the same payment arrives.</p>':'');
+  if(!CARDS.length)tiles='<div class="card empty" style="text-align:left;padding:18px"><b>No cards yet.</b><br>Cards are added as she uses them: when a payment from a new card arrives, it appears under New card spotted. You can also add one now.</div>';
   return topbar('Cards','What you owe, when to pay, and how to earn more miles')+'<main>'+alertsHtml()+newCardsHtml()+sum+
-    '<div class="sec">Your cards</div><div class="cgrid">'+tiles+'</div>'+
+    '<div class="sec hrow" style="margin-bottom:10px"><span>Your cards</span><button class="eye" id="addcard">+ Add a card</button></div><div class="cgrid">'+tiles+'</div>'+
     '<div class="sec">How you used them</div><div class="cols">'+across+score+'</div>'+
     '<div class="sec">Optimise</div><div class="cols"><div class="card"><h2>Best card right now</h2>'+best+'</div><div class="card"><h2>Missed miles</h2>'+misses+'</div></div>'+
     '<p class="fine">Miles are estimates from each card\'s published rules (checked Dec 2026). Banks round in S$5 blocks and decide by merchant code, so their figure may differ slightly. Tap a card to edit it.</p></main>';
@@ -808,7 +848,30 @@ function incomeInfo(mk){
   return {total:sal+extra,how:sal?'Using the salary you entered until it arrives.':''};
 }
 
+function openAddCard(){
+  var banks=Object.keys(BANKC);
+  var h='<h3>Add a card</h3><div class="meta">Payments are linked to it by the last 4 digits in bank messages.</div>'+
+    '<label class="fld">Bank<select id="ab">'+banks.map(function(b){return '<option>'+esc(b)+'</option>';}).join('')+'</select></label>'+
+    '<label class="fld">Type<select id="ap">'+productOptions('flat')+'</select></label>'+
+    '<label class="fld">Card name<input id="an" placeholder="e.g. UOB Lady\'s Card"></label>'+
+    '<div class="two"><label class="fld">Last 4 digits<input id="al" inputmode="numeric" maxlength="4"></label><label class="fld" id="arw">Miles per S$<input id="ar" type="number" step="0.1" inputmode="decimal" value="1.2"></label></div>'+
+    '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="ac">Cancel</button><button class="btn pri" id="asave">Add card</button></div>';
+  openCustom(h,function(){
+    var touched=false;$('#an').oninput=function(){touched=true;};
+    function sync(){var k=$('#ap').value;$('#arw').style.visibility=k==='flat'?'visible':'hidden';if(!touched)$('#an').value=(k==='none'||k==='flat')?$('#ab').value+' card':RULES[k].label;}
+    $('#ap').onchange=sync;$('#ab').onchange=sync;sync();
+    $('#ac').onclick=closeSheet;
+    $('#asave').onclick=function(){
+      var k=$('#ap').value,c={id:'c'+Date.now(),product:k,bank:$('#ab').value,name:$('#an').value.trim()||$('#ab').value+' card',match:$('#al').value.trim(),debit:k==='none'};
+      if(k==='flat')c.baseRate=Number($('#ar').value)||0;
+      if(k==='uob_ladies')c.ladiesCat='Dining';
+      CARDS.push(c);closeSheet();saveCards('Card added');
+    };
+  });
+}
 function wireMo(){
+  var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
+  var bd=$('#buddy');if(bd)bd.onclick=openBuddy;
   var e=$('#eye');if(e)e.onclick=function(){state.showInc=!state.showInc;render();};
   var ei=$('#editInc');if(ei)ei.onclick=openIncome;
   document.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){openCard(b.dataset.card);};});
@@ -889,6 +952,230 @@ function openIncome(){
       .catch(function(e){INCOME=JSON.parse(snap);render();toast('Could not save: '+(e.message||e),true);});
     };
   });
+}
+
+/* ================= Buddy: egg that hatches into a spending-personality creature ================= */
+function petEyes(x1,x2,y,r,col){r=r||5;col=col||'#2b2b3a';
+  return '<ellipse cx="'+x1+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.15)+'" fill="'+col+'"/><ellipse cx="'+x2+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.15)+'" fill="'+col+'"/>'+
+    '<circle cx="'+(x1+r*0.35)+'" cy="'+(y-r*0.45)+'" r="'+(r*0.38)+'" fill="#fff"/><circle cx="'+(x2+r*0.35)+'" cy="'+(y-r*0.45)+'" r="'+(r*0.38)+'" fill="#fff"/>';}
+function petBlush(x1,x2,y){return '<ellipse cx="'+x1+'" cy="'+y+'" rx="6" ry="3.5" fill="#ff8fa3" opacity=".55"/><ellipse cx="'+x2+'" cy="'+y+'" rx="6" ry="3.5" fill="#ff8fa3" opacity=".55"/>';}
+function petSmile(x,y,w){w=w||5;return '<path d="M'+(x-w)+' '+y+' Q'+x+' '+(y+w)+' '+(x+w)+' '+y+'" fill="none" stroke="#2b2b3a" stroke-width="2.2" stroke-linecap="round"/>';}
+function petShadow(){return '<ellipse cx="60" cy="110" rx="30" ry="5" fill="#000" opacity=".08"/>';}
+var PETS={
+  bao:{name:'Bao',title:'The Social Foodie',bg:'#ffe3cf',ink:'#a24b16',
+    blurb:'Good food tastes better with company. Your buddy loves long dinners, group chats about where to eat, and being the one who books the table.',
+    tip:'Put dining on your best dining card and split bills in the app so friends paying you back is tracked for you.',
+    svg:function(){return petShadow()+
+      '<path d="M58 14c4 4-4 7 0 11M66 12c4 4-4 7 0 11" fill="none" stroke="#e8b48f" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>'+
+      '<path d="M18 80C18 48 38 30 60 30s42 18 42 50c0 16-18 24-42 24S18 96 18 80z" fill="#fff8ef" stroke="#ecd5bb" stroke-width="2.5"/>'+
+      '<path d="M50 36q10-12 20 0M54 34q6-6 12 0" fill="none" stroke="#e2c4a2" stroke-width="2.5" stroke-linecap="round"/>'+
+      petEyes(47,73,66,5)+petBlush(38,82,76)+petSmile(60,76,5)+
+      '<path d="M92 44l14 54M98 42l12 52" stroke="#b5703c" stroke-width="3.5" stroke-linecap="round"/>';}},
+  glimmer:{name:'Glimmer',title:'The Treasure Hunter',bg:'#e4e6ff',ink:'#3a3f8f',
+    blurb:'You spot a good find from a mile away. Your buddy collects shiny things, knows every sale date, and has a soft spot for a well-timed parcel.',
+    tip:'Online shopping earns 4 mpd on the right card. Check the Cards tab before checkout.',
+    svg:function(){return petShadow()+
+      '<path d="M86 80l22 10-20 4z" fill="#2d3263"/><path d="M52 40q4-16 16-8q-8 0-10 10z" fill="#2f3570"/>'+
+      '<ellipse cx="60" cy="70" rx="36" ry="34" fill="#2f3570"/>'+
+      '<ellipse cx="60" cy="84" rx="22" ry="18" fill="#fff"/>'+
+      '<path d="M26 70q-8 14 6 26q4-14 0-26z" fill="#4fb3c9"/>'+
+      '<circle cx="47" cy="60" r="9" fill="#fff"/><circle cx="73" cy="60" r="9" fill="#fff"/>'+petEyes(48,74,61,4.5)+
+      '<path d="M55 69h10l-5 7z" fill="#f5a623"/>'+
+      '<rect x="78" y="82" width="22" height="20" rx="4" fill="#ff7eb0"/><path d="M83 83q6-10 12 0" fill="none" stroke="#e05592" stroke-width="2.5"/>'+
+      '<path d="M98 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffc83d"/>';}},
+  wanderfin:{name:'Wanderfin',title:'The Explorer',bg:'#d9f1ff',ink:'#155e8a',
+    blurb:'Your passport is never far. Your buddy plans the next trip on the way home from the last one and always knows the exchange rate.',
+    tip:'Overseas, compare 4 mpd against the 3.25% FX fee. Trust has no FX fee for small spends.',
+    svg:function(){return petShadow()+
+      '<ellipse cx="44" cy="106" rx="9" ry="4" fill="#f59e2b"/><ellipse cx="76" cy="106" rx="9" ry="4" fill="#f59e2b"/>'+
+      '<ellipse cx="60" cy="68" rx="34" ry="40" fill="#263247"/>'+
+      '<ellipse cx="60" cy="76" rx="24" ry="30" fill="#fff"/>'+
+      '<path d="M26 66q-12 16-2 30q6-12 4-30z" fill="#263247"/>'+
+      petEyes(50,70,60,4.5)+'<path d="M56 67h8l-4 6z" fill="#f59e2b"/>'+petBlush(42,78,70)+
+      '<path d="M34 44q26-14 52 0l-2 6q-24-10-48 0z" fill="#e2463b"/>'+
+      '<rect x="84" y="80" width="26" height="22" rx="4" fill="#ffb648"/><rect x="92" y="75" width="10" height="6" rx="2" fill="none" stroke="#c07e17" stroke-width="2.5"/>'+
+      '<circle cx="92" cy="90" r="3" fill="#fff"/><path d="M98 88h8M98 93h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';}},
+  milo:{name:'Milo',title:'The Miles Maximiser',bg:'#fff0d6',ink:'#9a5a00',
+    blurb:'Every dollar works twice. Your buddy knows which card to tap for what, keeps an eye on bonus caps, and dreams in award seats.',
+    tip:'Keep your card score above 85 and the miles add up to a free flight surprisingly fast.',
+    svg:function(){return petShadow()+
+      '<path d="M88 88q22-4 18 16q-12-2-22-10z" fill="#f28c38"/><path d="M100 98q4 2 6 6q-6 0-8-3z" fill="#fff"/>'+
+      '<ellipse cx="60" cy="88" rx="24" ry="18" fill="#f28c38"/>'+
+      '<path d="M28 54l6-32 20 20zM92 54l-6-32-20 20z" fill="#f28c38"/><path d="M33 46l3-16 10 11zM87 46l-3-16-10 11z" fill="#ffd9b8"/>'+
+      '<ellipse cx="60" cy="62" rx="34" ry="28" fill="#f28c38"/>'+
+      '<path d="M28 66q14 24 32 14q18 10 32-14q-14 8-32 4q-18 4-32-4z" fill="#fff"/>'+
+      petEyes(47,73,58,4.5)+'<ellipse cx="60" cy="72" rx="4" ry="3" fill="#2b2b3a"/>'+petBlush(38,82,68)+
+      '<path d="M84 18l26-8-12 24-4-9z" fill="#fff" stroke="#5aa9e6" stroke-width="2.2" stroke-linejoin="round"/><path d="M94 25l16-15" stroke="#5aa9e6" stroke-width="2"/>';}},
+  pip:{name:'Pip',title:'The Mindful Saver',bg:'#e2f6dc',ink:'#2f6b22',
+    blurb:'Calm, steady and quietly growing. Your buddy enjoys simple days, notices small leaks before they become big ones, and loves watching savings sprout.',
+    tip:'No-spend days add up. Aim for one more this month than last.',
+    svg:function(){return petShadow()+
+      '<path d="M60 40q-2-14-16-20q-4 16 16 20z" fill="#6cc24a"/><path d="M62 38q6-16 22-16q-2 18-22 16z" fill="#6cc24a"/>'+
+      '<circle cx="80" cy="24" r="9" fill="#ffc83d" stroke="#e0a400" stroke-width="2"/><path d="M80 19v10" stroke="#e0a400" stroke-width="2"/>'+
+      '<ellipse cx="60" cy="64" rx="28" ry="24" fill="#94d97c"/>'+
+      petEyes(50,70,62,4.5)+petBlush(42,78,70)+petSmile(60,70,4)+
+      '<path d="M30 82h60l-8 26H38z" fill="#e08a5f"/><rect x="26" y="78" width="68" height="10" rx="4" fill="#c86f45"/>';}},
+  nibble:{name:'Nibble',title:'The Nest Builder',bg:'#fdebd3',ink:'#8a5414',
+    blurb:'Home is your happy place. Your buddy keeps the fridge stocked, the bills paid on time, and the nest cosy for everyone in it.',
+    tip:'Groceries in store earn 4 mpd with a phone tap on the right card. Check the Cards tab.',
+    svg:function(){return petShadow()+
+      '<circle cx="34" cy="38" r="10" fill="#e8a76a"/><circle cx="86" cy="38" r="10" fill="#e8a76a"/><circle cx="34" cy="38" r="5" fill="#ffc9c9"/><circle cx="86" cy="38" r="5" fill="#ffc9c9"/>'+
+      '<ellipse cx="60" cy="68" rx="38" ry="36" fill="#f3c58f"/>'+
+      '<ellipse cx="60" cy="82" rx="24" ry="20" fill="#fff6ea"/>'+
+      '<ellipse cx="34" cy="72" rx="12" ry="10" fill="#fff6ea"/><ellipse cx="86" cy="72" rx="12" ry="10" fill="#fff6ea"/>'+
+      petEyes(48,72,58,4.5)+petBlush(36,84,68)+'<ellipse cx="60" cy="66" rx="3" ry="2.2" fill="#e57373"/>'+
+      '<path d="M48 90q12-6 24 0v12q-12 4-24 0z" fill="#8fbf5a"/><path d="M52 90q8-12 16 0" fill="none" stroke="#5f8f2e" stroke-width="2.5"/>';}},
+  hoot:{name:'Hoot',title:'The Night Owl',bg:'#e7e0f7',ink:'#4b3a7a',
+    blurb:'The city is yours after dark. Your buddy is at its best when the lights come on: late suppers, last-minute plans and midnight carts.',
+    tip:'Late-night orders add up quietly. A spending cap for after 10pm keeps the fun and the savings.',
+    svg:function(){return petShadow()+
+      '<path d="M18 22a12 12 0 1 0 14 14a10 10 0 1 1-14-14z" fill="#ffd45e"/>'+
+      '<path d="M100 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd45e"/>'+
+      '<path d="M32 40l8-16 12 12zM88 40l-8-16-12 12z" fill="#6b5b95"/>'+
+      '<ellipse cx="60" cy="70" rx="34" ry="36" fill="#6b5b95"/>'+
+      '<path d="M44 84q16 18 32 0q-4 18-16 20q-12-2-16-20z" fill="#cfc3ef"/>'+
+      '<circle cx="46" cy="60" r="13" fill="#fff"/><circle cx="74" cy="60" r="13" fill="#fff"/>'+petEyes(47,75,61,6)+
+      '<path d="M56 70h8l-4 7z" fill="#f5a623"/>';}},
+  kaleido:{name:'Kaleido',title:'The All-Rounder',bg:'#ffe6f4',ink:'#8a2f6a',
+    blurb:'A little of everything, and good at all of it. Your buddy adapts to the day, balances treats with sensible choices, and keeps life colourful.',
+    tip:'Balanced spenders win by small tweaks: match each category to its best card in the Cards tab.',
+    svg:function(id){id=id||'k';return petShadow()+
+      '<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset=".5" stop-color="#a9b8ff"/><stop offset="1" stop-color="#8ee6c9"/></linearGradient></defs>'+
+      '<path d="M28 30q32-26 64 0" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/><path d="M34 34q26-20 52 0" fill="none" stroke="#7fd1ff" stroke-width="5" stroke-linecap="round"/>'+
+      '<g fill="url(#'+id+'g)"><circle cx="40" cy="66" r="22"/><circle cx="62" cy="54" r="26"/><circle cx="84" cy="68" r="20"/><rect x="24" y="64" width="78" height="34" rx="17"/></g>'+
+      petEyes(52,72,70,4.5)+petBlush(44,80,79)+petSmile(62,78,4);}}
+};
+function eggSvg(stage){ // stage 0..3 (3 = ready to hatch)
+  var cracks=['','<path d="M48 50l6 6 5-6" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M48 50l6 6 5-6 6 7 6-5" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/><path d="M40 76l6-4 5 5" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M32 62l8 6 7-7 7 7 7-7 7 7 7-7 8 6" fill="none" stroke="#9c7b45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'];
+  return petShadow()+'<ellipse cx="60" cy="66" rx="32" ry="40" fill="#fff3dc" stroke="#ead2a6" stroke-width="2.5"/>'+
+    '<circle cx="48" cy="44" r="5" fill="#8ad8c8"/><circle cx="74" cy="56" r="6" fill="#ffb4c8"/><circle cx="52" cy="86" r="6" fill="#ffd27a"/><circle cx="76" cy="84" r="4" fill="#8ad8c8"/><circle cx="64" cy="34" r="3" fill="#ffd27a"/>'+
+    cracks[Math.max(0,Math.min(3,stage))]+(stage>=1?'<ellipse cx="60" cy="66" rx="32" ry="40" fill="none"/>':'');
+}
+function petSvg(key,size,cls){size=size||120;var P=PETS[key];
+  return '<svg class="pet '+(cls||'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-label="'+esc(P?P.name:'Egg')+'">'+(P?P.svg('p'+key+size):eggSvg(0))+'</svg>';}
+
+/* ---- buddy state (saved in the sheet, with a local copy as fallback) ---- */
+var BUDDY=(function(){var b=SET.buddy;if(!b){try{b=JSON.parse(localStorage.getItem('fh_buddy')||'null');}catch(e){}}return b||{};})();
+function saveBuddy(){
+  try{localStorage.setItem('fh_buddy',JSON.stringify(BUDDY));}catch(e){}
+  post({action:'buddy',buddy:BUDDY}).catch(function(){});
+}
+function hourSG(t){return Number(new Date(t).toLocaleTimeString('en-GB',{timeZone:SG,hour:'2-digit',hour12:false}).slice(0,2))%24;}
+// Daily check-ins, kept on this phone, for the streak.
+var CHECKINS=(function(){var a=[];try{a=JSON.parse(localStorage.getItem('fh_days')||'[]');}catch(e){}
+  var k=dkey(Date.now());if(a.indexOf(k)<0){a.push(k);a=a.slice(-400);try{localStorage.setItem('fh_days',JSON.stringify(a));}catch(e){}}return a;})();
+function streak(){var n=0,t=Date.now();while(CHECKINS.indexOf(dkey(t-n*864e5))>=0)n++;return n;}
+
+/* ---- personality from the last 30 days of spending ---- */
+function persona(){
+  var now=Date.now(),from=now-30*864e5,rows=(D.ext||[]).filter(function(r){return r.t>=from;});
+  var S=0,cat={},night=0,n=rows.length,splits=0,fx=0,days={};
+  rows.forEach(function(r){var v=mine(r);S+=v;cat[r.c]=(cat[r.c]||0)+v;var h=hourSG(r.t);if(h>=22||h<3)night++;if(isSplit(r))splits++;
+    if(FX_RE.test(r.n||'')||/trust/i.test(r.s||''))fx+=v;days[dkey(r.t)]=1;});
+  function sh(k){return S?(cat[k]||0)/S:0;}
+  var A=analyse(),cs=scoreOf(A),noSpend=Math.max(0,30-Object.keys(days).length),nightP=n?night/n:0,fxP=S?fx/S:0;
+  var s={bao:sh('Food & Dining')*1.8+Math.min(splits,6)*0.06,glimmer:sh('Shopping')*1.9,wanderfin:(sh('Travel')+fxP)*2.2,
+    nibble:(sh('Groceries')+sh('Bills & Utilities'))*1.7,hoot:nightP*2.6,pip:noSpend/30*1.3,
+    milo:(cs>=85&&A.miles>=500)?0.75+(cs-85)/100:0,kaleido:0.5};
+  var order=Object.keys(s).sort(function(a,b){return s[b]-s[a];});
+  var pc=function(x){return Math.round(x*100)+'%';};
+  var facts={bao:pc(sh('Food & Dining'))+' of spending went on food and dining'+(splits?', with '+splits+' split bill'+(splits>1?'s':'')+' with friends':''),
+    glimmer:pc(sh('Shopping'))+' of spending went on shopping',wanderfin:pc(sh('Travel')+fxP)+' of spending was travel or overseas',
+    nibble:pc(sh('Groceries')+sh('Bills & Utilities'))+' went on groceries and bills',hoot:pc(nightP)+' of payments were after 10pm',
+    pip:noSpend+' no-spend days in the last 30',milo:'Card score of '+cs+', with about '+money(A.miles,0)+' miles this month',kaleido:'Spending is spread evenly across categories'};
+  return {key:order[0],second:order[1]!=='kaleido'?order[1]:order[2],facts:order.filter(function(k,i){return i===0||k!=='kaleido';}).slice(0,3).map(function(k){return facts[k];}),n:n};
+}
+
+/* ---- levels, XP and achievements ---- */
+function progress(){
+  var A=analyse(),mk=monthKey(),days={},confirmed=0,squared=0,splits=0;
+  (D.ext||[]).forEach(function(r){days[dkey(r.t)]=1;if(r.st==='user')confirmed++;if(isSplit(r)){splits++;if(r.se)squared++;}});
+  var first=(D.ext||[]).length?dkey(D.ext[0].t):dkey(Date.now()),nospend=0,today=dkey(Date.now());
+  for(var t=Date.parse(first+'T12:00:00+08:00');dkey(t)<today;t+=864e5){if(!days[dkey(t)])nospend++;}
+  var nsMonth=0;for(var t2=Date.parse(mk+'T12:00:00+08:00');dkey(t2)<today;t2+=864e5){if(!days[dkey(t2)])nsMonth++;}
+  var paid=CARDS.filter(function(c){return c.stmt&&c.stmt.paid;}).length,st=streak(),cs=scoreOf(A);
+  var xp=10*CHECKINS.length+15*nospend+5*confirmed+25*squared+40*paid+(BUDDY.pet?100:0);
+  var lvl=Math.floor(Math.sqrt(xp/40))+1,lo=40*(lvl-1)*(lvl-1),hi=40*lvl*lvl;
+  var ach=[
+    {k:'hatch',t:'Hatched',d:'Hatch your buddy',ok:!!BUDDY.pet,p:BUDDY.pet?'':'Keep tracking'},
+    {k:'streak',t:'On a roll',d:'Open the app 7 days in a row',ok:st>=7,p:Math.min(st,7)+'/7'},
+    {k:'nospend',t:'No-spend hero',d:'5 no-spend days in a month',ok:nsMonth>=5,p:Math.min(nsMonth,5)+'/5'},
+    {k:'miles',t:'Miles maker',d:'1,000 miles in a month',ok:A.miles>=1000,p:money(Math.min(A.miles,1000),0)+'/1,000'},
+    {k:'picker',t:'Sharp picker',d:'Card score of 90 or more',ok:cs>=90,p:cs+'/90'},
+    {k:'squad',t:'Squad leader',d:'Split 3 bills with friends',ok:splits>=3,p:Math.min(splits,3)+'/3'},
+    {k:'square',t:'All square',d:'Get a split bill fully paid back',ok:squared>=1,p:squared?'':'0/1'},
+    {k:'ontime',t:'On time',d:'Mark a card statement as paid',ok:paid>=1,p:paid?'':'0/1'},
+    {k:'tidy',t:'Tidy books',d:'Clear everything in Review',ok:D.review.length===0&&(D.ext||[]).length>=10,p:D.review.length?D.review.length+' left':''}
+  ];
+  return {xp:xp,lvl:lvl,lo:lo,hi:hi,streak:st,ach:ach,nsMonth:nsMonth};
+}
+var FLAME='<svg viewBox="0 0 24 24" class="flame"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.9-3-6.4-4-10.4-2 1.6-2.6 3.9-2.4 5.6C10.8 9.4 9.6 7.6 9.6 5.2 6.6 7.4 5 11 5 15.4 5 19.1 7.6 22 12 22z" fill="#ff8a3d"/><path d="M12 22c-2 0-3.2-1.4-3.2-3.2 0-2 1.6-3.2 2.2-5 1.4 1 3.4 2.6 3.4 5 0 1.8-1 3.2-2.4 3.2z" fill="#ffd23f"/></svg>';
+var BADGE_IC={hatch:'M12 3c4 0 7 6 7 10a7 7 0 0 1-14 0c0-4 3-10 7-10z',streak:'M12 22c4.4 0 7-2.9 7-6.6 0-3.9-3-6.4-4-10.4-2 1.6-2.6 3.9-2.4 5.6C10.8 9.4 9.6 7.6 9.6 5.2 6.6 7.4 5 11 5 15.4 5 19.1 7.6 22 12 22z',
+  nospend:ICONS.leaf,miles:ICONS.plane,picker:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z',squad:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5 3 0 6 2 6 5',
+  square:'M4 12l5 5L20 6',ontime:'M12 7v5l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',tidy:'M4 6h16M4 12h16M4 18h16'};
+
+/* ---- Home card ---- */
+function buddyMessage(P){
+  var dl=dueList().filter(function(c){return daysUntil(c.stmt.due)<=3;});
+  var todaySpend=0;(D.ext||[]).forEach(function(r){if(dkey(r.t)===dkey(Date.now()))todaySpend+=mine(r);});
+  if(dl.length)return esc(dl[0].name)+' is due soon. Pay it and tap Paid for bonus XP.';
+  if(D.review.length)return D.review.length+' payment'+(D.review.length>1?'s need':' needs')+' a quick check in Review.';
+  if(!todaySpend&&hourSG(Date.now())>=18)return 'No spending today so far. That is a no-spend day in the making!';
+  var o=openSplits();if(o.length)return 'Friends still owe you S$'+money(o.reduce(function(s,x){return s+x.left;},0))+'. Want to nudge them?';
+  return P?P.tip:'Keep tracking. Your buddy is learning how you spend.';
+}
+function buddyCard(){
+  if(D.offset!==0)return '';
+  var G=progress(),pct=Math.round((G.xp-G.lo)/(G.hi-G.lo)*100);
+  var meta='<div class="xpbar"><div style="width:'+pct+'%"></div></div><div class="bmeta">'+'<b>'+FLAME+(G.streak>1?G.streak+'-day streak':'Day 1 streak')+'</b>'+'<span>Level '+G.lvl+', '+G.xp+'/'+G.hi+' XP</span></div>';
+  if(BUDDY.pet&&PETS[BUDDY.pet]){
+    var P=PETS[BUDDY.pet];
+    return '<button class="buddy" id="buddy" style="--bb:'+P.bg+';--bi:'+P.ink+'"><span class="bpet">'+petSvg(BUDDY.pet,92,'bob')+'</span><span class="bmid">'+
+      '<span class="bname">'+esc(BUDDY.nick||P.name)+'</span><span class="btitle">'+esc(P.title)+'</span><span class="bubble">'+buddyMessage(P)+'</span>'+meta+'</span></button>';
+  }
+  if(!BUDDY.started){var f=(D.ext||[]).length?D.ext[0].t:Date.now();BUDDY.started=Math.min(f,Date.now());saveBuddy();}
+  var d=Math.floor((Date.now()-BUDDY.started)/864e5),need=30,stage=Math.min(3,Math.floor(d/need*3)),ready=d>=need&&persona().n>=10;
+  if(ready)stage=3;
+  return '<button class="buddy egg" id="buddy" style="--bb:#fff4dc;--bi:#8a5a14"><span class="bpet">'+'<svg class="pet '+(ready?'wobble':'bob')+'" width="92" height="92" viewBox="0 0 120 120">'+eggSvg(stage)+'</svg></span><span class="bmid">'+
+    '<span class="bname">'+(ready?'Ready to hatch!':'Your egg')+'</span><span class="btitle">'+(ready?'Tap to meet your buddy':'Hatches in '+Math.max(1,need-d)+' day'+(need-d===1?'':'s'))+'</span>'+
+    '<span class="bubble">'+(ready?'Something is wiggling in there...':'Your buddy is learning how you spend. Keep tracking and it hatches into a character that matches you.')+'</span>'+meta+'</span></button>';
+}
+
+/* ---- hatch + profile ---- */
+function confetti(){var c=['#ff8fa3','#ffc83d','#7fd1ff','#8ee6c9','#b9a3ff'],h='';for(var i=0;i<26;i++){h+='<i style="left:'+(5+Math.random()*90)+'%;background:'+c[i%5]+';animation-delay:'+(Math.random()*0.4).toFixed(2)+'s;transform:rotate('+Math.round(Math.random()*360)+'deg)"></i>';}return '<div class="confetti">'+h+'</div>';}
+function openBuddy(){
+  if(BUDDY.pet&&PETS[BUDDY.pet])return openProfile();
+  var d=Math.floor((Date.now()-(BUDDY.started||Date.now()))/864e5),ready=d>=30&&persona().n>=10;
+  if(!ready){
+    openCustom('<div class="hatch"><svg class="pet bob" width="150" height="150" viewBox="0 0 120 120">'+eggSvg(Math.min(2,Math.floor(d/10)))+'</svg><h3>Your egg</h3><p>It hatches after 30 days of tracking, into one of eight buddies chosen by how you spend: foodie, treasure hunter, explorer, saver and more.</p><p class="fine" style="margin:0">'+Math.max(0,30-d)+' days to go.</p><div style="display:flex;margin-top:16px"><button class="btn pri" id="bok">Keep tracking</button></div></div>',function(){$('#bok').onclick=closeSheet;});
+    return;
+  }
+  var pr=persona(),P=PETS[pr.key];
+  openCustom('<div class="hatch" id="hz"><svg class="pet shake" width="150" height="150" viewBox="0 0 120 120">'+eggSvg(3)+'</svg><h3>Hatching...</h3></div>',function(s){
+    setTimeout(function(){
+      var hz=$('#hz');if(!hz)return;
+      hz.innerHTML=confetti()+'<div class="reveal" style="background:'+P.bg+'">'+petSvg(pr.key,160,'pop')+'</div><h3>It\'s '+esc(P.name)+'!</h3><div class="htitle" style="color:'+P.ink+'">'+esc(P.title)+'</div><p>'+esc(P.blurb)+'</p>'+
+        '<ul class="facts">'+pr.facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'+
+        '<label class="fld">Give your buddy a name<input id="bn" value="'+esc(P.name)+'" maxlength="16"></label><div style="display:flex;margin-top:14px"><button class="btn pri" id="bsave">Say hello</button></div>';
+      $('#bsave').onclick=function(){BUDDY.pet=pr.key;BUDDY.nick=$('#bn').value.trim()||P.name;BUDDY.hatched=Date.now();saveBuddy();closeSheet();render();toast(BUDDY.nick+' joined you! +100 XP');};
+    },matchMedia('(prefers-reduced-motion: reduce)').matches?200:1600);
+  });
+}
+function openProfile(){
+  var P=PETS[BUDDY.pet],pr=persona(),G=progress(),now=PETS[pr.key];
+  var vibe=pr.key!==BUDDY.pet?'<div class="note" style="margin-top:12px">This month '+esc(BUDDY.nick||P.name)+' has been acting a bit like <b>'+esc(now.name)+'</b>, '+esc(now.title.toLowerCase())+'.</div>':'';
+  var ach=G.ach.map(function(a){return '<div class="ach'+(a.ok?' on':'')+'"><span class="aic"><svg viewBox="0 0 24 24"><path d="'+BADGE_IC[a.k]+'"/></svg></span><b>'+esc(a.t)+'</b><small>'+(a.ok?esc(a.d):esc(a.p||a.d))+'</small></div>';}).join('');
+  openCustom('<div class="hatch"><div class="reveal" style="background:'+P.bg+'">'+petSvg(BUDDY.pet,150,'bob')+'</div><h3>'+esc(BUDDY.nick||P.name)+'</h3><div class="htitle" style="color:'+P.ink+'">'+esc(P.title)+', level '+G.lvl+'</div>'+
+    '<p>'+esc(P.blurb)+'</p><ul class="facts">'+pr.facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'+vibe+
+    '<div class="tipbox"><b>Buddy tip</b><br>'+esc(P.tip)+'</div></div>'+
+    '<h4>Achievements</h4><div class="achs">'+ach+'</div>'+
+    '<h4>How to earn XP</h4><p class="fine" style="margin-left:0">Open the app each day (+10), no-spend days (+15), confirm a payment in Review (+5), mark a card paid (+40), get a split bill paid back (+25).</p>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="brn">Rename</button><button class="btn pri" id="bok">Done</button></div>',function(){
+      $('#bok').onclick=closeSheet;
+      $('#brn').onclick=function(){var n=prompt('New name for your buddy',BUDDY.nick||P.name);if(n){BUDDY.nick=n.trim().slice(0,16);saveBuddy();closeSheet();render();}};
+    });
 }
 
 function render(){
@@ -1018,6 +1305,15 @@ else render();
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
+var APP_VERSION='2026.12.18-1559'; window.APP_VERSION=APP_VERSION;
+// Phones may keep an old copy of this page; check for a newer one and reload once if found.
+function selfUpdate(){
+  fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1559')return;
+    try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
+  }).catch(function(){});
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x];});}
 function readCfg(){
   var h=new URLSearchParams(location.hash.slice(1)), u=h.get('u'), k=h.get('k');
@@ -1051,7 +1347,7 @@ function load(off,quiet){
    .then(function(t){
      var j; try{j=JSON.parse(t);}catch(e){throw new Error(/Not authorised/.test(t)?'bad-secret':'The web app did not answer with data. Check it is deployed with access set to Anyone.');}
      cur=off; last=Date.now();
-     window.BOOT={data:j.data,error:j.error,offset:off,cats:j.cats,secret:c.k,api:c.u};
+     window.BOOT={data:j.data,error:j.error,offset:off,cats:j.cats,secret:c.k,api:c.u,bv:j.v||''};
      BOOT=window.BOOT;
      document.querySelector('nav').style.display='';
      window.startApp();
@@ -1064,9 +1360,10 @@ function load(off,quiet){
      document.getElementById('reset').onclick=function(){try{localStorage.clear();}catch(x){} location.hash='';setupForm();};
    });
 }
-function start(){ c=readCfg(); if(!c)return setupForm(); load(0); }
+function start(){ selfUpdate(); c=readCfg(); if(!c)return setupForm(); load(0); }
 window.GO=function(off){window.scrollTo(0,0);load(off);};
 document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible')selfUpdate();
   if(c&&document.visibilityState==='visible'&&Date.now()-last>60000)load(cur,true);
 });
 start();

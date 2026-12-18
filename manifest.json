@@ -3,6 +3,7 @@
   "short_name": "Spending",
   "start_url": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0f2a2e",
   "theme_color": "#0f2a2e",
   "icons": [
