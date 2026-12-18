@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spending">
-<meta name="theme-color" content="#0f2a2e">
+<meta name="theme-color" content="#bfe3ff">
+<meta name="color-scheme" content="light dark">
 <title>Spending</title>
 <style>
 :root{
@@ -305,6 +306,127 @@ nav button{font-size:10.5px}
 #fatal{display:none;padding:20px;color:#b00020;white-space:pre-wrap;font:13px monospace}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+
+/* ===== v3: little world ===== */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+html,body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+html{background:var(--sky1,var(--hero))}
+html:has(body[data-tab="ov"]){background:var(--sky1,var(--hero))}
+body[data-tab="ov"] .sbar{background:var(--sky1,var(--hero))}
+body[data-tab="ov"].scrolled .sbar{background:var(--bg)}
+html:has(body.scrolled){background:var(--bg)}
+.scene{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2));padding:calc(env(safe-area-inset-top) + 30px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));border-radius:0 0 34px 34px;color:#1d2a2c}
+.scene>svg.sc{position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.cl{animation:drift 42s ease-in-out infinite alternate}
+.cl.b{animation-duration:58s;animation-delay:-22s}
+@keyframes drift{to{transform:translateX(28px)}}
+.pt{animation:petal 11s linear infinite}
+@keyframes petal{from{transform:translate(0,0) rotate(0)}to{transform:translate(-36px,190px) rotate(260deg)}}
+.tw{transition:opacity .3s}
+.hud{position:relative;z-index:2;display:flex;align-items:center;gap:8px}
+.hp{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 2px 0 rgba(0,0,0,.06),0 8px 16px -10px rgba(0,0,0,.3);font-weight:800;font-size:15px;color:#1d2a2c;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hp b{font-weight:800}
+.hp.lv{flex:1;max-width:172px;margin-right:auto}
+.lvbar{flex:1;height:9px;border-radius:5px;background:rgba(0,0,0,.12);overflow:hidden}
+.lvbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb347,#ff6f61)}
+.coin{width:21px;height:21px;flex:none}
+.hp .flame{width:21px;height:21px}
+.hp.pulse{animation:pulse .6s ease}
+@keyframes pulse{40%{transform:scale(1.2)}}
+.stage{position:relative;height:236px;z-index:2}
+.spet{position:absolute;left:2px;bottom:44px;display:block;line-height:0}
+.spet svg{width:150px;height:150px;overflow:visible}
+.sbub{position:absolute;left:170px;right:0;top:12px;background:#fff;border-radius:18px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.3;color:#2b3a3c;box-shadow:0 2px 0 rgba(0,0,0,.05),0 10px 18px -12px rgba(0,0,0,.35)}
+.sbub::before{content:"";position:absolute;left:-7px;top:22px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.nameplate{position:absolute;left:170px;bottom:66px;display:flex;flex-direction:column;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 12px;box-shadow:0 2px 0 rgba(0,0,0,.05);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100% - 172px)}
+.nameplate b{font-size:15px;font-weight:800;color:#1d2a2c;line-height:1.15}
+.nameplate small{font-size:11.5px;font-weight:700;color:#5b6f72}
+.spend{position:relative;z-index:3;margin:-34px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:var(--surface);border-radius:28px;padding:14px 18px 18px;box-shadow:0 2px 0 rgba(0,0,0,.04),0 18px 32px -20px rgba(16,40,44,.45)}
+.sprow{display:flex;align-items:center;gap:4px}
+.sprow b{font-size:15px;font-weight:800;min-width:122px;text-align:center}
+.sppill{margin-left:auto;font-size:12px;font-weight:800;color:var(--ink2);background:var(--bg);border-radius:999px;padding:6px 11px}
+.sptotal{font-size:46px;font-weight:800;line-height:1.05;margin-top:10px;letter-spacing:-.02em}
+.sptotal small{font-size:22px;font-weight:700;color:var(--ink3);margin-right:3px}
+.spcmp{margin-top:6px;font-size:14px;color:var(--ink2)}
+.spcmp .d{font-weight:800}.spcmp .up{color:var(--bad)}.spcmp .dn{color:var(--good)}
+.spchips{display:flex;gap:10px;margin-top:14px}
+.spc{flex:1;border-radius:18px;padding:10px 13px}
+.spc span{display:block;font-size:12px;font-weight:700;color:var(--ink2)}
+.spc b{font-size:19px;font-weight:800}
+.spc.a{background:color-mix(in srgb,#ff9a62 20%,var(--surface))}
+.spc.b{background:color-mix(in srgb,#3cc9a0 20%,var(--surface))}
+.spend+main{padding-top:16px}
+.spend .arrow2{background:var(--bg);box-shadow:none}
+.card{border-radius:26px}
+.card h2{font-size:18px;font-weight:800}
+.missions{padding-bottom:10px}
+.mhd{display:flex;align-items:center;justify-content:space-between}
+.mhd h2{margin:0 0 10px}
+.mcount{font-size:12px;font-weight:800;color:var(--ink2);background:var(--bg);border-radius:999px;padding:5px 10px;margin-bottom:10px}
+.mbar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;margin-bottom:12px}
+.mbar div{height:100%;border-radius:6px;background:linear-gradient(90deg,#5fd08a,#2fb86a);min-width:0;transition:width .4s}
+.ms{display:flex;align-items:center;gap:12px;border-radius:20px;padding:11px 12px;margin-bottom:10px;background:color-mix(in srgb,var(--tint) 20%,var(--surface))}
+.mic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--tint);flex:none;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.mic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mmid{flex:1;min-width:0}
+.mmid b{display:block;font-size:15px;font-weight:800}
+.mmid small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.claim{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px;border-radius:999px;font-weight:800;font-size:14px;color:#5a3600;background:linear-gradient(#ffd966,#ffbd2e);box-shadow:0 3px 0 #d58f00;flex:none}
+.claim:active{transform:translateY(2px);box-shadow:0 1px 0 #d58f00}
+.claim .coin{width:18px;height:18px}
+.mgo{height:36px;padding:0 16px;border-radius:999px;font-weight:800;font-size:14px;color:var(--accent-ink);background:var(--accent);box-shadow:0 3px 0 rgba(0,0,0,.22);flex:none}
+.mwait,.mmiss{font-size:12px;font-weight:800;color:var(--ink3);flex:none}
+.mdone{width:30px;height:30px;border-radius:50%;background:#2fb86a;display:grid;place-items:center;flex:none}
+.mdone svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ms.fin{opacity:.72}
+.badges .bdg{border-radius:22px;box-shadow:0 3px 0 rgba(0,0,0,.05),var(--shadow)}
+.badges .bdg:nth-child(1){background:color-mix(in srgb,#7c8cff 16%,var(--surface))}
+.badges .bdg:nth-child(2){background:color-mix(in srgb,#ffc83d 18%,var(--surface))}
+.badges .bdg:nth-child(3){background:color-mix(in srgb,#3cc9a0 18%,var(--surface))}
+.shophd{display:flex;align-items:center;justify-content:space-between}
+.shophd .hp{height:34px;background:var(--bg);box-shadow:none;color:var(--ink)}
+.shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.itm{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--bg);border-radius:18px;padding:10px 6px 9px;border:2px solid transparent;text-align:center}
+.itm.on{border-color:#2fb86a;background:color-mix(in srgb,#2fb86a 14%,var(--surface))}
+.itm b{font-size:13px;font-weight:800}
+.itm small{font-size:12px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:4px}
+.itm small .coin{width:14px;height:14px}
+.pvw{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:color-mix(in srgb,#ffc83d 18%,var(--surface))}
+.pvw svg{overflow:visible}
+.swatch{display:block;width:70px;height:70px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hp{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  :root:not([data-theme="light"]) .nameplate{background:rgba(10,20,40,.55)}
+  :root:not([data-theme="light"]) .nameplate b{color:#fff}
+  :root:not([data-theme="light"]) .nameplate small{color:#c3d3e6}
+  :root:not([data-theme="light"]) .lvbar{background:rgba(255,255,255,.2)}
+  :root:not([data-theme="light"]) .shophd .hp{color:var(--ink)}}
+@media (prefers-reduced-motion:reduce){.cl,.pt,.hp.pulse{animation:none}}
+@media (orientation:landscape) and (max-height:540px){
+  .scene{padding-top:calc(env(safe-area-inset-top) + 10px);border-radius:0 0 26px 26px}
+  .stage{height:150px}.spet{bottom:16px}.spet svg{width:108px;height:108px}
+  .sbub{left:124px;top:6px;font-size:12.5px;padding:7px 11px}.nameplate{left:124px;bottom:30px;max-width:calc(100% - 128px)}
+  .spend{margin-top:-24px;padding:10px 16px 14px}.sptotal{font-size:34px;margin-top:6px}.spchips{margin-top:8px}
+  .tw{display:none}
+}
+@media (min-width:720px){.stage{height:240px}.spet{left:30px}.spet svg{width:170px;height:170px}.sbub{left:230px;max-width:420px}.nameplate{left:230px}}
+
+.spet{-webkit-tap-highlight-color:transparent}
+.spet svg{transform-origin:50% 88%}
+.spet.poke svg{animation:squish .5s ease}
+.spet.cheer svg{animation:hop .8s ease}
+.spet.dizzy svg{animation:dizzy 1.1s ease}
+@keyframes squish{0%{transform:scale(1)}25%{transform:scale(1.12,.84)}55%{transform:scale(.94,1.1) translateY(-10px)}100%{transform:scale(1)}}
+@keyframes hop{0%,100%{transform:translateY(0)}20%{transform:translateY(-26px) rotate(-6deg)}40%{transform:translateY(0)}60%{transform:translateY(-18px) rotate(6deg)}80%{transform:translateY(0)}}
+@keyframes dizzy{0%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(6deg)}100%{transform:rotate(0)}}
+.nameplate{text-align:left;font:inherit}
+.fxw{position:absolute;left:77px;top:90px;width:0;height:0;pointer-events:none;z-index:4}
+.fx{position:absolute;font-style:normal;font-size:20px;line-height:1;opacity:0;animation:fx 1s ease-out forwards}
+.fx .coin{width:20px;height:20px}
+@keyframes fx{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-90px) scale(1.15)}}
+.rd{animation:rain .9s linear infinite}
+@keyframes rain{from{transform:translate(0,-20px);opacity:0}15%{opacity:.85}to{transform:translate(-18px,190px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.spet.poke svg,.spet.cheer svg,.spet.dizzy svg,.rd{animation:none}.fx{display:none}}
 </style>
 </head>
 <body>
@@ -382,13 +504,19 @@ function derive(){
 }
 
 function hero(x){
-  var diff=x.total-D.prevTotal, has=D.prevTotal>0, pct=has?Math.round(Math.abs(diff)/D.prevTotal*100):0;
-  var cmp=has?'<span class="d '+(diff>0?'up':'dn')+'">'+(diff>0?'\u25B2':'\u25BC')+' S$'+money(Math.abs(diff),0)+' ('+pct+'%)</span> vs '+esc(D.prevLabel):'No spending recorded last month';
-  var days=Math.max(1,D.offset===0?Math.ceil((D.nowMs-D.monthStart)/864e5):D.dim);
-  var next=D.offset>=0;
-  return '<header class="hero"><div class="bar"><div class="mo"><button class="arrow" id="prev" aria-label="Previous month">\u2039</button><b>'+esc(D.label)+'</b><button class="arrow" id="next" aria-label="Next month"'+(next?' disabled':'')+'>\u203A</button></div><span class="pill">'+D.rows.length+' payments</span></div>'+
-  '<div class="herorow"><div><div class="total num"><small>S$</small>'+money(x.total)+'</div><div class="sub">'+cmp+'</div></div>'+
-  '<div class="stats"><div class="stat"><span>Today</span><b class="num">S$'+money(D.offset===0?x.today:0,0)+'</b></div><div class="stat"><span>Daily average</span><b class="num">S$'+money(x.total/days,0)+'</b></div></div></div></header>';
+  var dark=isDark(),sk=curSky(),scn=(BUDDY.wear&&BUDDY.wear.scene)||'meadow',G=progress();
+  var pct=Math.max(3,Math.round((G.xp-G.lo)/(G.hi-G.lo)*100));
+  var hud='<div class="hud"><button class="hp lv" id="hLv" aria-label="Level '+G.lvl+', open buddy"><b>Lv '+G.lvl+'</b><span class="lvbar"><i style="width:'+pct+'%"></i></span></button>'+
+    '<button class="hp" id="hStreak" aria-label="Day streak">'+FLAME+'<b class="num">'+G.streak+'</b></button>'+
+    '<button class="hp'+(window.__pulse?' pulse':'')+'" id="hCoin" aria-label="Coins, open shop">'+COIN+'<b class="num">'+money(coins(G),0)+'</b></button></div>';
+  window.__pulse=0;
+  var diff=x.total-D.prevTotal, has=D.prevTotal>0, p=has?Math.round(Math.abs(diff)/D.prevTotal*100):0;
+  var cmp=has?'<span class="d '+(diff>0?'up':'dn')+'">'+(diff>0?'\u25B2':'\u25BC')+' S$'+money(Math.abs(diff),0)+' ('+p+'%)</span> vs '+esc(D.prevLabel):'No spending recorded last month';
+  var days=Math.max(1,D.offset===0?Math.ceil((D.nowMs-D.monthStart)/864e5):D.dim), next=D.offset>=0;
+  var spend='<section class="spend"><div class="sprow"><button class="arrow2" id="prev" aria-label="Previous month">\u2039</button><b>'+esc(D.label)+'</b><button class="arrow2" id="next" aria-label="Next month"'+(next?' disabled':'')+'>\u203A</button><span class="sppill">'+D.rows.length+' payment'+(D.rows.length===1?'':'s')+'</span></div>'+
+    '<div class="sptotal num"><small>S$</small>'+money(x.total)+'</div><div class="spcmp">'+cmp+'</div>'+
+    '<div class="spchips"><div class="spc a"><span>Today</span><b class="num">S$'+money(D.offset===0?x.today:0,0)+'</b></div><div class="spc b"><span>Daily average</span><b class="num">S$'+money(x.total/days,0)+'</b></div></div></section>';
+  return '<header class="scene" style="--sky1:'+sk.top+';--sky2:'+sk.bot+'">'+sceneSvg(sk,scn,dark,wxMode())+hud+stageHtml()+'</header>'+spend;
 }
 
 function donut(cats,total){
@@ -432,11 +560,11 @@ var MIN_BACKEND='2026.12.18';
 function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
 function oldScriptNote(){return (window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'';}
 function viewOv(x){
-  if(!D.rows.length)return '<main>'+oldScriptNote()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as she pays with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
+  if(!D.rows.length)return '<main>'+oldScriptNote()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
-  return '<main>'+oldScriptNote()+buddyCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+  return '<main>'+oldScriptNote()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
 
@@ -808,7 +936,7 @@ function viewCards(){
     :'<p class="fine" style="margin-left:0">No better card found for this month\'s payments so far.</p>')+
     (A.gapSpend>0?'<div class="note" style="margin:12px 0 0">S$'+money(A.gapSpend)+' this month went on cards that earn no miles ('+esc(A.gapCards.join(', '))+'). Your miles cards would have earned about <b class="num">'+money(A.gapMiles,0)+' miles</b> on it.</div>':'')+
     (A.unlinked?'<p class="fine" style="margin-left:0">'+A.unlinked+' phone tap'+(A.unlinked>1?'s are':' is')+' not linked to a card yet. They link when the bank\'s SMS for the same payment arrives.</p>':'');
-  if(!CARDS.length)tiles='<div class="card empty" style="text-align:left;padding:18px"><b>No cards yet.</b><br>Cards are added as she uses them: when a payment from a new card arrives, it appears under New card spotted. You can also add one now.</div>';
+  if(!CARDS.length)tiles='<div class="card empty" style="text-align:left;padding:18px"><b>No cards yet.</b><br>Cards are added as you use them: when a payment from a new card arrives, it appears under New card spotted. You can also add one now.</div>';
   return topbar('Cards','What you owe, when to pay, and how to earn more miles')+'<main>'+alertsHtml()+newCardsHtml()+sum+
     '<div class="sec hrow" style="margin-bottom:10px"><span>Your cards</span><button class="eye" id="addcard">+ Add a card</button></div><div class="cgrid">'+tiles+'</div>'+
     '<div class="sec">How you used them</div><div class="cols">'+across+score+'</div>'+
@@ -825,13 +953,13 @@ function viewMoney(){
   var incCard='<div class="card"><div class="hrow"><h2>This month</h2>'+(inc>0?'<button class="eye" id="eye">'+(show?EYE_OFF+'Hide':EYE+'Show')+'</button>':'')+'</div>'+
     (inc>0?'<div class="kpis"><div><span>Income</span><b class="num">'+(show?'S$'+money(inc,0):'S$'+hid)+'</b></div><div><span>Spent</span><b class="num">S$'+money(spent,0)+'</b></div><div><span>Left</span><b class="num">'+(show?'S$'+money(left,0):'S$'+hid)+'</b></div></div>'+
       '<div class="track" style="margin-top:14px"><div style="width:'+(show?Math.min(100,rate):0)+'%;background:var(--accent)"></div></div><div class="pc" style="font-size:12px;color:var(--ink3);margin-top:5px">'+(show?'Saved '+rate+'% of income so far. '+esc(I.how):'Tap Show to see income and savings')+'</div>'
-    :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in her OCBC account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
+    :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in your account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
     '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
   var ow=owedHtml(),mi=moneyInHtml();
   return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
     (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
 }
-// Income = deposits marked as income this month + one-off extras; falls back to the salary she entered.
+// Income = deposits marked as income this month + one-off extras; falls back to the salary entered.
 function incomeInfo(mk){
   var ym=mk.slice(0,7),dep=0,extra=0;
   (D.incoming||[]).forEach(function(x){if(x.link==='income'&&dkey(x.t)>=mk)dep+=x.a;});
@@ -864,7 +992,12 @@ function openAddCard(){
 }
 function wireMo(){
   var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
-  var bd=$('#buddy');if(bd)bd.onclick=openBuddy;
+  var bd=$('#buddy');if(bd)bd.onclick=pokeBuddy;
+  var bpl=$('#bplate');if(bpl)bpl.onclick=openBuddy;
+  var hl=$('#hLv');if(hl)hl.onclick=openBuddy;
+  var hc=$('#hCoin');if(hc)hc.onclick=function(){openShop();};
+  var hs=$('#hStreak');if(hs)hs.onclick=function(){var n=streak();toast(n+(n===1?' day':' days')+' in a row. Open the app every day to keep your streak.');};
+  document.querySelectorAll('[data-claim]').forEach(function(b){b.onclick=function(){claimM(b.dataset.claim);};});
   var e=$('#eye');if(e)e.onclick=function(){state.showInc=!state.showInc;render();};
   var ei=$('#editInc');if(ei)ei.onclick=openIncome;
   document.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){openCard(b.dataset.card);};});
@@ -1046,8 +1179,9 @@ function eggSvg(stage){ // stage 0..3 (3 = ready to hatch)
     '<circle cx="48" cy="44" r="5" fill="#8ad8c8"/><circle cx="74" cy="56" r="6" fill="#ffb4c8"/><circle cx="52" cy="86" r="6" fill="#ffd27a"/><circle cx="76" cy="84" r="4" fill="#8ad8c8"/><circle cx="64" cy="34" r="3" fill="#ffd27a"/>'+
     cracks[Math.max(0,Math.min(3,stage))]+(stage>=1?'<ellipse cx="60" cy="66" rx="32" ry="40" fill="none"/>':'');
 }
-function petSvg(key,size,cls){size=size||120;var P=PETS[key];
-  return '<svg class="pet '+(cls||'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-label="'+esc(P?P.name:'Egg')+'">'+(P?P.svg('p'+key+size):eggSvg(0))+'</svg>';}
+function petSvg(key,size,cls,wear){size=size||120;var P=PETS[key];
+  if(wear===undefined)wear=(typeof BUDDY!=='undefined'&&BUDDY.pet===key)?BUDDY.wear:null;
+  return '<svg class="pet '+(cls||'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-label="'+esc(P?P.name:'Egg')+'">'+(P?P.svg('p'+key+size)+accSvg(key,wear):eggSvg(0))+'</svg>';}
 
 /* ---- buddy state (saved in the sheet, with a local copy as fallback) ---- */
 var BUDDY=(function(){var b=SET.buddy;if(!b){try{b=JSON.parse(localStorage.getItem('fh_buddy')||'null');}catch(e){}}return b||{};})();
@@ -1164,11 +1298,232 @@ function openProfile(){
     '<p>'+esc(P.blurb)+'</p><ul class="facts">'+pr.facts.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'+vibe+
     '<div class="tipbox"><b>Buddy tip</b><br>'+esc(P.tip)+'</div></div>'+
     '<h4>Achievements</h4><div class="achs">'+ach+'</div>'+
-    '<h4>How to earn XP</h4><p class="fine" style="margin-left:0">Open the app each day (+10), no-spend days (+15), confirm a payment in Review (+5), mark a card paid (+40), get a split bill paid back (+25).</p>'+
-    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="brn">Rename</button><button class="btn pri" id="bok">Done</button></div>',function(){
+    '<h4>How to earn XP</h4><p class="fine" style="margin-left:0">Open the app each day (+10), no-spend days (+15), confirm a payment in Review (+5), mark a card paid (+40), get a split bill paid back (+25). Every 2 XP is also 1 coin, and daily missions pay extra coins. Spend coins in the shop on hats, glasses and new scenes.</p>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="brn">Rename</button><button class="btn" id="bshop">Shop</button><button class="btn pri" id="bok">Done</button></div>',function(){
       $('#bok').onclick=closeSheet;
+      $('#bshop').onclick=function(){openShop();};
       $('#brn').onclick=function(){var n=prompt('New name for your buddy',BUDDY.nick||P.name);if(n){BUDDY.nick=n.trim().slice(0,16);saveBuddy();closeSheet();render();}};
     });
+}
+
+/* ---- v3: little world (scene, coins, missions, shop) ---- */
+function isDark(){var t=document.documentElement.getAttribute('data-theme');return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);}
+var COIN='<svg viewBox="0 0 24 24" class="coin" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc83d" stroke="#e39a00" stroke-width="2"/><rect x="10.4" y="6.5" width="3.2" height="11" rx="1.6" fill="#e39a00" opacity=".6"/></svg>';
+var TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+var SCENES={
+  meadow:{n:'Meadow',p:0,L:['#c9edb4','#a6df88'],K:['#2d6a4c','#245a40']},
+  beach:{n:'Beach',p:100,L:['#86d8ea','#f6dca0'],K:['#1f6f8a','#8a7a4c']},
+  market:{n:'Night market',p:120,L:['#7a6aaa','#5a4a89'],K:['#3a2f66','#2d2452']},
+  sakura:{n:'Sakura',p:150,L:['#fbd3de','#f4b6c9'],K:['#6a3d58','#58304a']}
+};
+function wxMode(){
+  if(D.offset!==0||!(D.prevTotal>0))return 'ok';
+  var x=derive(),days=Math.max(1,Math.ceil((D.nowMs-D.monthStart)/864e5));
+  if(days<4)return 'ok';
+  var r=x.total/(D.prevTotal*days/30);
+  return r>1.15?'rain':r<0.85?'good':'ok';
+}
+function skyFor(scn,h,dark,wx){
+  var ph=(scn==='market')?'night':(h>=6&&h<17)?'day':(h>=17&&h<20)?'dusk':'night';
+  var L={day:['#bfe3ff','#e8f6ff'],dusk:['#ffd9c7','#fff0e2'],night:['#d6d2f4','#efe9ff']};
+  var K={day:['#1d4a73','#3a7aa8'],dusk:['#3b2e66','#8a5575'],night:['#0b1430','#1b2b59']};
+  var p=(dark?K:L)[ph];
+  if(wx==='rain')p=dark?['#16202c','#26364a']:['#c3ced9','#e3e9ee'];
+  return {ph:ph,top:p[0],bot:p[1]};
+}
+function curSky(){return skyFor((BUDDY.wear&&BUDDY.wear.scene)||'meadow',hourSG(Date.now()),isDark(),wxMode());}
+function cloudSvg(x,y,s,fill,cls){return '<g transform="translate('+x+' '+y+') scale('+s+')"><g class="cl '+cls+'" fill="'+fill+'"><ellipse cx="0" cy="0" rx="26" ry="11"/><ellipse cx="-17" cy="4" rx="16" ry="9"/><ellipse cx="17" cy="3" rx="18" ry="9"/><ellipse cx="2" cy="-8" rx="14" ry="10"/></g></g>';}
+function sceneSvg(sk,scn,dark,wx){
+  var S=SCENES[scn]||SCENES.meadow,gp=dark?S.K:S.L,ph=sk.ph,g='';
+  var tw={day:dark?'#2a5c88':'#b3d4ee',dusk:dark?'#5a406f':'#efc3b8',night:dark?'#182f5a':'#c3bce9'}[ph];
+  var cloud=wx==='rain'?(dark?'rgba(255,255,255,.2)':'#97a6b6'):(dark?'rgba(255,255,255,.13)':'rgba(255,255,255,.92)');
+  if(wx==='rain'){}else if(ph==='day')g+='<circle cx="312" cy="46" r="38" fill="#fff" opacity="'+(dark?.05:.4)+'"/><circle cx="312" cy="46" r="21" fill="'+(dark?'#ffe08a':'#ffd75e')+'"/>';
+  else if(ph==='dusk')g+='<circle cx="300" cy="206" r="48" fill="#ffb27a" opacity=".35"/><circle cx="300" cy="210" r="26" fill="#ff9a62"/>';
+  else{
+    g+='<path d="M316 24a22 22 0 1 0 20 32a18 18 0 1 1-20-32z" fill="'+(dark?'#ffe9a8':'#fff3c4')+'"/>';
+    var sc=dark?'#fff':'#b3abe6',st=[[40,40],[120,30],[200,52],[250,28],[360,78],[28,120],[150,96]];
+    st.forEach(function(q){g+='<path d="M'+q[0]+' '+(q[1]-5)+'l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z" fill="'+sc+'" opacity=".85"/>';});
+  }
+  g+=cloudSvg(62,56,1,cloud,'')+cloudSvg(188,96,.7,cloud,'b')+cloudSvg(330,128,.85,cloud,'')+(wx==='rain'?cloudSvg(215,46,1.7,cloud,'b')+cloudSvg(92,104,1.2,cloud,''):'');
+  if(wx==='good'&&ph!=='night')g+='<g fill="none" stroke-width="5" opacity="'+(dark?.4:.55)+'"><path d="M150 226A100 100 0 0 1 350 226" stroke="#ff8f8f"/><path d="M156 226A94 94 0 0 1 344 226" stroke="#ffd36b"/><path d="M162 226A88 88 0 0 1 338 226" stroke="#7fd1a0"/><path d="M168 226A82 82 0 0 1 332 226" stroke="#7fb4ff"/></g>';
+  g+='<g class="tw" fill="'+tw+'"><rect x="6" y="196" width="20" height="70"/><rect x="28" y="178" width="16" height="88"/><rect x="48" y="204" width="24" height="62"/>'+
+    '<path d="M82 266v-34a22 22 0 0 1 44 0v34z"/><rect x="102" y="196" width="3" height="14"/>'+
+    '<rect x="134" y="168" width="14" height="98"/><rect x="139" y="154" width="4" height="16"/><rect x="152" y="198" width="22" height="68"/><rect x="178" y="188" width="16" height="78"/>'+
+    '<rect x="232" y="200" width="18" height="66"/><rect x="254" y="176" width="20" height="90"/><rect x="278" y="196" width="26" height="70"/>'+
+    '<rect x="308" y="210" width="16" height="56"/><rect x="328" y="184" width="18" height="82"/><rect x="350" y="204" width="22" height="62"/><rect x="376" y="190" width="24" height="76"/></g>';
+  g+='<path d="M0 224Q80 204 170 220T400 214V300H0Z" fill="'+gp[0]+'"/>';
+  if(scn==='beach')g+='<path d="M0 232q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>';
+  g+='<path d="M0 252Q110 234 210 248T400 242V300H0Z" fill="'+gp[1]+'"/>';
+  if(scn==='meadow'){[[40,272,'#ff8fa3'],[98,282,'#ffc83d'],[196,276,'#fff'],[256,284,'#ff8fa3'],[322,274,'#ffc83d'],[372,284,'#fff']].forEach(function(f){g+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="3.4" fill="'+f[2]+'"/><circle cx="'+f[0]+'" cy="'+f[1]+'" r="1.2" fill="#f2a600"/>';});}
+  if(scn==='beach')g+='<g transform="translate(-34 0)"><path d="M354 268Q360 240 352 212" stroke="#9a6b3c" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#3fae5a"><path d="M352 212q-24-8-38 8q20-6 38-8z"/><path d="M352 212q24-8 38 8q-20-6-38-8z"/><path d="M352 212q-14-20-34-16q22 2 34 16z"/><path d="M352 212q14-20 34-16q-22 2-34 16z"/></g></g>';
+  if(scn==='market'){var lc=['#ff6f61','#ffc83d','#ff8fa3','#7fd1ff','#ff6f61'],lx=[58,122,200,278,342],ly=[120,129,132,127,116];
+    g+='<path d="M-10 112Q200 146 410 108" stroke="#9a8ccb" stroke-width="1.6" fill="none"/>';
+    lx.forEach(function(x,k){g+='<circle cx="'+x+'" cy="'+(ly[k]+8)+'" r="15" fill="'+lc[k]+'" opacity=".28"/><rect x="'+(x-7)+'" y="'+ly[k]+'" width="14" height="17" rx="6" fill="'+lc[k]+'"/>';});}
+  if(scn==='sakura'){g+='<g transform="translate(-40 0)"><path d="M374 268V206" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/><g fill="#ffb3c7"><circle cx="374" cy="190" r="26"/><circle cx="350" cy="206" r="17"/><circle cx="396" cy="202" r="17"/></g><g fill="#ffd0dd"><circle cx="366" cy="184" r="11"/><circle cx="388" cy="196" r="9"/></g></g>';
+    for(var k=0;k<6;k++)g+='<ellipse class="pt" cx="'+(30+k*58)+'" cy="'+(60+(k%3)*22)+'" rx="3.2" ry="2" fill="#ffb3c7" style="animation-delay:-'+(k*1.9)+'s"/>';}
+  if(wx==='rain'){var rc=dark?'#a9c6ea':'#6f8fb3';for(var q=0;q<18;q++)g+='<path class="rd" d="M'+(20+q*21)+' '+(70+(q%4)*14)+'l-3 10" stroke="'+rc+'" stroke-width="1.8" stroke-linecap="round" style="animation-delay:-'+((q*0.37)%0.9).toFixed(2)+'s"/>';}
+  return '<svg class="sc" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+g+'</svg>';
+}
+function eggInfo(){
+  if(!BUDDY.started){var f=(D.ext||[]).length?D.ext[0].t:Date.now();BUDDY.started=Math.min(f,Date.now());saveBuddy();}
+  var d=Math.floor((Date.now()-BUDDY.started)/864e5),need=30,stage=Math.min(3,Math.floor(d/need*3)),ready=d>=need&&persona().n>=10;
+  if(ready)stage=3;return {d:d,need:need,stage:stage,ready:ready};
+}
+function stageHtml(){
+  var pet,plate,msg;
+  if(BUDDY.pet&&PETS[BUDDY.pet]){
+    var P=PETS[BUDDY.pet];
+    pet=petSvg(BUDDY.pet,150,'bob');
+    plate='<b>'+esc(BUDDY.nick||P.name)+'</b><small>'+esc(P.title)+'</small>';
+    msg=D.offset===0?buddyMessage(P):'Looking back at '+esc(D.label)+'.';
+  }else{
+    var e=eggInfo();
+    pet='<svg class="pet '+(e.ready?'wobble':'bob')+'" width="150" height="150" viewBox="0 0 120 120">'+eggSvg(e.stage)+'</svg>';
+    plate='<b>'+(e.ready?'Ready to hatch!':'Your egg')+'</b><small>'+(e.ready?'Tap to meet your buddy':'Hatches in '+Math.max(1,e.need-e.d)+' day'+(e.need-e.d===1?'':'s'))+'</small>';
+    msg=e.ready?'Something is wiggling in there...':'Keep tracking and I will hatch into a buddy that matches how you spend.';
+  }
+  return '<div class="stage"><button class="spet" id="buddy" aria-label="Poke your buddy">'+pet+'</button><div class="sbub">'+msg+'</div><button class="nameplate" id="bplate" aria-label="Open buddy profile">'+plate+'</button></div>';
+}
+function coins(G){return Math.max(0,Math.floor(G.xp/2)+(BUDDY.bonus||0)-(BUDDY.spent||0));}
+function syncChrome(t){
+  var sk=curSky(),de=document.documentElement;de.style.setProperty('--sky1',sk.top);de.style.setProperty('--sky2',sk.bot);
+  var tc=document.querySelector('meta[name=theme-color]');
+  if(tc)tc.setAttribute('content',(t==='ov'&&!document.body.classList.contains('scrolled'))?sk.top:(getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#eef2f3'));
+}
+window.addEventListener('scroll',function(){var s=window.scrollY>230;if(s!==document.body.classList.contains('scrolled')){document.body.classList.toggle('scrolled',s);syncChrome(state.tab);}},{passive:true});
+
+/* missions: worked out from your data each day, coins are claimed by tapping */
+function missionList(){
+  var x=derive(),tk=todayKey(),h=hourSG(Date.now()),G=progress(),cl=BUDDY.claimed||[];
+  var days=Math.max(1,Math.ceil((D.nowMs-D.monthStart)/864e5));
+  var tgt=Math.max(20,Math.round((D.prevTotal>0?D.prevTotal/30:x.total/days)/5)*5);
+  function stt(key,ok,wait){return cl.indexOf(key)>=0?'done':ok?'ready':wait?'wait':'miss';}
+  var rv=D.review.length,n=Math.floor(G.streak/7),ckey='chest:'+n;
+  var under=x.today<=tgt;
+  return [
+    {id:'open',key:tk+':open',t:'Open the app',s:'Checking in counts',r:5,state:stt(tk+':open',true),tint:'#f2b400',ic:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z'},
+    {id:'review',key:tk+':review',t:'Clear your Review list',s:rv?rv+' payment'+(rv>1?'s':'')+' to check':'All clear',r:10,state:stt(tk+':review',rv===0,true),tint:'#3fae5a',ic:'M4 12l5 5L20 6',go:'rv'},
+    {id:'budget',key:tk+':budget',t:'Spend under S$'+tgt+' today',s:under?'S$'+money(x.today,0)+' so far':'S$'+money(x.today,0)+' today, over the limit',r:10,state:stt(tk+':budget',under&&h>=21,under&&h<21),tint:'#6a7cff',ic:'M12 3v18M16.5 7.5c0-2-2-3-4.5-3s-4.5 1-4.5 3 2 2.7 4.5 3.3 4.5 1.3 4.5 3.4-2 3.3-4.5 3.3-4.5-1.2-4.5-3.3',w:'After 9pm'},
+    {id:'chest',key:ckey,t:'7-day streak chest',s:n>=1?(cl.indexOf(ckey)>=0?'Next chest at '+((n+1)*7)+' days':'You earned it'):G.streak+' of 7 days',r:50,state:stt(ckey,n>=1,n<1),tint:'#ee5d8f',ic:'M4 9h16v11H4zM2 6h20v3H2zM12 6v14M8 6c-3 0-3-4 0-4 2 0 4 2 4 4M16 6c3 0 3-4 0-4-2 0-4 2-4 4',w:G.streak+'/7'}
+  ];
+}
+function missionsCard(){
+  if(D.offset!==0)return '';
+  var ms=missionList(),done=ms.filter(function(m){return m.state==='done';}).length;
+  var rows=ms.map(function(m){
+    var right=m.state==='ready'?'<button class="claim" data-claim="'+m.id+'">'+COIN+'+'+m.r+'</button>':
+      m.state==='done'?'<span class="mdone" aria-label="Claimed">'+TICK+'</span>':
+      m.state==='wait'?(m.go?'<button class="mgo" data-go="'+m.go+'">Go</button>':'<span class="mwait">'+esc(m.w||'Later')+'</span>'):'<span class="mmiss">Missed</span>';
+    return '<div class="ms'+(m.state==='done'?' fin':'')+'" style="--tint:'+m.tint+'"><span class="mic"><svg viewBox="0 0 24 24"><path d="'+m.ic+'"/></svg></span><span class="mmid"><b>'+esc(m.t)+'</b><small>'+esc(m.s)+'</small></span>'+right+'</div>';
+  }).join('');
+  return '<div class="card missions"><div class="mhd"><h2>Today\'s missions</h2><span class="mcount">'+done+' of '+ms.length+' done</span></div><div class="mbar"><div style="width:'+Math.round(done/ms.length*100)+'%"></div></div>'+rows+'</div>';
+}
+function claimM(id){
+  var m=missionList().filter(function(z){return z.id===id;})[0];
+  if(!m||m.state!=='ready')return;
+  BUDDY.claimed=(BUDDY.claimed||[]).concat(m.key).slice(-80);BUDDY.bonus=(BUDDY.bonus||0)+m.r;
+  saveBuddy();window.__pulse=1;render();toast('+'+m.r+' coins');react('cheer',pick(['Thank you! That is +'+m.r+' coins!','Yay, mission done!','Ka-ching! Nice work.','We make a great team.']));
+}
+
+/* ---- poke and react ---- */
+var POKE={
+  generic:['Hehe, that tickles!','Boop!','Careful, I just did my hair.','Psst, did you log today\'s coffee?','I believe in you and your daily average.','Do you have a snack? A budget-friendly one?','You pressed my favourite button.'],
+  rain:['Looks like rain: you are spending faster than last month. We can still turn it around.','Umbrella weather. Your spending is ahead of last month\'s pace.','Let us keep the next few days light, okay?'],
+  good:['Sunny skies! You are spending less than last month so far.','A rainbow! You are well under last month\'s pace.','Look at you, saving like a pro.'],
+  bao:['Fun fact: I count as a meal.','Steamed, not stressed.'],glimmer:['Shiny things are expensive. I checked.','Sparkle budget: S$0.'],
+  wanderfin:['Planning a trip? Check your miles first.','Wheee, take me somewhere with good exchange rates.'],milo:['Let us split this one. Fairly.','Who owes who? I am keeping notes.'],
+  pip:['Small savings grow big.','I am growing. So is your streak.'],nibble:['Nom. Was that a no-spend day?','Snack budget approved.'],
+  hoot:['Hoo is reviewing their payments before bed?','Night owl spotted.'],kaleido:['Every colour of your spending, I see it all.','Ooh, I changed colour.']
+};
+var lastLine='',lastPoke=0,pokeN=0,bubT=null;
+function pick(a){var l=a[Math.floor(Math.random()*a.length)],t=0;while(l===lastLine&&a.length>1&&t++<5)l=a[Math.floor(Math.random()*a.length)];lastLine=l;return l;}
+function pokeLine(kind){
+  if(!(BUDDY.pet&&PETS[BUDDY.pet]))return pick(['Shh, I am still growing in here.','*wiggle wiggle*','Something is happening in here...']);
+  if(kind==='dizzy')return pick(['Whoa, I am dizzy!','Okay okay, I love you too!','The room is going round...']);
+  var w=wxMode(),pool=POKE.generic.concat(POKE[BUDDY.pet]||[]);
+  if(w==='rain')pool=pool.concat(POKE.rain,POKE.rain);if(w==='good')pool=pool.concat(POKE.good,POKE.good);
+  return pick(pool);
+}
+function burst(st,kind){
+  var h='';
+  for(var i=0;i<(kind==='cheer'?7:5);i++){
+    var dx=Math.round((Math.random()-.5)*100),dl=Math.round(Math.random()*160);
+    var inner=kind==='cheer'?COIN:kind==='dizzy'?'<span style="color:#ffc83d">\u2726</span>':'<span style="color:#ff5c8a">\u2665</span>';
+    h+='<i class="fx" style="--dx:'+dx+'px;animation-delay:'+dl+'ms">'+inner+'</i>';
+  }
+  var w=document.createElement('div');w.className='fxw';w.innerHTML=h;st.appendChild(w);setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},1500);
+}
+function react(kind,msg){
+  var sp=$('#buddy'),bub=document.querySelector('.sbub'),st=document.querySelector('.stage');if(!sp||!st)return;
+  sp.classList.remove('poke','cheer','dizzy');void sp.offsetWidth;sp.classList.add(kind);
+  if(bub&&msg){if(bub.dataset.o===undefined)bub.dataset.o=bub.innerHTML;bub.textContent=msg;clearTimeout(bubT);
+    bubT=setTimeout(function(){var b=document.querySelector('.sbub');if(b&&b.dataset.o!==undefined){b.innerHTML=b.dataset.o;delete b.dataset.o;}},3800);}
+  burst(st,kind);
+  try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+}
+function pokeBuddy(){
+  if(!(BUDDY.pet&&PETS[BUDDY.pet])&&eggInfo().ready){openBuddy();return;}
+  var now=Date.now();pokeN=(now-lastPoke<1200)?pokeN+1:1;lastPoke=now;
+  var kind=pokeN>=6?'dizzy':'poke';if(kind==='dizzy')pokeN=0;
+  react(kind,pokeLine(kind));
+}
+
+/* accessories drawn over the pet, anchored per character */
+var ANCH={bao:{x:60,t:30,a:47,b:73,y:66},glimmer:{x:60,t:37,a:47.5,b:73.5,y:60},wanderfin:{x:60,t:29,a:50,b:70,y:60},milo:{x:60,t:36,a:47,b:73,y:58},
+  pip:{x:60,t:41,a:50,b:70,y:62},nibble:{x:60,t:33,a:48,b:72,y:58},hoot:{x:60,t:35,a:47,b:75,y:60},kaleido:{x:62,t:29,a:52,b:72,y:70}};
+function accSvg(pk,w){
+  var A=ANCH[pk];if(!w||!A)return '';var s='';
+  if(w.face==='shades'){
+    s+='<g fill="#1f2433"><rect x="'+(A.a-9.5)+'" y="'+(A.y-6.5)+'" width="19" height="13.5" rx="5.5"/><rect x="'+(A.b-9.5)+'" y="'+(A.y-6.5)+'" width="19" height="13.5" rx="5.5"/></g>'+
+      '<path d="M'+(A.a+9.5)+' '+(A.y-1)+'H'+(A.b-9.5)+'M'+(A.a-9.5)+' '+(A.y-1)+'l-5-2M'+(A.b+9.5)+' '+(A.y-1)+'l5-2" stroke="#1f2433" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<path d="M'+(A.a-6)+' '+(A.y-3)+'l5-0.5M'+(A.b-6)+' '+(A.y-3)+'l5-0.5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45"/>';
+  }
+  if(w.face==='hearts'){
+    [A.a,A.b].forEach(function(x){s+='<g transform="translate('+x+' '+(A.y+1)+') scale(1.15)"><path d="M0 6C-13-3-9-12-4-11-1.5-10.5 0-8.5 0-7 0-8.5 1.5-10.5 4-11 9-12 13-3 0 6z" fill="#ff5c8a" stroke="#c93a68" stroke-width="1.6" stroke-linejoin="round"/><path d="M-6-8q-3 2-2 5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/></g>';});
+    s+='<path d="M'+(A.a+9)+' '+A.y+'H'+(A.b-9)+'" stroke="#c93a68" stroke-width="2.2" stroke-linecap="round"/>';
+  }
+  if(w.hat==='party')s+='<g transform="translate('+A.x+' '+A.t+') rotate(-9)"><path d="M-13 4L0-30L13 4Z" fill="#ff7eb0" stroke="#d9588c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-3" cy="-6" r="2" fill="#fff" opacity=".85"/><circle cx="4" cy="-14" r="2" fill="#fff" opacity=".85"/><circle cx="-1" cy="-21" r="1.6" fill="#fff" opacity=".85"/><circle cx="0" cy="-31" r="4.2" fill="#ffc83d"/><ellipse cx="0" cy="4" rx="14.5" ry="3" fill="#e05592"/></g>';
+  if(w.hat==='straw')s+='<g transform="translate('+A.x+' '+A.t+')"><ellipse cx="0" cy="3" rx="25" ry="5.5" fill="#f3d27a" stroke="#d9ae4a" stroke-width="1.6"/><path d="M-13 3Q-13-14 0-14Q13-14 13 3Z" fill="#f6dd8f" stroke="#d9ae4a" stroke-width="1.6"/><path d="M-12.6-1.5H12.6" stroke="#e2463b" stroke-width="4"/></g>';
+  if(w.hat==='crown')s+='<g transform="translate('+A.x+' '+A.t+')"><path d="M-14 4L-17-14L-7-6L0-19L7-6L17-14L14 4Z" fill="#ffc83d" stroke="#d9a000" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-19" r="2.6" fill="#ff6f91"/><circle cx="-17" cy="-14" r="2.2" fill="#7fd1ff"/><circle cx="17" cy="-14" r="2.2" fill="#7fd1ff"/><path d="M-12 0H12" stroke="#fff3b0" stroke-width="2" opacity=".7"/></g>';
+  return s;
+}
+
+/* shop */
+var SHOP=[{k:'party',t:'hat',n:'Party hat',p:40},{k:'straw',t:'hat',n:'Straw hat',p:80},{k:'crown',t:'hat',n:'Crown',p:150},
+  {k:'shades',t:'face',n:'Sunnies',p:60},{k:'hearts',t:'face',n:'Heart specs',p:90},
+  {k:'meadow',t:'scene',n:'Meadow',p:0},{k:'beach',t:'scene',n:'Beach',p:100},{k:'market',t:'scene',n:'Night market',p:120},{k:'sakura',t:'scene',n:'Sakura',p:150}];
+function owns(it){return it.p===0||(BUDDY.items||[]).indexOf(it.k)>=0;}
+function shopHtml(){
+  var G=progress(),w=BUDDY.wear||{},pk=(BUDDY.pet&&PETS[BUDDY.pet])?BUDDY.pet:'bao';
+  function tile(it){
+    var on=w[it.t]===it.k||(it.t==='scene'&&!w.scene&&it.k==='meadow'),own=owns(it),o={};o[it.t]=it.k;
+    var pv=it.t==='scene'?'<span class="swatch" style="background:linear-gradient(180deg,#cfe8ff 52%,'+SCENES[it.k].L[0]+' 52%,'+SCENES[it.k].L[1]+' 100%)"></span>':'<span class="pvw">'+petSvg(pk,66,'',o)+'</span>';
+    return '<button class="itm'+(on?' on':'')+'" data-buy="'+it.k+'">'+pv+'<b>'+esc(it.n)+'</b><small>'+(on?'Wearing':own?'Owned':COIN+it.p)+'</small></button>';
+  }
+  function sec(t,l){return '<h4>'+l+'</h4><div class="shopgrid">'+SHOP.filter(function(i){return i.t===t;}).map(tile).join('')+'</div>';}
+  return '<div class="shophd"><h3>Buddy shop</h3><span class="hp">'+COIN+'<b class="num">'+money(coins(G),0)+'</b></span></div>'+
+    '<p class="fine" style="margin:6px 0 0">Earn coins from missions and XP. Tap an item to buy it, tap again to take it off.'+((BUDDY.pet&&PETS[BUDDY.pet])?'':' Hats and glasses show once your egg hatches.')+'</p>'+
+    sec('hat','Hats')+sec('face','Glasses')+sec('scene','Scenes')+'<div style="display:flex;margin-top:18px"><button class="btn pri" id="bok">Done</button></div>';
+}
+function openShop(){
+  var s=$('#sheet'),keep=s.classList.contains('open')?s.scrollTop:0;
+  openCustom(shopHtml(),function(sh){
+    $('#bok').onclick=closeSheet;
+    sh.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){shopTap(b.dataset.buy);};});
+  });
+  if(keep)s.scrollTop=keep;
+}
+function shopTap(k){
+  var it=SHOP.filter(function(i){return i.k===k;})[0];if(!it)return;
+  if(!owns(it)){
+    var c=coins(progress());if(c<it.p){toast('You need '+(it.p-c)+' more coins for the '+it.n.toLowerCase()+'.',true);return;}
+    BUDDY.items=(BUDDY.items||[]).concat(k);BUDDY.spent=(BUDDY.spent||0)+it.p;toast('Bought: '+it.n);
+    BUDDY.wear=BUDDY.wear||{};BUDDY.wear[it.t]=k;
+  }else{
+    BUDDY.wear=BUDDY.wear||{};
+    if(BUDDY.wear[it.t]===k&&it.t!=='scene')delete BUDDY.wear[it.t];else BUDDY.wear[it.t]=k;
+  }
+  saveBuddy();render();openShop();
 }
 
 function render(){
@@ -1176,7 +1531,7 @@ function render(){
   var h=t==='ov'?hero(x)+viewOv(x):t==='tx'?topbar('Payments',D.rows.length+' payments, S$'+money(x.total)+' your share',true)+viewTx():
     t==='cd'?viewCards():t==='mo'?viewMoney():topbar('Review','Check the categories the app guessed')+viewRv();
   document.body.setAttribute('data-tab',t);
-  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',t==='ov'?'#0f2a2e':(getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#eef2f3'));
+  syncChrome(t);
   var cb=$('#cbadge'),nAttn=dueList().filter(function(c){return daysUntil(c.stmt.due)<=3;}).length+unknownCards().length+alertsList().length;
   if(cb){if(nAttn){cb.style.display='grid';cb.textContent=nAttn;}else cb.style.display='none';}
   var scroll=window.scrollY;
@@ -1242,7 +1597,7 @@ function drawSheet(){
   var shr=$('#shr');if(shr)shr.oninput=function(){state.share=shr.value;var v=shareVal(r);$('#shtxt').textContent=v<r.a-0.004?'Your spending counts S$'+money(v)+'. S$'+money(r.a-v)+' is owed back to you. The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';};
   $('#save').onclick=save; $('#del').onclick=del;
 }
-function openCustom(html,wireFn){var s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;wireFn(s);$('#scrim').style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('open');});});}
+function openCustom(html,wireFn){var s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;wireFn(s);$('#scrim').style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('open');});});}
 function closeSheet(){$('#sheet').classList.remove('open');$('#scrim').style.display='none';}
 $('#scrim').onclick=closeSheet;
 
