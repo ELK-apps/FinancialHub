@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Set up Financial Hub</title>
+<meta name="claude:search" content="A friendly step-by-step guide for setting up FinancialHub, a free automatic spending tracker for iPhone that runs on your own Google Sheet. It covers making your copy, installing the app on the home screen, and creating three Shortcuts automations. Illustrated with cute buddy characters; it reads like an app onboarding page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f6,#0b1719);--card:light-dark(#fff,#132427);--ink:light-dark(#10282c,#e8f2f3);--ink2:light-dark(#4d6468,#a2b8bb);--hero:#0f2a2e;--acc:light-dark(#0b7a75,#2cc3bb);--peach:#ffe3cf;--line:light-dark(#dbe4e6,#21393d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+.hero{background:var(--hero);color:#f2f8f8;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:900;margin:0 0 12px}
+.hero p{color:#b5cfd1;font-size:17px;max-width:600px;margin:0}
+.pets{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pets span{background:var(--b);border-radius:24px;padding:6px;display:grid;place-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.meta b{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+h2{font-size:28px;font-weight:900;margin:0 0 4px;line-height:1.15}
+.sub{color:var(--ink2);margin:0 0 18px}
+.part{display:grid;grid-template-columns:56px 1fr;gap:16px;margin-bottom:34px}
+.num{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:24px;color:#fff}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.card ol{margin:0;padding-left:20px}.card li{margin:8px 0}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:14px;margin:4px 0;min-height:44px}
+code{background:var(--bg);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+.auto{display:grid;gap:12px;margin-top:6px}
+.auto div{border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.auto>div>b{display:block;font-size:17px}
+.auto small b{display:inline}
+.auto small{color:var(--ink2);font-size:14px}
+.tip{background:light-dark(#fff4dc,#2b2112);color:light-dark(#7a4a00,#f0c27a);border-radius:16px;padding:14px 16px;font-size:15px}
+.fw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fw div{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.fw b{display:block;font-size:16px;margin-bottom:2px}.fw p{margin:0;color:var(--ink2);font-size:14.5px}
+footer{color:var(--ink2);font-size:14px}
+@media(max-width:520px){.part{grid-template-columns:1fr}.num{width:44px;height:44px;font-size:20px;border-radius:14px}}
+@media(prefers-reduced-motion:no-preference){.pets span svg{animation:bob 3s ease-in-out infinite}.pets span:nth-child(2n) svg{animation-delay:-1.5s}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>Set up FinancialHub</h1>
+<p>A free app that logs your card, Apple Pay, PayNow, PayLah and NETS payments by itself, shows where your money goes, tracks card due dates and miles, and grows a buddy from your spending habits. Your data stays in your own Google account.</p>
+<div class="pets" id="pets"></div>
+<div class="meta"><b>About 15 minutes</b><b>Free, no subscription</b><b>iPhone + Google account</b></div>
+</div></header>
+<main class="band"><div class="wrap">
+<div class="part"><div class="num" style="background:#f28c38">1</div><div><h2>Make your own copy</h2><p class="sub">5 minutes. Easiest on a computer.</p><div class="card"><ol>
+<li>Open the link below and click <b>Make a copy</b>. Your copy lives in your Google Drive and only you can see it.<br><a class="btn" href="https://docs.google.com/spreadsheets/d/1mKEhwwZ6WyouN4qoV5VNEsI1b9x6D9um4g2NBSbYfxM/copy">Make my copy</a></li>
+<li>In your copy, open the <b>FinancialHub</b> menu in the top bar (it can take 10 seconds to appear) and choose <b>1. Set up (first time)</b>. When Google asks for permission, pick your account, then <b>Advanced</b>, <b>Go to FinancialHub</b>, <b>Allow</b>. The warning shows because this is your own private script, not a published app.</li>
+<li>Go to <b>Extensions</b>, <b>Apps Script</b>, then <b>Deploy</b>, <b>New deployment</b>. Click the gear, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, and click <b>Deploy</b>. Copy the <b>Web app</b> link and send it to your iPhone, for example by emailing it to yourself.</li>
+</ol></div></div></div>
+<div class="part"><div class="num" style="background:#5aa9e6">2</div><div><h2>Put the app on your iPhone</h2><p class="sub">2 minutes.</p><div class="card"><ol>
+<li>Open your Web app link in <b>Safari</b>. A setup page appears <b>once</b>, so keep it open until step 3 is done.</li>
+<li>Tap <b>Open FinancialHub</b>, then <b>Share</b>, <b>Add to Home Screen</b>, with <b>Open as Web App</b> switched on.</li>
+</ol></div></div></div>
+<div class="part"><div class="num" style="background:#0b7a75">3</div><div><h2>Turn on automatic tracking</h2><p class="sub">8 minutes. Three automations in total.</p><div class="card">
+<p style="margin-top:0">First, on the setup page, tap <b>Install the Financial Hub shortcut</b> (or <a href="https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3">install it here</a>) and paste the <b>Web app link</b> and <b>Secret</b> it shows when asked. Then open <b>Shortcuts</b>, <b>Automation</b>, <b>+</b> and create these three. For each one, choose <b>Run Immediately</b> and turn off <b>Notify When Run</b>.</p>
+<div class="auto">
+<div><b>1. Bank texts</b><small>When: <b>Message</b>, Message Contains <code>SGD</code>. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>. Covers UOB, DBS, Citi and OCBC cards, PayNow, Google Pay, NETS QR and money coming in.</small></div>
+<div><b>2. Apple Pay taps</b><small>When: <b>Transaction</b>, all cards. Do: <b>Get Contents of URL</b> with your Web app link, Method <b>POST</b>, Request Body <b>JSON</b>, and three fields: <code>secret</code> = your secret, <code>amount</code> = Shortcut Input, Amount, <code>merchant</code> = Shortcut Input, Name.</small></div>
+<div><b>3. PayLah (optional)</b><small>When: <b>Notification</b> from DBS PayLah!. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>.</small></div>
+</div>
+<p class="tip" style="margin-bottom:0">Texts it can't read, like OTPs, promos or a friend's message, are ignored. Trust Bank and NETS emails are read automatically every night, so they need no automation.</p>
+</div></div></div>
+<h2>Your first week</h2><p class="sub">The app learns as you go.</p>
+<div class="fw">
+<div><b>Cards</b><p>Cards appear under New card spotted as you use them. Tap Set up once per card.</p></div>
+<div><b>Salary</b><p>When it arrives, tap Sort, then This is income, under Money. Future salary counts by itself.</p></div>
+<div><b>Review</b><p>Confirm anything the app guessed. It remembers each payee.</p></div>
+<div><b>Split bills</b><p>Tap a payment, then Split the bill. PayNow paybacks are matched for you.</p></div>
+<div><b>Your egg</b><p>After 30 days of tracking it hatches into a buddy that matches how you spend.</p></div>
+</div>
+<footer style="margin-top:36px"><p><b>Lost the setup page?</b> In your sheet choose FinancialHub, Show my phone link again, then open your Web app link within 15 minutes. Apps Script, Deploy, Manage deployments shows the link.</p>
+<p><b>Keep it private.</b> Anyone with both your Web app link and secret can see your spending, so don't share them.</p></footer>
+</div></main>
+<script>{
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* ================= Buddy: egg that hatches into a spending-personality creature ================= */
+function petEyes(x1,x2,y,r,col){r=r||5;col=col||'#2b2b3a';
+  return '<ellipse cx="'+x1+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.15)+'" fill="'+col+'"/><ellipse cx="'+x2+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.15)+'" fill="'+col+'"/>'+
+    '<circle cx="'+(x1+r*0.35)+'" cy="'+(y-r*0.45)+'" r="'+(r*0.38)+'" fill="#fff"/><circle cx="'+(x2+r*0.35)+'" cy="'+(y-r*0.45)+'" r="'+(r*0.38)+'" fill="#fff"/>';}
+function petBlush(x1,x2,y){return '<ellipse cx="'+x1+'" cy="'+y+'" rx="6" ry="3.5" fill="#ff8fa3" opacity=".55"/><ellipse cx="'+x2+'" cy="'+y+'" rx="6" ry="3.5" fill="#ff8fa3" opacity=".55"/>';}
+function petSmile(x,y,w){w=w||5;return '<path d="M'+(x-w)+' '+y+' Q'+x+' '+(y+w)+' '+(x+w)+' '+y+'" fill="none" stroke="#2b2b3a" stroke-width="2.2" stroke-linecap="round"/>';}
+function petShadow(){return '<ellipse cx="60" cy="110" rx="30" ry="5" fill="#000" opacity=".08"/>';}
+var PETS={
+  bao:{name:'Bao',title:'The Social Foodie',bg:'#ffe3cf',ink:'#a24b16',
+    blurb:'Good food tastes better with company. Your buddy loves long dinners, group chats about where to eat, and being the one who books the table.',
+    tip:'Put dining on your best dining card and split bills in the app so friends paying you back is tracked for you.',
+    svg:function(){return petShadow()+
+      '<path d="M58 14c4 4-4 7 0 11M66 12c4 4-4 7 0 11" fill="none" stroke="#e8b48f" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>'+
+      '<path d="M18 80C18 48 38 30 60 30s42 18 42 50c0 16-18 24-42 24S18 96 18 80z" fill="#fff8ef" stroke="#ecd5bb" stroke-width="2.5"/>'+
+      '<path d="M50 36q10-12 20 0M54 34q6-6 12 0" fill="none" stroke="#e2c4a2" stroke-width="2.5" stroke-linecap="round"/>'+
+      petEyes(47,73,66,5)+petBlush(38,82,76)+petSmile(60,76,5)+
+      '<path d="M92 44l14 54M98 42l12 52" stroke="#b5703c" stroke-width="3.5" stroke-linecap="round"/>';}},
+  glimmer:{name:'Glimmer',title:'The Treasure Hunter',bg:'#e4e6ff',ink:'#3a3f8f',
+    blurb:'You spot a good find from a mile away. Your buddy collects shiny things, knows every sale date, and has a soft spot for a well-timed parcel.',
+    tip:'Online shopping earns 4 mpd on the right card. Check the Cards tab before checkout.',
+    svg:function(){return petShadow()+
+      '<path d="M86 80l22 10-20 4z" fill="#2d3263"/><path d="M52 40q4-16 16-8q-8 0-10 10z" fill="#2f3570"/>'+
+      '<ellipse cx="60" cy="70" rx="36" ry="34" fill="#2f3570"/>'+
+      '<ellipse cx="60" cy="84" rx="22" ry="18" fill="#fff"/>'+
+      '<path d="M26 70q-8 14 6 26q4-14 0-26z" fill="#4fb3c9"/>'+
+      '<circle cx="47" cy="60" r="9" fill="#fff"/><circle cx="73" cy="60" r="9" fill="#fff"/>'+petEyes(48,74,61,4.5)+
+      '<path d="M55 69h10l-5 7z" fill="#f5a623"/>'+
+      '<rect x="78" y="82" width="22" height="20" rx="4" fill="#ff7eb0"/><path d="M83 83q6-10 12 0" fill="none" stroke="#e05592" stroke-width="2.5"/>'+
+      '<path d="M98 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffc83d"/>';}},
+  wanderfin:{name:'Wanderfin',title:'The Explorer',bg:'#d9f1ff',ink:'#155e8a',
+    blurb:'Your passport is never far. Your buddy plans the next trip on the way home from the last one and always knows the exchange rate.',
+    tip:'Overseas, compare 4 mpd against the 3.25% FX fee. Trust has no FX fee for small spends.',
+    svg:function(){return petShadow()+
+      '<ellipse cx="44" cy="106" rx="9" ry="4" fill="#f59e2b"/><ellipse cx="76" cy="106" rx="9" ry="4" fill="#f59e2b"/>'+
+      '<ellipse cx="60" cy="68" rx="34" ry="40" fill="#263247"/>'+
+      '<ellipse cx="60" cy="76" rx="24" ry="30" fill="#fff"/>'+
+      '<path d="M26 66q-12 16-2 30q6-12 4-30z" fill="#263247"/>'+
+      petEyes(50,70,60,4.5)+'<path d="M56 67h8l-4 6z" fill="#f59e2b"/>'+petBlush(42,78,70)+
+      '<path d="M34 44q26-14 52 0l-2 6q-24-10-48 0z" fill="#e2463b"/>'+
+      '<rect x="84" y="80" width="26" height="22" rx="4" fill="#ffb648"/><rect x="92" y="75" width="10" height="6" rx="2" fill="none" stroke="#c07e17" stroke-width="2.5"/>'+
+      '<circle cx="92" cy="90" r="3" fill="#fff"/><path d="M98 88h8M98 93h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';}},
+  milo:{name:'Milo',title:'The Miles Maximiser',bg:'#fff0d6',ink:'#9a5a00',
+    blurb:'Every dollar works twice. Your buddy knows which card to tap for what, keeps an eye on bonus caps, and dreams in award seats.',
+    tip:'Keep your card score above 85 and the miles add up to a free flight surprisingly fast.',
+    svg:function(){return petShadow()+
+      '<path d="M88 88q22-4 18 16q-12-2-22-10z" fill="#f28c38"/><path d="M100 98q4 2 6 6q-6 0-8-3z" fill="#fff"/>'+
+      '<ellipse cx="60" cy="88" rx="24" ry="18" fill="#f28c38"/>'+
+      '<path d="M28 54l6-32 20 20zM92 54l-6-32-20 20z" fill="#f28c38"/><path d="M33 46l3-16 10 11zM87 46l-3-16-10 11z" fill="#ffd9b8"/>'+
+      '<ellipse cx="60" cy="62" rx="34" ry="28" fill="#f28c38"/>'+
+      '<path d="M28 66q14 24 32 14q18 10 32-14q-14 8-32 4q-18 4-32-4z" fill="#fff"/>'+
+      petEyes(47,73,58,4.5)+'<ellipse cx="60" cy="72" rx="4" ry="3" fill="#2b2b3a"/>'+petBlush(38,82,68)+
+      '<path d="M84 18l26-8-12 24-4-9z" fill="#fff" stroke="#5aa9e6" stroke-width="2.2" stroke-linejoin="round"/><path d="M94 25l16-15" stroke="#5aa9e6" stroke-width="2"/>';}},
+  pip:{name:'Pip',title:'The Mindful Saver',bg:'#e2f6dc',ink:'#2f6b22',
+    blurb:'Calm, steady and quietly growing. Your buddy enjoys simple days, notices small leaks before they become big ones, and loves watching savings sprout.',
+    tip:'No-spend days add up. Aim for one more this month than last.',
+    svg:function(){return petShadow()+
+      '<path d="M60 40q-2-14-16-20q-4 16 16 20z" fill="#6cc24a"/><path d="M62 38q6-16 22-16q-2 18-22 16z" fill="#6cc24a"/>'+
+      '<circle cx="80" cy="24" r="9" fill="#ffc83d" stroke="#e0a400" stroke-width="2"/><path d="M80 19v10" stroke="#e0a400" stroke-width="2"/>'+
+      '<ellipse cx="60" cy="64" rx="28" ry="24" fill="#94d97c"/>'+
+      petEyes(50,70,62,4.5)+petBlush(42,78,70)+petSmile(60,70,4)+
+      '<path d="M30 82h60l-8 26H38z" fill="#e08a5f"/><rect x="26" y="78" width="68" height="10" rx="4" fill="#c86f45"/>';}},
+  nibble:{name:'Nibble',title:'The Nest Builder',bg:'#fdebd3',ink:'#8a5414',
+    blurb:'Home is your happy place. Your buddy keeps the fridge stocked, the bills paid on time, and the nest cosy for everyone in it.',
+    tip:'Groceries in store earn 4 mpd with a phone tap on the right card. Check the Cards tab.',
+    svg:function(){return petShadow()+
+      '<circle cx="34" cy="38" r="10" fill="#e8a76a"/><circle cx="86" cy="38" r="10" fill="#e8a76a"/><circle cx="34" cy="38" r="5" fill="#ffc9c9"/><circle cx="86" cy="38" r="5" fill="#ffc9c9"/>'+
+      '<ellipse cx="60" cy="68" rx="38" ry="36" fill="#f3c58f"/>'+
+      '<ellipse cx="60" cy="82" rx="24" ry="20" fill="#fff6ea"/>'+
+      '<ellipse cx="34" cy="72" rx="12" ry="10" fill="#fff6ea"/><ellipse cx="86" cy="72" rx="12" ry="10" fill="#fff6ea"/>'+
+      petEyes(48,72,58,4.5)+petBlush(36,84,68)+'<ellipse cx="60" cy="66" rx="3" ry="2.2" fill="#e57373"/>'+
+      '<path d="M48 90q12-6 24 0v12q-12 4-24 0z" fill="#8fbf5a"/><path d="M52 90q8-12 16 0" fill="none" stroke="#5f8f2e" stroke-width="2.5"/>';}},
+  hoot:{name:'Hoot',title:'The Night Owl',bg:'#e7e0f7',ink:'#4b3a7a',
+    blurb:'The city is yours after dark. Your buddy is at its best when the lights come on: late suppers, last-minute plans and midnight carts.',
+    tip:'Late-night orders add up quietly. A spending cap for after 10pm keeps the fun and the savings.',
+    svg:function(){return petShadow()+
+      '<path d="M18 22a12 12 0 1 0 14 14a10 10 0 1 1-14-14z" fill="#ffd45e"/>'+
+      '<path d="M100 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffd45e"/>'+
+      '<path d="M32 40l8-16 12 12zM88 40l-8-16-12 12z" fill="#6b5b95"/>'+
+      '<ellipse cx="60" cy="70" rx="34" ry="36" fill="#6b5b95"/>'+
+      '<path d="M44 84q16 18 32 0q-4 18-16 20q-12-2-16-20z" fill="#cfc3ef"/>'+
+      '<circle cx="46" cy="60" r="13" fill="#fff"/><circle cx="74" cy="60" r="13" fill="#fff"/>'+petEyes(47,75,61,6)+
+      '<path d="M56 70h8l-4 7z" fill="#f5a623"/>';}},
+  kaleido:{name:'Kaleido',title:'The All-Rounder',bg:'#ffe6f4',ink:'#8a2f6a',
+    blurb:'A little of everything, and good at all of it. Your buddy adapts to the day, balances treats with sensible choices, and keeps life colourful.',
+    tip:'Balanced spenders win by small tweaks: match each category to its best card in the Cards tab.',
+    svg:function(id){id=id||'k';return petShadow()+
+      '<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccf"/><stop offset=".5" stop-color="#a9b8ff"/><stop offset="1" stop-color="#8ee6c9"/></linearGradient></defs>'+
+      '<path d="M28 30q32-26 64 0" fill="none" stroke="#ffc83d" stroke-width="5" stroke-linecap="round"/><path d="M34 34q26-20 52 0" fill="none" stroke="#7fd1ff" stroke-width="5" stroke-linecap="round"/>'+
+      '<g fill="url(#'+id+'g)"><circle cx="40" cy="66" r="22"/><circle cx="62" cy="54" r="26"/><circle cx="84" cy="68" r="20"/><rect x="24" y="64" width="78" height="34" rx="17"/></g>'+
+      petEyes(52,72,70,4.5)+petBlush(44,80,79)+petSmile(62,78,4);}}
+};
+function eggSvg(stage){ // stage 0..3 (3 = ready to hatch)
+  var cracks=['','<path d="M48 50l6 6 5-6" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M48 50l6 6 5-6 6 7 6-5" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/><path d="M40 76l6-4 5 5" fill="none" stroke="#b89a6a" stroke-width="2.2" stroke-linecap="round"/>',
+    '<path d="M32 62l8 6 7-7 7 7 7-7 7 7 7-7 8 6" fill="none" stroke="#9c7b45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'];
+  return petShadow()+'<ellipse cx="60" cy="66" rx="32" ry="40" fill="#fff3dc" stroke="#ead2a6" stroke-width="2.5"/>'+
+    '<circle cx="48" cy="44" r="5" fill="#8ad8c8"/><circle cx="74" cy="56" r="6" fill="#ffb4c8"/><circle cx="52" cy="86" r="6" fill="#ffd27a"/><circle cx="76" cy="84" r="4" fill="#8ad8c8"/><circle cx="64" cy="34" r="3" fill="#ffd27a"/>'+
+    cracks[Math.max(0,Math.min(3,stage))]+(stage>=1?'<ellipse cx="60" cy="66" rx="32" ry="40" fill="none"/>':'');
+}
+function petSvg(key,size,cls){size=size||120;var P=PETS[key];
+  return '<svg class="pet '+(cls||'')+'" width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-label="'+esc(P?P.name:'Egg')+'">'+(P?P.svg('p'+key+size):eggSvg(0))+'</svg>';}
+
+var keys=['egg','bao','glimmer','wanderfin','milo','pip','nibble','hoot','kaleido'];
+document.getElementById('pets').innerHTML=keys.map(function(k){return k==='egg'?'<span style="--b:#fff4dc"><svg width="76" height="76" viewBox="0 0 120 120">'+eggSvg(2)+'</svg></span>':'<span style="--b:'+PETS[k].bg+'">'+petSvg(k,76)+'</span>';}).join('');
+}</script>
+</body>
+</html>

@@ -1305,11 +1305,11 @@ else render();
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.18-1559'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.18-1652'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1559')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1652')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
@@ -1331,7 +1331,7 @@ function setupForm(msg){
    '<label for="su">Web app link</label><input id="su" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">'+
    '<label for="sk">Secret</label><input id="sk" type="text" autocomplete="off" autocapitalize="off">'+
    '<div style="margin-top:18px;display:flex"><button class="btn pri" id="sgo">Open my dashboard</button></div>'+
-   '<p>Then tap Share, then Add to Home Screen.</p></div></div>';
+   '<p>Then tap Share, then Add to Home Screen.</p><p>New here? <a href="setup.html">Read the setup guide</a>.</p></div></div>';
   document.getElementById('sgo').onclick=function(){
     var u=document.getElementById('su').value.trim(), k=document.getElementById('sk').value.trim();
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){alert('The link should start with https://script.google.com and end with /exec');return;}
