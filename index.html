@@ -59,7 +59,7 @@ main{padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-ar
 .lg{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
 .lg i{width:10px;height:10px;border-radius:3px;flex:none}
 .lg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
-.lg b{font-weight:600}
+.lg b{font-weight:600;flex:none;min-width:34px;text-align:right}
 .cat{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
 .cat+.cat{border-top:1px solid var(--line)}
 .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
@@ -202,6 +202,69 @@ nav .badge{position:absolute;top:1px;left:calc(50% + 6px);background:var(--bad);
   body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
   .sheet{max-height:92vh}
 }
+.ico .ic,.bic .ic,.btile .ic{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gc .ico .ic{width:16px;height:16px}
+.best .ico{width:34px;height:34px;border-radius:11px}
+body[data-tab="ov"] .sbar{background:var(--hero)}
+body:not([data-tab="ov"]) .sbar{background:var(--bg)}
+html:has(body:not([data-tab="ov"])){background:var(--bg)}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(18px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 2px max(20px,env(safe-area-inset-left))}
+.top h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.tsub{color:var(--ink3);font-size:13px;margin-top:2px}
+.mo2{display:flex;align-items:center;gap:4px;flex:none}
+.mo2 b{font-size:13px;font-weight:600;min-width:96px;text-align:center}
+.arrow2{width:32px;height:32px;border-radius:10px;background:var(--surface);box-shadow:var(--shadow);font-size:17px;display:grid;place-items:center}
+.arrow2[disabled]{opacity:.3}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.bdg{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0}
+.bdg b{font-size:17px;font-weight:700;line-height:1.15}
+.bdg>span:last-child{font-size:11.5px;color:var(--ink3)}
+.bic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px}
+.bring{position:relative;width:44px;height:44px;margin-bottom:0}
+.bring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
+.bdg:nth-child(2) b{font-size:13.5px}
+.wallet{display:flex;gap:16px;justify-content:space-between;align-items:flex-end;background:var(--hero);color:var(--hero-ink);border-radius:22px;padding:18px 20px;margin-bottom:6px}
+.wallet span{display:block;font-size:12px;color:var(--hero-ink2)}
+.wl b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.wnext{font-size:13px;color:var(--hero-ink);margin-top:6px;opacity:.9}
+.wr{text-align:right;flex:none}
+.wr b{display:block;font-size:19px;font-weight:700;margin:2px 0}
+.cgrid{display:grid;gap:14px}
+.bankhd{margin:4px 2px 8px}
+.blogo{display:inline-block;background:var(--surface);border-radius:8px;padding:4px 10px;font-weight:800;font-size:14px;letter-spacing:.01em;box-shadow:var(--shadow)}
+.btile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:10.5px;flex:none;letter-spacing:.02em}
+.ccard{display:block;width:100%;text-align:left;color:#fff;border-radius:20px;padding:16px 16px 14px;margin-bottom:10px;position:relative;overflow:hidden;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.ccard::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.cctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ccname{font-weight:700;font-size:16px}
+.ccnum{font-size:13px;opacity:.75;margin-top:4px;letter-spacing:.08em}
+.ccnum i{font-style:normal;letter-spacing:0;background:rgba(255,255,255,.18);border-radius:6px;padding:1px 6px;margin-left:6px;font-size:11px}
+.ccstats{display:flex;gap:18px;margin-top:14px}
+.ccstats small{display:block;font-size:11px;opacity:.7}
+.ccstats b{font-size:15px;font-weight:700}
+.ccard .due{background:rgba(255,255,255,.18);color:#fff}
+.ccard .due.soon{background:#ffd37a;color:#5a3a00}
+.ccard .due.late{background:#fff;color:#c2410c}
+.cmeter{margin-top:10px}
+.cmeter .lab{display:flex;justify-content:space-between;gap:8px;font-size:11px;opacity:.85}
+.ctrack{height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:4px;overflow:hidden}
+.ctrack div{height:100%;background:#fff;border-radius:3px}
+.xbar{display:flex;gap:12px;align-items:center;padding:9px 0}
+.xbar+.xbar{border-top:1px solid var(--line)}
+.xbar .mid{flex:1;min-width:0}
+.xbar .nm{display:flex;justify-content:space-between;gap:8px;font-weight:500;font-size:14px}
+.xbar .pc{font-size:12px;color:var(--ink3);margin-top:3px}
+.scorecard{display:flex;gap:16px;align-items:center}
+.scorecard .mid{flex:1}
+.sring{position:relative;width:96px;height:96px;flex:none}
+.sring b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800}
+.badges~.note{font-size:13px;padding:10px 13px;margin-bottom:8px;border-radius:12px}
+.remember{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);margin:10px 2px 0}
+.remember input{width:18px;height:18px;accent-color:var(--accent)}
+nav .in{max-width:640px}
+nav button{font-size:10.5px}
+@media (min-width:720px){.cgrid{grid-template-columns:1fr 1fr;align-items:start}}
+@media (min-width:1000px){.cgrid{grid-template-columns:1fr 1fr 1fr}}
 .loading{text-align:center;color:var(--ink3);padding:120px 20px}
 .setup{padding:calc(40px + env(safe-area-inset-top)) 20px;max-width:560px;margin:0 auto}
 .setup label{display:block;font-size:13px;color:var(--ink2);margin:14px 0 6px}
@@ -217,9 +280,10 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="fatal"></div>
 <div id="app"></div>
 <nav><div class="in">
-  <button data-tab="ov" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</button>
+  <button data-tab="ov" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button data-tab="tx"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Payments</button>
-  <button data-tab="mo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Money</button>
+  <button data-tab="cd"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Cards<span class="badge" id="cbadge" style="display:none"></span></button>
+  <button data-tab="mo"><svg viewBox="0 0 24 24"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 14h.01"/></svg>Money</button>
   <button data-tab="rv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Review<span class="badge" id="badge" style="display:none"></span></button>
 </div></nav>
 <div class="scrim" id="scrim"></div>
@@ -233,13 +297,20 @@ var BOOT = null;
 <script>
 window.startApp=function(){
 var D = BOOT.data, CATS = BOOT.cats || [];
+var ICONS={food:'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5s1 4 3 4v9',cart:'M3 4h2l2.4 11h10.2L20 7H6.2M9 20h.01M17 20h.01',
+  bus:'M6 17V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11zM6 11h12M8 20v-3M16 20v-3M9 14h.01M15 14h.01',bag:'M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2',
+  bolt:'M13 3L5 14h6l-1 7 8-11h-6z',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',play:'M5 4h14v16H5zM10 9l5 3-5 3z',
+  repeat:'M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4',book:'M4 19V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13',
+  plane:'M10.5 13.5L3 11l18-8-8 18-2.5-7.5z',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',swap:'M7 7h13l-4-4M17 17H4l4 4',
+  dots:'M6 12h.01M12 12h.01M18 12h.01',leaf:'M5 19c0-8 5-14 14-14 0 9-6 14-14 14zM5 19l7-7',card:'M3 6h18v13H3zM3 10h18M7 15h4'};
+function icon(path){return '<svg viewBox="0 0 24 24" class="ic"><path d="'+path+'"/></svg>';}
 var STYLE = {
-  'Food & Dining':['var(--c2)','F'],'Groceries':['var(--c3)','G'],'Transport':['var(--c1)','T'],'Shopping':['var(--c5)','S'],
-  'Bills & Utilities':['var(--c4)','B'],'Travel':['var(--c7)','Tr'],'Health':['var(--c6)','H'],
-  'Entertainment':['var(--rest)','E'],'Subscriptions':['var(--rest)','Su'],'Education':['var(--rest)','Ed'],
-  'Personal Care':['var(--rest)','P'],'Transfers':['var(--rest)','\u2192'],'Other':['var(--rest)','?']
+  'Food & Dining':['var(--c2)',icon(ICONS.food)],'Groceries':['var(--c3)',icon(ICONS.cart)],'Transport':['var(--c1)',icon(ICONS.bus)],'Shopping':['var(--c5)',icon(ICONS.bag)],
+  'Bills & Utilities':['var(--c4)',icon(ICONS.bolt)],'Travel':['var(--c7)',icon(ICONS.plane)],'Health':['var(--c6)',icon(ICONS.heart)],
+  'Entertainment':['var(--rest)',icon(ICONS.play)],'Subscriptions':['var(--rest)',icon(ICONS.repeat)],'Education':['var(--rest)',icon(ICONS.book)],
+  'Personal Care':['var(--rest)',icon(ICONS.spark)],'Transfers':['var(--rest)',icon(ICONS.swap)],'Other':['var(--rest)',icon(ICONS.dots)]
 };
-function st(c){return STYLE[c]||['var(--rest)','?'];}
+function st(c){return STYLE[c]||['var(--rest)',icon(ICONS.dots)];}
 function mine(r){return (r.sh!=null&&r.sh!=='')?Number(r.sh):r.a;}
 function isSplit(r){return r.sh!=null&&r.sh!==''&&Number(r.sh)<r.a-0.004;}
 function $(s,r){return (r||document).querySelector(s);}
@@ -322,15 +393,15 @@ function bars(x){
 
 function rowHtml(r){
   var s=st(r.c);
-  return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+esc(s[1])+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split, paid S$'+money(r.a):'')+'</div></span><span class="a num">S$'+money(mine(r))+'</span></button>';
+  return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split, paid S$'+money(r.a):'')+'</div></span><span class="a num">S$'+money(mine(r))+'</span></button>';
 }
 
 function viewOv(x){
   if(!D.rows.length)return '<main><div class="card empty">No payments in '+esc(D.label)+' yet.</div></main>';
   var max=x.cats[0].a;
-  var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+esc(s[1])+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
+  var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
-  return '<main>'+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+  return '<main>'+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div></main>';
 }
 
@@ -355,7 +426,7 @@ function viewRv(){
   var cards=items.map(function(r){
     var s=st(r.c),paynow=/paynow/i.test(r.s);
     var why=paynow?(/UEN/.test(r.s)?'PayNow to a business the app does not know yet.':'PayNow to a person. Guessed from the time and amount.'):'Merchant not in the built-in list.';
-    return '<div class="rv"><div class="top"><span class="ico" style="background:'+s[0]+'">'+esc(s[1])+'</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.m)+'</div><div style="font-size:12px;color:var(--ink3)">'+dlabel(r.t)+', '+tlabel(r.t)+'</div></div><b class="num">S$'+money(r.a)+'</b></div>'+
+    return '<div class="rv"><div class="top"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.m)+'</div><div style="font-size:12px;color:var(--ink3)">'+dlabel(r.t)+', '+tlabel(r.t)+'</div></div><b class="num">S$'+money(r.a)+'</b></div>'+
       '<div class="why">'+why+' Currently <b>'+esc(r.c)+'</b>.</div><div class="acts"><button class="btn pri" data-confirm="'+esc(r.id)+'">Correct</button><button class="btn" data-edit="'+esc(r.id)+'">Change</button></div></div>';
   }).join('');
   return '<main><div class="note" style="background:var(--surface);color:var(--ink2)">Correct keeps the guess and remembers it for this payee. Change picks another category and can fix all past payments from the same payee.</div>'+cards+'</main>';
@@ -446,34 +517,35 @@ function rateFor(c,t,used){
 }
 
 function analyse(){
-  var used={},miles=0,missed=0,misses=[],unlinked=0,spend={},mk=monthKey(),gapSpend=0,gapMiles=0,gapCards=[];
+  var used={},miles=0,missed=0,misses=[],unlinked=0,spend={},mk=monthKey(),gapSpend=0,gapMiles=0,gapCards=[],monthSpend={},milesBy={},offCard=0,unlinkedAmt=0;
   var txs=(D.ext||[]).map(enrich);
   txs.forEach(function(t){
     var c=t.card;
-    if(!c){if(/^Apple Pay$/.test(t.s||'')&&t.k>=mk)unlinked++;return;}
+    if(!c){if(t.k>=mk){if(/paynow|nets/i.test(t.s||''))offCard+=t.a;else{unlinkedAmt+=t.a;if(/^Apple Pay$/.test(t.s||''))unlinked++;}}return;}
+    if(t.k>=mk)monthSpend[c.id]=(monthSpend[c.id]||0)+t.a;
     if(t.k>=cycleStart(c))spend[c.id]=(spend[c.id]||0)+t.a;
     if(t.k<bonusStart(c))return;
     var rr=rateFor(c,t,used);
     if(rr.b)used[rr.b]=(used[rr.b]||0)+t.a;
-    miles+=t.a*rr.r;
+    miles+=t.a*rr.r;if(t.k>=mk)milesBy[c.id]=(milesBy[c.id]||0)+t.a*rr.r;
     var best=null,br=rr.r;
     CARDS.forEach(function(o){if(o===c||o.product==='none')return;var ar=rateFor(o,t,used);if(ar.r>br+0.01){br=ar.r;best=o;}});
     if(best&&rr.r===0){gapSpend+=t.a;gapMiles+=(br-rr.r)*t.a;if(gapCards.indexOf(c.name)<0)gapCards.push(c.name);}
     if(best){var gain=(br-rr.r)*t.a;if(gain>=20){missed+=gain;misses.push({t:t,card:c,best:best,r:rr.r,br:br,gain:gain});}}
   });
   misses.sort(function(a,b){return b.gain-a.gain;});
-  return {used:used,miles:miles,missed:missed,misses:misses.slice(0,4),unlinked:unlinked,spend:spend,gapSpend:gapSpend,gapMiles:gapMiles,gapCards:gapCards};
+  return {used:used,miles:miles,missed:missed,misses:misses.slice(0,4),unlinked:unlinked,spend:spend,gapSpend:gapSpend,gapMiles:gapMiles,gapCards:gapCards,monthSpend:monthSpend,milesBy:milesBy,offCard:offCard,unlinkedAmt:unlinkedAmt};
 }
 
 var SCENARIOS=[
-  {q:'Eating out (tap phone)',t:{c:'Food & Dining',ch:'mobile',m:''}},
-  {q:'Food delivery',t:{c:'Food & Dining',ch:'online',m:'foodpanda'}},
-  {q:'Grab and taxi rides',t:{c:'Transport',ch:'online',m:'grab'}},
-  {q:'Online shopping',t:{c:'Shopping',ch:'online',m:'shopee'}},
-  {q:'Groceries in store (tap phone)',t:{c:'Groceries',ch:'mobile',m:''}},
-  {q:'Clothes and shoes in store',t:{c:'Shopping',ch:'instore',m:'uniqlo'}},
-  {q:'MRT and bus',t:{c:'Transport',ch:'mobile',m:'BUS/MRT'}},
-  {q:'Taobao and overseas online',t:{c:'Shopping',ch:'online',m:'taobao',fx:true}}
+  {q:'Eating out (tap phone)',i:'food',col:'var(--c2)',t:{c:'Food & Dining',ch:'mobile',m:''}},
+  {q:'Food delivery',i:'food',col:'var(--c2)',t:{c:'Food & Dining',ch:'online',m:'foodpanda'}},
+  {q:'Grab and taxi rides',i:'bus',col:'var(--c1)',t:{c:'Transport',ch:'online',m:'grab'}},
+  {q:'Online shopping',i:'bag',col:'var(--c5)',t:{c:'Shopping',ch:'online',m:'shopee'}},
+  {q:'Groceries in store (tap phone)',i:'cart',col:'var(--c3)',t:{c:'Groceries',ch:'mobile',m:''}},
+  {q:'Clothes and shoes in store',i:'bag',col:'var(--c5)',t:{c:'Shopping',ch:'instore',m:'uniqlo'}},
+  {q:'MRT and bus',i:'bus',col:'var(--c1)',t:{c:'Transport',ch:'mobile',m:'BUS/MRT'}},
+  {q:'Taobao and overseas online',i:'plane',col:'var(--c7)',t:{c:'Shopping',ch:'online',m:'taobao',fx:true}}
 ];
 function bestFor(t,used){
   var best=null,br=-1,bk=null;
@@ -501,7 +573,7 @@ function dueNote(){
   var l=dueList().filter(function(c){return daysUntil(c.stmt.due)<=7;});
   if(!l.length)return '';
   var c=l[0],n=daysUntil(c.stmt.due);
-  return '<button class="note duenote" data-go="mo">'+esc(c.name)+(n<0?' is overdue':n===0?' is due today':' is due in '+n+' day'+(n>1?'s':''))+(c.stmt.amount?' (S$'+money(c.stmt.amount)+')':'')+'. Open Money to mark it paid.</button>';
+  return '<button class="note duenote" data-go="cd">'+esc(c.name)+(n<0?' is overdue':n===0?' is due today':' is due in '+n+' day'+(n>1?'s':''))+(c.stmt.amount?' (S$'+money(c.stmt.amount)+')':'')+'. Open Cards to mark it paid.</button>';
 }
 
 function incomeFor(mk){
@@ -581,7 +653,7 @@ function openNewCard(key){
   });
 }
 
-function received(){var o={};(D.incoming||[]).forEach(function(x){if(x.link&&x.link!=='ignore')o[x.link]=(o[x.link]||0)+x.a;});return o;}
+function received(){var o={};(D.incoming||[]).forEach(function(x){if(x.link&&x.link!=='ignore'&&x.link!=='income')o[x.link]=(o[x.link]||0)+x.a;});return o;}
 function openSplits(){
   var got=received();
   return (D.ext||[]).filter(function(r){return isSplit(r)&&!r.se;}).map(function(r){
@@ -602,20 +674,24 @@ function moneyInHtml(){
   if(!l.length)return '';
   var names={};(D.ext||[]).forEach(function(r){names[r.id]=r.m;});
   return '<div class="card"><h2>Money in</h2>'+l.map(function(x){
-    return '<div class="urow" style="align-items:center"><span><b class="num">S$'+money(x.a)+'</b>'+(x.from?' from '+esc(x.from):'')+'<br><span style="font-size:12px;color:var(--ink3)">'+esc(dlabel(x.t))+', '+tlabel(x.t)+(x.link?', paid back for '+esc(names[x.link]||'a bill'):'')+'</span></span>'+
-      '<button class="btn sm" data-inc="'+esc(x.id)+'">'+(x.link?'Change':'Link to bill')+'</button></div>';}).join('')+'</div>';
+    return '<div class="urow" style="align-items:center"><span><b class="num">S$'+money(x.a)+'</b>'+(x.from?' from '+esc(x.from):'')+'<br><span style="font-size:12px;color:var(--ink3)">'+esc(dlabel(x.t))+', '+tlabel(x.t)+(x.link==='income'?', income':x.link?', paid back for '+esc(names[x.link]||'a bill'):'')+'</span></span>'+
+      '<button class="btn sm" data-inc="'+esc(x.id)+'">'+(x.link?'Change':'Sort')+'</button></div>';}).join('')+'</div>';
 }
 function openLink(id){
   var x=(D.incoming||[]).filter(function(i){return i.id===id;})[0];if(!x)return;
   var l=openSplits(),cur=x.link?(D.ext||[]).filter(function(r){return r.id===x.link;})[0]:null;
   var opts=(cur&&!l.some(function(o){return o.r.id===cur.id;})?[{r:cur,left:0}]:[]).concat(l);
   var h='<h3>S$'+money(x.a)+(x.from?' from '+esc(x.from):'')+'</h3><div class="meta">'+esc(dlabel(x.t))+', '+tlabel(x.t)+'</div>'+
-    '<h4>Which bill is this paying back?</h4>'+(opts.length?opts.map(function(o){return '<button class="opt'+(x.link===o.r.id?' on':'')+'" data-link="'+esc(o.r.id)+'"><span>'+esc(o.r.m)+'<br><small>'+esc(dlabel(o.r.t))+(o.left?', S$'+money(o.left)+' still owed':'')+'</small></span></button>';}).join('')
+    '<button class="opt'+(x.link==='income'?' on':'')+'" data-link="income"><span><b>This is income</b><br><small>Salary, bonus, side income</small></span></button>'+
+    (x.from?'<label class="remember"><input type="checkbox" id="remember" checked> Always count money from '+esc(x.from)+' as income</label>':'')+
+    '<h4>Or a friend paying back a bill</h4>'+(opts.length?opts.map(function(o){return '<button class="opt'+(x.link===o.r.id?' on':'')+'" data-link="'+esc(o.r.id)+'"><span>'+esc(o.r.m)+'<br><small>'+esc(dlabel(o.r.t))+(o.left?', S$'+money(o.left)+' still owed':'')+'</small></span></button>';}).join('')
       :'<p class="fine" style="margin-left:0">No split bills waiting to be paid back. Split a bill from Payments first.</p>')+
     '<div style="display:flex;gap:8px;margin-top:18px">'+(x.link?'<button class="btn" data-link="">Unlink</button>':'')+'<button class="btn" data-link="ignore">Not a payback</button></div>';
   openCustom(h,function(s){s.querySelectorAll('[data-link]').forEach(function(b){b.onclick=function(){
-    var t=b.dataset.link,prev=x.link;x.link=t;closeSheet();refreshSettledLocal();render();
-    post({action:'linkIncoming',id:x.id,txid:t}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(t==='ignore'?'Hidden':t?'Linked':'Unlinked');})
+    var t=b.dataset.link,prev=x.link,rem=t==='income'&&$('#remember')&&$('#remember').checked;x.link=t;
+    if(rem)(D.incoming||[]).forEach(function(y){if(!y.link&&y.from&&y.from===x.from)y.link='income';});
+    closeSheet();refreshSettledLocal();render();
+    post({action:'linkIncoming',id:x.id,txid:t,remember:rem}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(t==='ignore'?'Hidden':t==='income'?(rem?'Counted as income. Future money from this sender will be too.':'Counted as income'):t?'Linked':'Unlinked');})
     .catch(function(e){x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});});
 }
 function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual)r.se=(got[r.id]||0)>=r.a-mine(r)-0.011;});}
@@ -624,42 +700,112 @@ function owedNote(){
   var tot=0;l.forEach(function(o){tot+=o.left;});
   return '<button class="note duenote" data-go="mo">S$'+money(tot)+' from '+l.length+' split bill'+(l.length>1?'s has':' has')+' not been paid back for 3 days or more. Open Money to check.</button>';
 }
-function viewMo(){
-  var A=analyse(),mk=monthKey(),spent=0;
-  (D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk)spent+=mine(r);});
-  var inc=incomeFor(mk),show=state.showInc,hid='\u2022\u2022\u2022\u2022';
-  var left=inc-spent,rate=inc>0?Math.max(0,Math.round(left/inc*100)):0;
-  var incCard='<div class="card"><div class="hrow"><h2>This month</h2>'+(inc>0?'<button class="eye" id="eye">'+(show?EYE_OFF+'Hide':EYE+'Show')+'</button>':'')+'</div>'+
-    (inc>0?'<div class="kpis"><div><span>Income</span><b class="num">'+(show?'S$'+money(inc,0):'S$'+hid)+'</b></div><div><span>Spent</span><b class="num">S$'+money(spent,0)+'</b></div><div><span>Left</span><b class="num">'+(show?'S$'+money(left,0):'S$'+hid)+'</b></div></div>'+
-      '<div class="track" style="margin-top:14px"><div style="width:'+(show?Math.min(100,rate):0)+'%;background:var(--accent)"></div></div><div class="pc" style="font-size:12px;color:var(--ink3);margin-top:5px">'+(show?'Saved '+rate+'% of income so far':'Tap Show to see income and savings')+'</div>'
-    :'<p style="margin:0;color:var(--ink2);font-size:14px">Add income to see what is left each month. It stays hidden until you tap Show.</p>')+
-    '<button class="link" id="editInc">'+(inc>0?'Edit income':'Add income')+'</button></div>';
-  var dl=dueList();
-  var dueCard='<div class="card"><h2>Card payments</h2>'+(dl.length?dl.map(function(c){return '<div class="urow"><span>'+esc(c.name)+'<br><span style="font-size:12px;color:var(--ink3)">'+esc(new Date(c.stmt.due+'T12:00:00').toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short'}))+'</span></span><span style="text-align:right"><b class="num">'+(c.stmt.amount?'S$'+money(c.stmt.amount):'')+'</b><br>'+dueChip(c)+'</span></div>';}).join('')
-    :'<p style="margin:0;color:var(--ink2);font-size:14px">Nothing due. Tap a card below to add its statement amount and due date. You get a calendar reminder 3 days before.</p>')+'</div>';
+/* ================= v2 views: Cards tab, Money tab, badges, bank tiles ================= */
+var BANKC={OCBC:['#e0262c','#9e1218','#e0262c'],UOB:['#1d4296','#0b2463','#1d4296'],DBS:['#2a2a2a','#0f0f0f','#e3261d'],Citi:['#1677c8','#0a4a88','#0a5fb0'],
+  Trust:['#4b31a6','#25165e','#4b31a6'],HSBC:['#d40011','#86000a','#d40011'],Amex:['#2e77bc','#174a80','#2e77bc'],StanChart:['#0a7a4f','#06496b','#0a7a4f'],
+  Maybank:['#f6b900','#c98f00','#8a6200'],Other:['#3d5257','#22333a','#3d5257']};
+function bankC(b){return BANKC[b]||BANKC.Other;}
+function bankLogo(b){var c=bankC(b);return '<span class="blogo" style="color:'+c[2]+'">'+esc(b==='Citi'?'citi':b==='Trust'?'trust':b)+'</span>';}
+function bankTile(b){var c=bankC(b);return '<span class="btile" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+esc(b==='Citi'?'citi':b==='Trust'?'trust':b.slice(0,4))+'</span>';}
+function last4(c){var p=parts(c.match).filter(function(x){return /^\d{4}$/.test(x);});return p.length?p[p.length-1]:'';}
+function ring(pct,size,col){var r=(size-8)/2,C=2*Math.PI*r,v=Math.max(0,Math.min(100,pct));
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="6"/>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*v/100)+' '+C+'" transform="rotate(-90 '+size/2+' '+size/2+')"/></svg>';}
+function topbar(title,sub,month){
+  var nav=month?'<div class="mo2"><button class="arrow2" id="prev" aria-label="Previous month">\u2039</button><b>'+esc(D.label)+'</b><button class="arrow2" id="next" aria-label="Next month"'+(D.offset>=0?' disabled':'')+'>\u203A</button></div>':'';
+  return '<header class="top"><div><h1>'+esc(title)+'</h1>'+(sub?'<div class="tsub">'+sub+'</div>':'')+'</div>'+nav+'</header>';
+}
+function scoreOf(A){return (A.miles+A.missed)>0?Math.round(A.miles/(A.miles+A.missed)*100):100;}
+function scoreWord(s){return s>=90?'Excellent':s>=75?'Good':s>=50?'Room to improve':'Lots of miles missed';}
+
+/* ---- Home: gamified badges (current month only) ---- */
+function badges(){
+  if(D.offset!==0)return '';
+  var A=analyse(),sc=scoreOf(A),mk=monthKey(),spentDays={},today=todayKey();
+  (D.ext||[]).forEach(function(r){var k=dkey(r.t);if(k>=mk&&mine(r)>0)spentDays[k]=1;});
+  var n=Number(today.slice(8)),nospend=0;for(var i=1;i<=n;i++){if(!spentDays[mk.slice(0,8)+pad(i)])nospend++;}
+  return '<div class="badges">'+
+    '<button class="bdg" data-go="cd"><span class="bic" style="background:var(--c7)">'+icon(ICONS.plane)+'</span><b class="num">'+money(A.miles,0)+'</b><span>miles this month</span></button>'+
+    '<button class="bdg" data-go="cd"><span class="bring">'+ring(sc,44,sc>=75?'var(--accent)':sc>=50?'var(--c4)':'var(--c2)')+'<i class="num">'+sc+'</i></span><b>'+scoreWord(sc)+'</b><span>card score</span></button>'+
+    '<button class="bdg" data-go="tx"><span class="bic" style="background:var(--c3)">'+icon(ICONS.leaf)+'</span><b class="num">'+nospend+'</b><span>no-spend day'+(nospend===1?'':'s')+'</span></button>'+
+  '</div>';
+}
+
+/* ---- Cards tab ---- */
+function viewCards(){
+  var A=analyse(),dl=dueList(),toPay=0,unbilled=0;
+  dl.forEach(function(c){toPay+=Number(c.stmt.amount)||0;});
+  CARDS.forEach(function(c){if(!c.debit)unbilled+=A.spend[c.id]||0;});
+  var nx=dl[0],nd=nx?daysUntil(nx.stmt.due):0;
+  var sum='<div class="wallet"><div class="wl"><span>To pay on statements</span><b class="num">S$'+money(toPay)+'</b>'+
+    (nx?'<div class="wnext">Next: '+esc(nx.name)+', '+esc(new Date(nx.stmt.due+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'}))+' ('+(nd<0?'overdue':nd===0?'today':nd===1?'tomorrow':'in '+nd+' days')+')</div>':'<div class="wnext">No statements waiting. Tap a card to add one.</div>')+
+    '</div><div class="wr"><span>Not billed yet</span><b class="num">S$'+money(unbilled,0)+'</b><span>across credit cards</span></div></div>';
   var banks=[];CARDS.forEach(function(c){if(banks.indexOf(c.bank)<0)banks.push(c.bank);});
-  var cardsHtml=banks.map(function(b){
-    return '<div class="card"><h2>'+esc(b)+'</h2>'+CARDS.filter(function(c){return c.bank===b;}).map(function(c){
-      var R=rulesOf(c),sp=A.spend[c.id]||0;
+  var tiles=banks.map(function(b){
+    return '<div class="bankgrp"><div class="bankhd">'+bankLogo(b)+'</div>'+CARDS.filter(function(c){return c.bank===b;}).map(function(c){
+      var R=rulesOf(c),sp=A.spend[c.id]||0,col=bankC(c.bank),s=c.stmt||{},l4=last4(c);
       var meters=R.buckets.map(function(bk){var key=c.id+':'+bk.k,u=A.used[key]||0,cap=capOf(c,bk),pct=Math.min(100,u/cap*100);
-        return '<div class="meter"><div class="lab"><span>'+esc(bk.name)+(c.product==='uob_ladies'?' ('+esc(c.ladiesCat||'Dining')+')':'')+'</span><span class="num">S$'+money(u,0)+' of S$'+money(cap,0)+'</span></div><div class="track"><div style="width:'+pct+'%;background:'+(pct>=100?'var(--ink3)':pct>=80?'var(--c4)':'var(--accent)')+'"></div></div></div>';}).join('');
-      return '<button class="crow" data-card="'+esc(c.id)+'"><span class="ico bank">'+esc(c.bank.slice(0,4))+'</span><span class="mid"><div class="m">'+esc(c.name)+(c.match&&/^\d{4}$/.test(c.match)?'<small>\u2022\u2022'+esc(c.match)+'</small>':'')+'</div><div class="s num">S$'+money(sp)+(c.stmtDay?' this statement cycle':' this month')+'</div>'+meters+'</span>'+dueChip(c)+'</button>';
+        return '<div class="cmeter"><div class="lab"><span>'+esc(bk.name)+(c.product==='uob_ladies'?' ('+esc(c.ladiesCat||'Dining')+')':'')+'</span><span class="num">S$'+money(u,0)+' / '+money(cap,0)+'</span></div><div class="ctrack"><div style="width:'+pct+'%"></div></div></div>';}).join('');
+      var stmt=c.debit?'<div><small>Spent this month</small><b class="num">S$'+money(A.monthSpend[c.id]||0)+'</b></div>':
+        '<div><small>Statement</small><b class="num">'+(s.amount&&!s.paid?'S$'+money(s.amount):s.paid?'Paid':'-')+'</b></div>'+
+        '<div><small>Due</small><b>'+(s.due&&!s.paid?esc(new Date(s.due+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'})):'-')+'</b></div>'+
+        '<div><small>'+(c.stmtDay?'This cycle':'This month')+'</small><b class="num">S$'+money(sp,0)+'</b></div>';
+      return '<button class="ccard" data-card="'+esc(c.id)+'" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">'+
+        '<div class="cctop"><span class="ccname">'+esc(c.name)+'</span>'+dueChip(c)+'</div>'+
+        '<div class="ccnum">'+(l4?'\u2022\u2022\u2022\u2022 '+esc(l4):'Add last 4 digits')+(c.debit?' <i>debit</i>':'')+'</div>'+
+        '<div class="ccstats">'+stmt+'</div>'+meters+'</button>';
     }).join('')+'</div>';
   }).join('');
+  // spend across cards (calendar month)
+  var rowsS=CARDS.map(function(c){return {c:c,a:A.monthSpend[c.id]||0,m:A.milesBy[c.id]||0};}).filter(function(x){return x.a>0;}).sort(function(a,b){return b.a-a.a;});
+  var extra=[];if(A.offCard>0)extra.push({lab:'PayNow and NETS',a:A.offCard});if(A.unlinkedAmt>0)extra.push({lab:'Card not known yet',a:A.unlinkedAmt});
+  var maxA=Math.max.apply(null,rowsS.map(function(x){return x.a;}).concat(extra.map(function(x){return x.a;})).concat([1]));
+  var across='<div class="card"><h2>Spend across cards this month</h2>'+(rowsS.length||extra.length?rowsS.map(function(x){
+      return '<div class="xbar">'+bankTile(x.c.bank)+'<div class="mid"><div class="nm"><span>'+esc(x.c.name)+'</span><b class="num">S$'+money(x.a,0)+'</b></div><div class="track"><div style="width:'+(x.a/maxA*100)+'%;background:var(--c1)"></div></div><div class="pc">'+(x.c.product==='none'?'No miles':'About '+money(x.m,0)+' miles')+'</div></div></div>';}).join('')+
+    extra.map(function(x){return '<div class="xbar"><span class="btile" style="background:var(--rest)">'+icon(ICONS.dots)+'</span><div class="mid"><div class="nm"><span>'+esc(x.lab)+'</span><b class="num">S$'+money(x.a,0)+'</b></div><div class="track"><div style="width:'+(x.a/maxA*100)+'%;background:var(--rest)"></div></div></div></div>';}).join('')
+    :'<p class="fine" style="margin-left:0">No card payments yet this month.</p>')+'</div>';
+  var sc=scoreOf(A);
+  var score='<div class="card scorecard"><div class="sring">'+ring(sc,96,sc>=75?'var(--accent)':sc>=50?'var(--c4)':'var(--c2)')+'<b class="num">'+sc+'</b></div><div class="mid"><h2 style="margin:0 0 4px">Card score: '+scoreWord(sc)+'</h2>'+
+    '<div class="pc">You earned about <b class="num">'+money(A.miles,0)+'</b> of a possible <b class="num">'+money(A.miles+A.missed,0)+'</b> miles this month by picking cards.</div></div></div>';
   var best=SCENARIOS.map(function(s){
-    var t=s.t,bf=bestFor(t,A.used),left=bucketLeft(bf.b,A.used);
-    return '<div class="best"><span class="mid"><div class="q">'+esc(s.q)+'</div><div class="a">'+(bf.card?esc(bf.card.name):'Any card')+'</div></span><span class="r"><b>'+(bf.r>0?bf.r+' mpd':'-')+'</b>'+(left!=null?'S$'+money(left,0)+' bonus left':(t.fx?'base rate':'base rate'))+'</span></div>';
-  }).join('')+'<p class="fine">For overseas spend, most cards add about 3.25% FX fee. Trust has none, so it can still win on small amounts.</p>';
-  var missHtml='<div class="hrow"><h2>Miles this month</h2></div><div class="kpis" style="grid-template-columns:1fr 1fr"><div><span>Earned (estimate)</span><b class="num">'+money(A.miles,0)+'</b></div><div><span>Could have earned</span><b class="num">+'+money(A.missed,0)+'</b></div></div>'+
-    (A.misses.length?'<div style="margin-top:10px">'+A.misses.map(function(x){
-      return '<div class="miss"><b class="num">S$'+money(x.t.a)+'</b> at <b>'+esc(x.t.m)+'</b> went on '+esc(x.card.name)+' ('+x.r+' mpd). '+esc(x.best.name)+' would earn '+x.br+' mpd: <b class="num">+'+money(x.gain,0)+' miles</b>.'+(x.t.fx&&x.best.product!=='none'?' Adds about 3.25% FX fee.':'')+'</div>';}).join('')+'</div>'
+    var t=s.t,bf=bestFor(t,A.used),left=bucketLeft(bf.b,A.used),ic=s.i?ICONS[s.i]:ICONS.dots;
+    return '<div class="best"><span class="ico" style="background:'+(s.col||'var(--rest)')+'">'+icon(ic)+'</span><span class="mid"><div class="q">'+esc(s.q)+'</div><div class="a">'+(bf.card?esc(bf.card.name):'Any card')+'</div></span><span class="r"><b>'+(bf.r>0?bf.r+' mpd':'-')+'</b>'+(left!=null?'S$'+money(left,0)+' bonus left':'base rate')+'</span></div>';
+  }).join('')+'<p class="fine" style="margin-left:0">Overseas spend on most cards adds about 3.25% FX fee. Trust has none.</p>';
+  var misses=(A.misses.length?A.misses.map(function(x){
+      return '<div class="miss"><b class="num">S$'+money(x.t.a)+'</b> at <b>'+esc(x.t.m)+'</b> went on '+esc(x.card.name)+' ('+x.r+' mpd). '+esc(x.best.name)+' would earn '+x.br+' mpd: <b class="num">+'+money(x.gain,0)+' miles</b>.'+(x.t.fx&&x.best.product!=='none'?' Adds about 3.25% FX fee.':'')+'</div>';}).join('')
     :'<p class="fine" style="margin-left:0">No better card found for this month\'s payments so far.</p>')+
     (A.gapSpend>0?'<div class="note" style="margin:12px 0 0">S$'+money(A.gapSpend)+' this month went on cards that earn no miles ('+esc(A.gapCards.join(', '))+'). Your miles cards would have earned about <b class="num">'+money(A.gapMiles,0)+' miles</b> on it.</div>':'')+
     (A.unlinked?'<p class="fine" style="margin-left:0">'+A.unlinked+' phone tap'+(A.unlinked>1?'s are':' is')+' not linked to a card yet. They link when the bank\'s SMS for the same payment arrives.</p>':'');
+  return topbar('Cards','What you owe, when to pay, and how to earn more miles')+'<main>'+alertsHtml()+newCardsHtml()+sum+
+    '<div class="sec">Your cards</div><div class="cgrid">'+tiles+'</div>'+
+    '<div class="sec">How you used them</div><div class="cols">'+across+score+'</div>'+
+    '<div class="sec">Optimise</div><div class="cols"><div class="card"><h2>Best card right now</h2>'+best+'</div><div class="card"><h2>Missed miles</h2>'+misses+'</div></div>'+
+    '<p class="fine">Miles are estimates from each card\'s published rules (checked Dec 2026). Banks round in S$5 blocks and decide by merchant code, so their figure may differ slightly. Tap a card to edit it.</p></main>';
+}
+
+/* ---- Money tab ---- */
+function viewMoney(){
+  var mk=monthKey(),spent=0;
+  (D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk)spent+=mine(r);});
+  var I=incomeInfo(mk),inc=I.total,show=state.showInc,hid='\u2022\u2022\u2022\u2022';
+  var left=inc-spent,rate=inc>0?Math.max(0,Math.round(left/inc*100)):0;
+  var incCard='<div class="card"><div class="hrow"><h2>This month</h2>'+(inc>0?'<button class="eye" id="eye">'+(show?EYE_OFF+'Hide':EYE+'Show')+'</button>':'')+'</div>'+
+    (inc>0?'<div class="kpis"><div><span>Income</span><b class="num">'+(show?'S$'+money(inc,0):'S$'+hid)+'</b></div><div><span>Spent</span><b class="num">S$'+money(spent,0)+'</b></div><div><span>Left</span><b class="num">'+(show?'S$'+money(left,0):'S$'+hid)+'</b></div></div>'+
+      '<div class="track" style="margin-top:14px"><div style="width:'+(show?Math.min(100,rate):0)+'%;background:var(--accent)"></div></div><div class="pc" style="font-size:12px;color:var(--ink3);margin-top:5px">'+(show?'Saved '+rate+'% of income so far. '+esc(I.how):'Tap Show to see income and savings')+'</div>'
+    :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in her OCBC account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
+    '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
   var ow=owedHtml(),mi=moneyInHtml();
-  return '<main>'+alertsHtml()+newCardsHtml()+'<div class="cols">'+incCard+dueCard+'</div>'+(ow||mi?'<div class="cols" style="margin-top:14px">'+ow+mi+'</div>':'')+'<div class="sec">Cards</div><div class="cols">'+cardsHtml+'</div>'+
-    '<div class="sec">Insights</div><div class="cols"><div class="card"><h2>Best card right now</h2>'+best+'</div><div class="card">'+missHtml+'</div></div>'+
-    '<p class="fine">Miles are estimates from each card\'s published rules (checked Dec 2026). Banks round in S$5 blocks and decide by merchant code, so the bank\'s figure may differ slightly. Tap a card to change its caps.</p></main>';
+  return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
+    (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
+}
+// Income = deposits marked as income this month + one-off extras; falls back to the salary she entered.
+function incomeInfo(mk){
+  var ym=mk.slice(0,7),dep=0,extra=0;
+  (D.incoming||[]).forEach(function(x){if(x.link==='income'&&dkey(x.t)>=mk)dep+=x.a;});
+  INCOME.extras.forEach(function(e){if(e.month===ym)extra+=Number(e.amt)||0;});
+  if(dep>0)return {total:dep+extra,how:'Income is from deposits marked as income.'};
+  var sal=Number(INCOME.salary)||0;
+  return {total:sal+extra,how:sal?'Using the salary you entered until it arrives.':''};
 }
 
 function wireMo(){
@@ -746,7 +892,13 @@ function openIncome(){
 }
 
 function render(){
-  var x=derive(),h=hero(x)+(state.tab==='ov'?viewOv(x):state.tab==='tx'?viewTx():state.tab==='mo'?viewMo():viewRv());
+  var x=derive(),t=state.tab;
+  var h=t==='ov'?hero(x)+viewOv(x):t==='tx'?topbar('Payments',D.rows.length+' payments, S$'+money(x.total)+' your share',true)+viewTx():
+    t==='cd'?viewCards():t==='mo'?viewMoney():topbar('Review','Check the categories the app guessed')+viewRv();
+  document.body.setAttribute('data-tab',t);
+  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',t==='ov'?'#0f2a2e':(getComputedStyle(document.body).getPropertyValue('--bg').trim()||'#eef2f3'));
+  var cb=$('#cbadge'),nAttn=dueList().filter(function(c){return daysUntil(c.stmt.due)<=3;}).length+unknownCards().length+alertsList().length;
+  if(cb){if(nAttn){cb.style.display='grid';cb.textContent=nAttn;}else cb.style.display='none';}
   var scroll=window.scrollY;
   $('#app').innerHTML=h;
   var b=$('#badge'); if(D.review.length){b.style.display='grid';b.textContent=D.review.length>99?'99+':D.review.length;}else b.style.display='none';
@@ -800,7 +952,7 @@ function splitHtml(r){
 }
 function drawSheet(){
   var r=state.sel,s=$('#sheet');
-  var grid=CATS.map(function(c){var z=st(c);return '<button class="gc'+(state.pick===c?' on':'')+'" data-pick="'+esc(c)+'"><span class="ico" style="background:'+z[0]+'">'+esc(z[1])+'</span>'+esc(c)+'</button>';}).join('');
+  var grid=CATS.map(function(c){var z=st(c);return '<button class="gc'+(state.pick===c?' on':'')+'" data-pick="'+esc(c)+'"><span class="ico" style="background:'+z[0]+'">'+z[1]+'</span>'+esc(c)+'</button>';}).join('');
   s.innerHTML='<div class="grab"></div><h3>'+esc(r.m)+'</h3><div class="meta num">S$'+money(r.a)+' \u00B7 '+dlabel(r.t)+', '+tlabel(r.t)+'</div><div class="grid">'+grid+'</div>'+
    '<div class="tog" id="tog"><div>Use this category for every payment to this payee<small>Updates past ones and files future ones automatically</small></div><span class="sw'+(state.apply?' on':'')+'"></span></div>'+splitHtml(r)+'<div style="height:18px"></div>'+
    '<div style="display:flex;gap:8px"><button class="btn bad" id="del">Delete</button><button class="btn pri" id="save">Save</button></div>';
