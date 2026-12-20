@@ -1828,16 +1828,60 @@ function stmtFound(){
   var n=L[L.length-1];
   return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: '+L.length+'. Latest: '+esc(n.bank||'bank')+(n.last4?' card '+esc(n.last4):'')+(n.due?', due '+esc(dShort(n.due)):(n.stmt?', statement '+esc(dShort(n.stmt)):''))+(n.total?', S$'+money(n.total):'')+'.</p>';
 }
+/* ---- Bank notifications: where each card's payments are read from, so extra alerts can be switched off ---- */
+// The script notes which channel (Email, SMS, Apple Pay) reported each card, duplicates included; rows add what arrived first.
+function chanInfo(){
+  var map={},CH=['Email','SMS','Apple Pay'];
+  function slot(card,bank){var k=card?card.id:'b:'+(bank||'other');return map[k]||(map[k]={card:card,bank:bank||(card&&card.bank)||'',seen:{}});}
+  function add(card,bank,g,last){if(CH.indexOf(g)<0)return;var x=slot(card,bank);if(!x.seen[g]||last>x.seen[g])x.seen[g]=last;}
+  var chs=(D.settings&&D.settings.channels)||{};
+  Object.keys(chs).forEach(function(k){var g=k.split('|')[0],rest=k.slice(g.length+1),c=cardOf({s:g+': '+rest}),b=(rest.match(/\b(ocbc|uob|dbs|posb|citi|trust)\b/)||[])[1];
+    add(c,b?(b==='posb'?'DBS':b==='ocbc'?'OCBC':b==='uob'?'UOB':b[0].toUpperCase()+b.slice(1)):'',g,chs[k].last||'');});
+  var since=dkey(Date.now()-60*864e5);
+  (D.ext||[]).forEach(function(r){var k=dkey(r.t);if(k<since)return;var g=String(r.s||'').split(':')[0].trim(),c=cardOf(r);if(c)add(c,c.bank,g,k);});
+  return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return String(a.bank).localeCompare(String(b.bank));});
+}
+function chanAdvice(x){
+  var em=x.seen.Email,sm=x.seen.SMS,ap=x.seen['Apple Pay'];
+  if(em&&sm)return 'Email and SMS both reach the app. Keep email and turn SMS off.';
+  if(em)return 'Email works. If you also get SMS alerts for this card, turn them off.';
+  if(sm)return 'Only SMS has reached the app. Turn on email alerts for this card, then turn SMS off.';
+  if(ap)return 'Only the Apple Pay automation has reached the app. Turn on email alerts too, so online and PayNow payments are caught.';
+  return '';
+}
+var BANKSTEPS=[
+ ['UOB','UOB TMRW: Services, Profile, Notification Settings, Card Activity. UOB sets the default alert amount at S$500, so lower it or small payments are not emailed.'],
+ ['DBS','digibank: Security and Preference, Notifications, Cards, then pick the card. Set the amount to S$0.01 (DBS starts at S$500) and choose Email. DBS needs email or SMS alongside push, so choose email and leave SMS off.'],
+ ['OCBC','OCBC app: tap You owe (SGD), then Manage your card, then Manage card e-Alerts. Choose Email, untick SMS, and set the alert amount as low as it allows.'],
+ ['Other banks','Open the card\'s alert or notification settings, turn on email, set the lowest amount and turn SMS off.']];
+function openNotif(){
+  var list=chanInfo(),tidy=tidyMode(),old=!(D.settings&&D.settings.channels)&&BOOT.bv&&BOOT.bv<'2026.12.20.11';
+  var pill=function(g,d){return '<span style="display:inline-block;margin:0 6px 4px 0;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:'+(d?'var(--accentSoft,#d9f0ee)':'var(--line)')+';color:'+(d?'var(--accent,#0b7a75)':'var(--ink3)')+'">'+g+(d?' '+esc(dShort(d)):' not seen')+'</span>';};
+  var rows=list.map(function(x){
+    var nm=x.card?esc(x.card.name):esc(x.bank||'Other')+' (no card matched)',adv=chanAdvice(x);
+    return '<div class="ssrow"><b>'+nm+'</b><div style="margin-top:6px">'+pill('Email',x.seen.Email)+pill('SMS',x.seen.SMS)+pill('Apple Pay',x.seen['Apple Pay'])+'</div>'+(adv?'<p class="fine" style="margin:4px 0 0">'+adv+'</p>':'')+'</div>';}).join('');
+  var steps=BANKSTEPS.map(function(b){return '<p class="fine" style="margin:0 0 8px"><b>'+esc(b[0])+'.</b> '+esc(b[1])+'</p>';}).join('');
+  var h='<h3>Bank notifications</h3><div class="meta">So you are not alerted twice for one payment</div>'+
+   '<p class="fine" style="margin:0 0 12px">Payments reach the app by <b>email</b>, by <b>SMS</b> and by the <b>Apple Pay automation</b>. Email is the quiet one: the app reads it, logs the payment and removes the email, so nothing buzzes your phone. Turn on email alerts in your bank app, then turn off the SMS alerts. The list below shows what has reached the app for each card.</p>'+
+   '<h4>What the app has seen</h4>'+(rows||'<p class="fine" style="margin:0 0 12px">Nothing yet. After a few payments, each card shows here.</p>')+
+   (old?'<p class="fine" style="margin:0 0 12px">Update the script (see Home) to see every channel, not just the one that arrived first.</p>':'')+
+   '<div class="note" style="margin:12px 0">'+(tidy==='off'?'<b>Emails are not being removed.</b> Turn on Keep my inbox tidy in Settings and logged alert emails are removed.':'<b>Logged emails are '+(tidy==='trash'?'moved to the bin':'archived')+'.</b> Anything the app cannot read as a payment, such as passcodes and statements, stays in your inbox.')+'</div>'+
+   '<h4>Turning alerts off in your bank app</h4>'+steps+
+   '<p class="fine" style="margin:8px 0 0">Apple Pay payments also show a Wallet banner. No app can remove that. Menus change, so these are the paths as of December 2026.</p>';
+  openCustom(h,function(){});
+}
 function openSettings(){
   var h='<h3>Settings</h3><div class="meta">Just for this phone</div>'+
    '<button class="setrow" id="setPriv"><span class="tx"><b>Hide amounts on Home</b><small>Shows xxx.xx instead of your total. Tap the eye on Home to peek.</small></span><span class="sw'+(privOn()?' on':'')+'"></span></button>'+
    '<button class="setrow" id="setTidy"><span class="tx"><b>Keep my inbox tidy</b><small>After an alert email is logged, clear it from Gmail. Unreadable alerts, passcodes and statements are never touched.</small></span><span class="sw'+(tidyMode()!=='off'?' on':'')+'"></span></button>'+
    '<label class="fld" id="tidyWrap" style="'+(tidyMode()!=='off'?'':'display:none;')+'margin:0 0 12px">Clear them by<select id="tidyHow"><option value="archive"'+(tidyMode()==='archive'?' selected':'')+'>Marking as read and archiving</option><option value="trash"'+(tidyMode()==='trash'?' selected':'')+'>Moving to Trash (30 days to undo)</option></select></label>'+
    '<p class="fine" style="margin:0 0 4px">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for Apple Pay payments in your bank app.</p>'+
+   '<button class="setrow" id="setNot"><span class="tx"><b>Bank notifications</b><small>Which alerts the app reads for each card, and which you can turn off</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<div class="setver">'+updNote()+stmtFound()+verLine()+'</div>';
   openCustom(h,function(){
     $('#setWid').onclick=function(){openWidget();};
+    $('#setNot').onclick=function(){openNotif();};
     function paint(m){$('#setTidy .sw').classList.toggle('on',m!=='off');$('#tidyWrap').style.display=m!=='off'?'':'none';$('#tidyHow').value=m==='trash'?'trash':'archive';}
     $('#setTidy').onclick=function(){var m=tidyMode()==='off'?'archive':'off';paint(m);saveTidy(m,paint);};
     $('#tidyHow').onchange=function(){saveTidy($('#tidyHow').value,paint);};

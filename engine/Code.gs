@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.10';
+const BACKEND_VERSION = '2026.12.20.11';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -109,6 +109,7 @@ function addTransaction_(merchant, amount, source, date, note, currency) {
   lock.waitLock(20000);
   try {
     merchant = cleanMerchant_(merchant);
+    noteChannel_(source);
     const fx = toSgd_(amount, currency);
     if (fx.note) note = (note ? note + ' | ' : '') + fx.note;
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TX);
@@ -409,11 +410,12 @@ function checkStatements() {
 
 /* ---------- optional: bank emails (daily) ---------- */
 function importEmails() {
-  const label = GmailApp.getUserLabelByName('expense-logged') || GmailApp.createLabel('expense-logged');
+  const label = GmailApp.getUserLabelByName('expense-logged') || GmailApp.createLabel('expense-logged');   // every message in it was logged
+  const checked = GmailApp.getUserLabelByName('fh-checked') || GmailApp.createLabel('fh-checked');         // looked at, nothing to log: left alone
   const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
     getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') ' +
     '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account") ' +
-    '-label:expense-logged newer_than:2d');
+    '-label:expense-logged -label:fh-checked newer_than:2d');
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
   // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
   const mode = String(getSettings_().autoClean || 'trash');
@@ -426,12 +428,47 @@ function importEmails() {
       } catch (e) { failed = true; }
     });
     if (failed) return;            // try again next hour
+    if (!allLogged) { th.addLabel(checked); return; }
     th.addLabel(label);
-    if (allLogged && mode !== 'off') {
-      try { if (mode === 'trash') th.moveToTrash(); else { th.markRead(); th.moveToArchive(); } } catch (e) {}
-    }
+    if (mode !== 'off') tidyThread_(th, mode);
   });
+  // Emails logged by an earlier version were labelled but left in the inbox: clear those too (read-only check, nothing is logged twice).
+  if (mode !== 'off') {
+    GmailApp.search('label:expense-logged in:inbox -label:fh-checked newer_than:30d', 0, 60).forEach(th => {
+      let ok = true;
+      th.getMessages().forEach(msg => { try { if (!isLoggable_(msg.getPlainBody())) ok = false; } catch (e) { ok = false; } });
+      if (ok) tidyThread_(th, mode); else th.addLabel(checked);
+    });
+  }
   try { importStatements_(); } catch (e) { /* statements are optional */ }
+}
+
+function tidyThread_(th, mode) {
+  try { if (mode === 'trash') th.moveToTrash(); else { th.markRead(); th.moveToArchive(); } } catch (e) { /* leave it */ }
+}
+// True when an alert is one the app reads as a payment or money in (used to clear old emails without logging them again).
+function isLoggable_(text) {
+  if (parseIncoming_(text)) return true;
+  const p = parseBankText_(text, true);
+  return !!(p && !p.ignore);
+}
+
+// Remembers which channel (Email, SMS, Apple Pay) reported payments for which card, even when the payment was a duplicate,
+// so Settings can show where notifications can be turned off. One small write per channel per day.
+function noteChannel_(source) {
+  try {
+    const grp = String(source).split(':')[0].trim();
+    const rest = String(source).slice(String(source).indexOf(':') + 1).trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 40);
+    const key = grp + '|' + rest, today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    const cache = CacheService.getScriptCache();
+    if (cache.get('ch_' + key) === today) return;
+    const ch = getSettings_().channels || {};
+    ch[key] = { first: (ch[key] && ch[key].first) || today, last: today };
+    const keys = Object.keys(ch);
+    if (keys.length > 40) keys.sort((a, b) => String(ch[a].last).localeCompare(String(ch[b].last))).slice(0, keys.length - 40).forEach(k => delete ch[k]);
+    setSetting_('channels', ch);
+    cache.put('ch_' + key, today, 21600);
+  } catch (e) { /* optional */ }
 }
 
 /* ---------- auto-categorisation (free, no API) ---------- */
