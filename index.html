@@ -696,6 +696,14 @@ function updNote(){
   return '';
 }
 function oldScriptNote(){return updNote();}
+// Settings always says where the sheet script stands, so a missing Update button is never a mystery.
+function scriptRow(){
+  var n=updNote();if(n)return n;
+  var L=latestEngine(),v=BOOT.bv||'unknown';
+  if(!window.APP_VERSION||!L)return '';
+  if(needsScript())return '<div class="note"><b>Could not check your sheet script yet.</b> It is on version '+esc(v)+' and the newest is '+esc(L)+'.<br><button class="btn" data-chk style="margin-top:10px">Check again</button></div>';
+  return '<p class="fine" style="text-align:center;margin:0 0 6px">Sheet script is up to date.</p>';
+}
 function doEngineUpdate(btn){
   btn.disabled=true;btn.textContent='Updating...';
   post({action:'updateEngine'}).then(function(r){
@@ -703,7 +711,13 @@ function doEngineUpdate(btn){
     toast('Updated to '+r.to);setTimeout(function(){location.reload();},1200);
   }).catch(function(e){toast('Could not update: '+(e.message||e),true);btn.disabled=false;btn.textContent='Update now';});
 }
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-upd]');if(b){e.preventDefault();doEngineUpdate(b);}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-upd]');if(b){e.preventDefault();doEngineUpdate(b);return;}
+  b=e.target.closest&&e.target.closest('[data-chk]');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Checking...';
+  post({action:'engineInfo'}).then(function(r){
+    if(!r)throw new Error('no answer');
+    ENGINE={loader:!!(r.ok&&r.loader),engine:r.engine};render();openSettings();
+  }).catch(function(x){toast('Could not reach your sheet script: '+(x.message||x),true);b.disabled=false;b.textContent='Check again';});
+});
 function viewOv(x){
   if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
@@ -1885,7 +1899,7 @@ function openSettings(){
    '<p class="fine" style="margin:0 0 4px">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for Apple Pay payments in your bank app.</p>'+
    '<button class="setrow" id="setNot"><span class="tx"><b>Bank notifications</b><small>Which alerts the app reads for each card, and which you can turn off</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
-   '<div class="setver">'+updNote()+stmtFound()+verLine()+'</div>';
+   '<div class="setver">'+scriptRow()+stmtFound()+verLine()+'</div>';
   openCustom(h,function(){
     $('#setWid').onclick=function(){openWidget();};
     $('#setNot').onclick=function(){openNotif();};
@@ -2220,11 +2234,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1451'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1453'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1451')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1453')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
