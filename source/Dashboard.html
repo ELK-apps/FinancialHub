@@ -877,10 +877,18 @@ function emailAll(c){
     var xb=String(x.bank||'').toLowerCase();
     if(bk&&xb&&bk!==xb)return;
     if(x.last4){if(!l4||x.last4!==l4)return;}
-    else{var same=CARDS.filter(function(k){return !k.debit&&(!xb||String(k.bank||'').toLowerCase()===xb);});if(same.length!==1)return;}
+    else{var same=CARDS.filter(function(k){return !k.debit&&(!xb||String(k.bank||'').toLowerCase()===xb);});if(same.length!==1&&!c.emailCard)return;}
     out.push(x);
   });
   return out;
+}
+// Bank emails that do not say which card they are about, when the same bank has several cards: the person picks the card once.
+function openEmails(c){
+  var bk=String(c.bank||'').toLowerCase();if(!bk||c.debit||c.emailCard)return 0;
+  var same=CARDS.filter(function(k){return !k.debit&&String(k.bank||'').toLowerCase()===bk;});if(same.length<2)return 0;
+  if(same.some(function(k){return k.emailCard;}))return 0;
+  var L=(D.settings&&D.settings.statements)||[];
+  return L.filter(function(x){return String(x.bank||'').toLowerCase()===bk&&!x.last4;}).length?same.length:0;
 }
 function emailStmt(c){
   var best=null;
@@ -1267,6 +1275,8 @@ function openCard(id){
       '<label class="fld">Bank\'s exact amount (optional)<input id="fa" type="number" inputmode="decimal" step="0.01" placeholder="Only if it differs" value="'+esc((c.actual&&c.actual.for===I.last)?c.actual.amount:'')+'"></label>'
       :'<p class="fine" style="margin-left:0">Add the statement day and due day below. The app then works out each bill from your payments.</p>');
   }
+  var nOpen=openEmails(c),useEm=false;
+  if(nOpen)sum+='<div class="tog" id="fuse"><div>Use my '+esc(c.bank)+' emails for this card<small>Your '+esc(c.bank)+' emails do not say which card they are about, and you have '+nOpen+' '+esc(c.bank)+' cards. Switch this on for the card they belong to.</small></div><span class="sw"></span></div>';
   var h='<h3>'+esc(c.name)+'</h3><div class="meta">'+(R.buckets.length?'Bonus '+R.bonus+' mpd, otherwise '+R.base+' mpd':'No miles tracked for this card')+'</div>'+sum+
     '<h4>Card details</h4><label class="fld">Type<select id="fy">'+productOptions(c.product)+'</select></label>'+
     '<div class="two"><label class="fld">Last 4 digits<input id="fm" inputmode="numeric" placeholder="e.g. 1234" value="'+esc(c.match||'')+'"></label>'+
@@ -1283,11 +1293,13 @@ function openCard(id){
   openCustom(h,function(s){
     $('#fdel').onclick=function(){if(!confirm('Remove '+c.name+' from the app? Past payments stay.'))return;CARDS=CARDS.filter(function(x){return x!==c;});closeSheet();saveCards('Card removed');};
     if($('#fp'))$('#fp').onclick=function(){paid=!paid;$('#fp .sw').classList.toggle('on',paid);};
+    if($('#fuse'))$('#fuse').onclick=function(){useEm=!useEm;$('#fuse .sw').classList.toggle('on',useEm);};
     if($('#ftap'))$('#ftap').onclick=function(){tap=!tap;$('#ftap .sw').classList.toggle('on',tap);};
     $('#fc').onclick=closeSheet;
     $('#fsave').onclick=function(){
       function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
       c.match=$('#fm').value.trim();
+      if(useEm){CARDS.forEach(function(k){if(String(k.bank||'').toLowerCase()===String(c.bank||'').toLowerCase())delete k.emailCard;});c.emailCard=true;c.stmtSrc=c.stmtSrc==='manual'?'manual':'';}
       if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==c.stmtDay||dd0!==c.dueDay){c.stmtSrc='manual';c.dueGap=0;}c.stmtDay=sd0;c.dueDay=dd0;}
       var I2=stmtInfo(c);
       if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
