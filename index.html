@@ -246,6 +246,7 @@ html:has(body:not([data-tab="ov"])){background:var(--bg)}
 .bankhd{margin:4px 2px 8px}
 .blogo{display:inline-block;background:var(--surface);border-radius:8px;padding:4px 10px;font-weight:800;font-size:14px;letter-spacing:.01em;box-shadow:var(--shadow)}
 .btile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:10.5px;flex:none;letter-spacing:.02em}
+.paybtn{display:inline-block;margin:10px 0 2px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600}
 .ccard{display:block;width:100%;text-align:left;color:#fff;border-radius:20px;padding:16px 16px 14px;margin-bottom:10px;position:relative;overflow:hidden;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
 .ccard::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
 .cctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -946,11 +947,20 @@ function autoStmt(){
     if(!o.for&&o.paid&&!c.paidFor)c.paidFor=I.last;   // older manual 'paid' tick carries over once
     var mine=c.actual&&c.actual.for===I.last&&num(c.actual.amount),em=(!mine&&E&&E.stmt===I.last&&E.total>0)?E:null;
     var amt=mine?Number(c.actual.amount):em?em.total:Math.round(cycleSpend(c,I.prev,I.last)*100)/100;
-    var paid=c.paidFor===I.last,due=amt>0.004?(em&&em.due?em.due:I.due):'',src=em?'email':'';
+    var paid=c.paidFor===I.last;
+    if(!paid&&c.paidUndo!==I.last){var hit=payHit(c,I,amt);if(hit){c.paidFor=I.last;c.paidSrc='auto';c.paidNote=hit;paid=true;}}
+    var due=amt>0.004?(em&&em.due?em.due:I.due):'',src=em?'email':'';
     if(o.for!==I.last||(o.due||'')!==due||!!o.paid!==paid||(o.src||'')!==src||Math.abs((Number(o.amount)||0)-amt)>0.004){
       c.stmt={amount:amt,due:due,paid:paid,for:I.last,src:src,eventId:o.eventId};ch=true;}
   });
   return ch;
+}
+// A payment to this card's bank after the statement date, at least about the size of the bill, counts as the bill being paid.
+function payHit(c,I,amt){
+  if(!(amt>0.004))return '';var b=String(c.bank||'').toLowerCase();if(!b)return '';
+  var re=b==='dbs'?/\b(dbs|posb)\b/i:new RegExp('\\b'+b+'\\b','i'),tk=todayKey(),hit='';
+  (D.ext||[]).forEach(function(r){var k=dkey(r.t);if(k<=I.last||k>tk||r.a<amt*0.9)return;if(!re.test(String(r.m||'')))return;var cc=cardOf(r);if(cc&&cc.id===c.id)return;hit=dShort(k)+', S$'+money(r.a);});
+  return hit;
 }
 function stmtSetupHtml(){
   var n=CARDS.filter(function(c){return !c.debit&&!c.stmtDay&&!(c.stmt&&c.stmt.src==='email');});if(!n.length)return '';
@@ -1166,7 +1176,7 @@ function viewCards(){
       return '<button class="ccard" data-card="'+esc(c.id)+'" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">'+
         '<div class="cctop"><span class="ccname">'+esc(c.name)+'</span>'+dueChip(c)+'</div>'+
         '<div class="ccnum">'+(l4?'\u2022\u2022\u2022\u2022 '+esc(l4):'Add last 4 digits')+(c.debit?' <i>debit</i>':'')+'</div>'+
-        '<div class="ccstats">'+stmt+'</div>'+meters+'</button>';
+        '<div class="ccstats">'+stmt+'</div>'+(!c.debit&&s.due?'<span class="paybtn" role="button" tabindex="0" data-paid="'+esc(c.id)+'">'+(s.paid?'Paid'+(c.paidSrc==='auto'?' automatically':'')+'. Undo':'Mark as paid')+'</span>':'')+meters+'</button>';
     }).join('')+'</div>';
   }).join('');
   // spend across cards (calendar month)
@@ -1259,6 +1269,10 @@ function wireMo(){
   var e=$('#eye');if(e)e.onclick=function(){state.showInc=!state.showInc;render();};
   var ei=$('#editInc');if(ei)ei.onclick=openIncome;
   document.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){openCard(b.dataset.card);};});
+  document.querySelectorAll('[data-paid]').forEach(function(b){b.onclick=function(e){e.stopPropagation();
+    var c=CARDS.filter(function(x){return x.id===b.dataset.paid;})[0],I=c&&stmtInfo(c);if(!c||!I)return;
+    if(c.paidFor===I.last){c.paidFor='';c.paidUndo=I.last;}else{c.paidFor=I.last;c.paidSrc='manual';delete c.paidUndo;}
+    saveCards(c.paidFor?'Marked as paid':'Marked as not paid');};});
   document.querySelectorAll('[data-settle]').forEach(function(b){b.onclick=function(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
     post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Marked as paid back');})
@@ -1286,7 +1300,7 @@ function openCard(id){
   if(!c.debit){
     sum='<h4>Statement</h4>'+(I?
       '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+(st.src==='email'?'<p class="fine" style="margin:6px 0 0">Amount and due date read from your bank\'s email.</p>':(c.stmtSrc==='email'?'<p class="fine" style="margin:6px 0 0">Due date read from your bank\'s reminder email'+(c.stmtEst?'; the statement day is estimated as 21 days earlier. Change it below if yours differs.':(Number(c.dueGap)>0?', and the statement day from your statement emails. Payment is due '+c.dueGap+' days after each statement.':'.'))+'</p>':''))+
-      ((st.due||st.paid)?'<div class="tog" id="fp"><div>Paid<small>Removes the calendar reminder</small></div><span class="sw'+(paid?' on':'')+'"></span></div>':'')+
+      ((st.due||st.paid)?'<div class="tog" id="fp"><div>Paid<small>'+(paid&&c.paidSrc==='auto'&&c.paidNote?'Marked automatically from your payment on '+esc(c.paidNote)+'. Switch off if that was not this bill.':'Removes the calendar reminder')+'</small></div><span class="sw'+(paid?' on':'')+'"></span></div>':'')+
       '<label class="fld">Bank\'s exact amount (optional)<input id="fa" type="number" inputmode="decimal" step="0.01" placeholder="Only if it differs" value="'+esc((c.actual&&c.actual.for===I.last)?c.actual.amount:'')+'"></label>'
       :'<p class="fine" style="margin-left:0">Add the statement day and due day below. The app then works out each bill from your payments.</p>');
   }
@@ -1318,7 +1332,7 @@ function openCard(id){
       if(useEm){CARDS.forEach(function(k){if(String(k.bank||'').toLowerCase()===String(c.bank||'').toLowerCase()){delete k.emailCard;if(k!==c&&k.stmtSrc==='email'){k.stmtDay='';k.dueDay='';k.dueGap=0;k.stmtSrc='';k.stmtEst=false;}}});c.emailCard=true;c.stmtSrc=c.stmtSrc==='manual'?'manual':'';}
       if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==c.stmtDay||dd0!==c.dueDay){c.stmtSrc='manual';c.dueGap=0;}c.stmtDay=sd0;c.dueDay=dd0;}
       var I2=stmtInfo(c);
-      if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
+      if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);if($('#fp')){if(paid){c.paidSrc='manual';delete c.paidUndo;}else if(c.paidFor===''){c.paidUndo=I2.last;}}var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
       if($('#fl'))c.ladiesCat=$('#fl').value;
       if($('#ftap'))c.tap=tap;
       if($('#fbill'))c.billsRate=$('#fbill').value===''?'':Number($('#fbill').value);
@@ -2131,11 +2145,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1037'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1041'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1037')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1041')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
