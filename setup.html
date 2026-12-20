@@ -70,11 +70,13 @@ footer{color:var(--ink2);font-size:14px}
 <div><b>2. Apple Pay taps</b><small>When: <b>Transaction</b>, all cards. Do: <b>Get Contents of URL</b> with your Web app link, Method <b>POST</b>, Request Body <b>JSON</b>, and three fields: <code>secret</code> = your secret, <code>amount</code> = Shortcut Input, Amount, <code>merchant</code> = Shortcut Input, Name.</small></div>
 <div><b>3. PayLah (optional)</b><small>When: <b>Notification</b> from DBS PayLah!. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>.</small></div>
 </div>
-<p class="tip" style="margin-bottom:0">Texts it can't read, like OTPs, promos or a friend's message, are ignored. Trust Bank and NETS emails are read automatically every night, so they need no automation.</p>
+<p class="tip" style="margin-bottom:0">Texts it can't read, like OTPs, promos or a friend's message, are ignored. Bank emails (Trust, NETS and any bank whose email alerts are on) are read every hour, so they need no automation.</p>
+<p class="tip" style="margin-top:10px"><b>Fewer notifications.</b> Email is the quiet way in: the app reads the alert, logs the payment and removes the email, so nothing buzzes your phone. In your bank app, turn on email alerts for each card with the lowest alert amount, then turn the SMS alerts off. Banks start their alert amount high (UOB and DBS at S$500), so small payments are not emailed until you lower it. In the app, Settings, Bank notifications shows what has reached it for each card, and how to switch the rest off. Keep the Bank texts automation until a card shows Email there.</p>
 </div></div></div>
 <h2>Your first week</h2><p class="sub">The app learns as you go.</p>
 <div class="fw">
 <div><b>Cards</b><p>Cards appear under New card spotted as you use them. Tap Set up once per card.</p></div>
+<div><b>Statement dates</b><p>Filled in from your bank's emails where they say them, and repeated every month. Change them on the card if wrong.</p></div>
 <div><b>Salary</b><p>When it arrives, tap Sort, then This is income, under Money. Future salary counts by itself.</p></div>
 <div><b>Review</b><p>Confirm anything the app guessed. It remembers each payee.</p></div>
 <div><b>Split bills</b><p>Tap a payment, then Split the bill. PayNow paybacks are matched for you.</p></div>
