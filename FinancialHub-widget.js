@@ -6,7 +6,8 @@
 // The easy way: in the app, Home > Add widget > Copy my widget. It fills in the two values below for you.
 // Or paste them yourself (the same ones you used to set up the app).
 // 2. In Scriptable press the play button once to preview and allow access.
-// 3. Add a Scriptable widget to your Home Screen, long-press it, Edit Widget, choose this script.
+// 3. Add a Scriptable widget to your Home Screen, long-press it, Edit Widget, choose this script and set
+//    When Interacting to Open URL (leave the URL box empty). Tapping it then opens the app full screen.
 //    Medium or Large works best. Large shows everything.
 
 const WEB_APP_URL = "PASTE_YOUR_WEB_APP_URL_HERE";   // ends with /exec
