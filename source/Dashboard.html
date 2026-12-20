@@ -30,6 +30,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--hero)}
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select{-webkit-user-select:text;user-select:text}
+.gear{width:38px;height:38px;padding:0;justify-content:center}.gear svg{width:20px;height:20px}
+.eye{position:absolute;right:14px;bottom:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink3)}.eye svg{width:19px;height:19px}
+.spend.hasEye{padding-bottom:50px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border-top:1px solid var(--line);text-align:left;font:inherit;color:var(--ink)}.setrow:first-of-type{border-top:0}.setrow b{display:block;font-size:15px}.setrow small{display:block;color:var(--ink3);font-size:12.5px;margin-top:2px}.setrow .tx{flex:1}
+.sw{flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}.sw:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.sw.on{background:var(--accent)}.sw.on:after{transform:translateX(18px)}
 .splat{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.splh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ink3)}
 .splh button{font:inherit;font-weight:700;color:var(--accent);padding:4px 0}.splat .row{padding:9px 0}
 .wsteps{margin:10px 0 0;padding:0;list-style:none;counter-reset:w}.wsteps li{counter-increment:w;display:flex;gap:10px;margin:10px 0;font-size:14.5px;color:var(--ink2)}.wsteps li:before{content:counter(w);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
@@ -598,20 +603,26 @@ function derive(){
   return {total:total,cats:cats,daily:daily,today:today};
 }
 
+var GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18 18 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
+function privOn(){return lsGet('fh_priv')==='1';}
+function masked(){return privOn()&&!window.__reveal;}
+function hide(v,dp){return masked()?'xxx'+(dp===0?'':'.xx'):money(v,dp);}
 function hero(x){
   var dark=isDark(),sk=curSky(),scn=(BUDDY.wear&&BUDDY.wear.scene)||'meadow',G=progress();
   var pct=Math.max(3,Math.round((G.xp-G.lo)/(G.hi-G.lo)*100));
   var hud='<div class="hud"><button class="hp lv" id="hLv" aria-label="Level '+G.lvl+', open buddy"><b>Lv '+G.lvl+'</b><span class="lvbar"><i style="width:'+pct+'%"></i></span></button>'+
     '<button class="hp" id="hStreak" aria-label="Day streak">'+FLAME+'<b class="num">'+G.streak+'</b></button>'+
-    '<button class="hp'+(window.__pulse?' pulse':'')+'" id="hCoin" aria-label="Coins, open shop">'+COIN+'<b class="num">'+money(coins(G),0)+'</b></button></div>';
+    '<button class="hp'+(window.__pulse?' pulse':'')+'" id="hCoin" aria-label="Coins, open shop">'+COIN+'<b class="num">'+money(coins(G),0)+'</b></button><button class="hp gear" id="hGear" aria-label="Settings">'+GEAR+'</button></div>';
   window.__pulse=0;
   var diff=x.total-D.prevTotal, has=D.prevTotal>0, p=has?Math.round(Math.abs(diff)/D.prevTotal*100):0;
-  var cmp=has?'<span class="d '+(diff>0?'up':'dn')+'">'+(diff>0?'\u25B2':'\u25BC')+' S$'+money(Math.abs(diff),0)+' ('+p+'%)</span> vs '+esc(D.prevLabel):'No spending recorded last month';
+  var cmp=has?'<span class="d '+(diff>0?'up':'dn')+'">'+(diff>0?'\u25B2':'\u25BC')+' S$'+hide(Math.abs(diff),0)+(masked()?'':' ('+p+'%)')+'</span> vs '+esc(D.prevLabel):'No spending recorded last month';
   var days=Math.max(1,D.offset===0?Math.ceil((D.nowMs-D.monthStart)/864e5):D.dim), next=D.offset>=0;
-  var spend='<section class="spend"><div class="sprow"><button class="arrow2" id="prev" aria-label="Previous month">\u2039</button><b>'+esc(D.label)+'</b><button class="arrow2" id="next" aria-label="Next month"'+(next?' disabled':'')+'>\u203A</button><span class="sppill">'+D.rows.length+' payment'+(D.rows.length===1?'':'s')+'</span></div>'+
-    '<div class="sptotal num"><small>S$</small>'+money(x.total)+'</div><div class="spcmp">'+cmp+'</div>'+
-    '<div class="spchips"><div class="spc a"><span>Today</span><b class="num">S$'+money(D.offset===0?x.today:0,0)+'</b></div><div class="spc b"><span>Daily average</span><b class="num">S$'+money(x.total/days,0)+'</b></div></div>'+
-    (D.rows.length?'<div class="splat"><div class="splh"><span>Latest payments</span><button data-go="tx">See all</button></div>'+D.rows.slice(0,3).map(rowHtml).join('')+'</div>':'')+'</section>';
+  var spend='<section class="spend'+(privOn()?' hasEye':'')+'">'+'<div class="sprow"><button class="arrow2" id="prev" aria-label="Previous month">\u2039</button><b>'+esc(D.label)+'</b><button class="arrow2" id="next" aria-label="Next month"'+(next?' disabled':'')+'>\u203A</button><span class="sppill">'+D.rows.length+' payment'+(D.rows.length===1?'':'s')+'</span></div>'+
+    '<div class="sptotal num"><small>S$</small>'+hide(x.total)+'</div><div class="spcmp">'+cmp+'</div>'+
+    '<div class="spchips"><div class="spc a"><span>Today</span><b class="num">S$'+hide(D.offset===0?x.today:0,0)+'</b></div><div class="spc b"><span>Daily average</span><b class="num">S$'+hide(x.total/days,0)+'</b></div></div>'+
+    (D.rows.length?'<div class="splat"><div class="splh"><span>Latest payments</span><button data-go="tx">See all</button></div>'+D.rows.slice(0,3).map(function(r){return rowHtml(r,masked());}).join('')+'</div>':'')+(privOn()?'<button class="eye" id="eyeBtn" aria-label="'+(masked()?'Show amounts':'Hide amounts')+'">'+(masked()?EYEOFF:EYE)+'</button>':'')+'</section>';
   return '<header class="scene" style="--sky1:'+sk.top+';--sky2:'+sk.bot+'">'+sceneSvg(sk,scn,dark,wxMode())+hud+stageHtml()+'</header>'+spend;
 }
 
@@ -648,9 +659,9 @@ function bars(x){
     vals.filter(function(v){return v.v>0;}).map(function(v){return '<tr><td>'+esc(v.k.slice(8))+'</td><td class="num">S$'+money(v.v)+'</td></tr>';}).join('')+'</table></details>';
 }
 
-function rowHtml(r){
+function rowHtml(r,mk){
   var s=st(r.c);
-  return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split, paid S$'+money(r.a):'')+'</div></span><span class="a num">S$'+money(mine(r))+'</span></button>';
+  return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split'+(mk?'':', paid S$'+money(r.a)):'')+'</div></span><span class="a num">S$'+(mk?'xxx.xx':money(mine(r)))+'</span></button>';
 }
 
 var MIN_BACKEND='2026.12.19';
@@ -670,7 +681,7 @@ function viewOv(x){
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
-  return '<main>'+oldScriptNote()+iconCard()+widgetCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+  return '<main>'+oldScriptNote()+iconCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
 
@@ -1161,8 +1172,8 @@ function openAddCard(){
 function wireMo(){
   var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
   var ss=$('#stmtsetup');if(ss)ss.onclick=openStmtSetup;
-  var wc=$('#widgetAdd');if(wc)wc.onclick=openWidget;
-  var wh=$('#widgetHide');if(wh)wh.onclick=function(){try{localStorage.setItem('fh_widgethide','1');}catch(e){}render();};
+  var hg=$('#hGear');if(hg)hg.onclick=openSettings;
+  var ey=$('#eyeBtn');if(ey)ey.onclick=function(){window.__reveal=!window.__reveal;render();};
   var bd=$('#buddy');if(bd)bd.onclick=pokeBuddy;
   var bpl=$('#bplate');if(bpl)bpl.onclick=openBuddy;
   document.querySelectorAll('[data-icon]').forEach(function(b){b.onclick=function(){try{localStorage.setItem('fh_icon',b.dataset.icon);}catch(e){}applyIcon(b.dataset.icon);render();};});
@@ -1684,9 +1695,19 @@ function applyIcon(k){
   l.href='icon-'+k+'.png';
 }
 var WURL='https://apps.apple.com/app/scriptable/id1405459188';
-function widgetCard(){
-  if(D.offset!==0||lsGet('fh_widgethide')||location.hostname.indexOf('google')>=0)return '';
-  return '<div class="card"><h2>Widget for your Home Screen</h2><p class="fine" style="margin:0 0 10px">See your buddy, this month\'s total and your latest payments without opening the app. Small, medium and large sizes.</p><div style="display:flex;gap:8px"><button class="mgo" id="widgetAdd">Add widget</button><button class="mgo" id="widgetHide" style="background:var(--bg);color:var(--ink2)">Not now</button></div></div>';
+function openSettings(){
+  var h='<h3>Settings</h3><div class="meta">Just for this phone</div>'+
+   '<button class="setrow" id="setPriv"><span class="tx"><b>Hide amounts on Home</b><small>Shows xxx.xx instead of your total. Tap the eye on Home to peek.</small></span><span class="sw'+(privOn()?' on':'')+'"></span></button>'+
+   '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
+   '<button class="setrow" id="setDone" style="justify-content:center;font-weight:800;color:var(--accent)">Done</button>';
+  openCustom(h,function(){
+    $('#setDone').onclick=closeSheet;
+    $('#setWid').onclick=function(){openWidget();};
+    $('#setPriv').onclick=function(){
+      var on=!privOn();try{localStorage.setItem('fh_priv',on?'1':'0');}catch(e){}
+      window.__reveal=false;$('#setPriv .sw').classList.toggle('on',on);render();
+    };
+  });
 }
 function openWidget(){
   var h='<h3>Home Screen widget</h3><div class="meta">Works with the free Scriptable app</div>'+
