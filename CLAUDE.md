@@ -6,7 +6,8 @@ This repo is published with GitHub Pages at https://elk-apps.github.io/Financial
 ## Layout
 - `source/Dashboard.html`: the master source of the app screen. Edit this, never `index.html` directly.
 - `tools/build.py` and `tools/loader.html`: build step. Run `python3 tools/build.py` from the repo root. It writes `index.html` (what the phone loads) and copies the source to `backend/Dashboard.html`.
-- `backend/Code.gs`, `backend/Codebook.gs`: the Google Apps Script (the server). Users' scripts download these when they tap Update now.
+- `backend/Code.gs`, `backend/Codebook.gs`: the Google Apps Script (the server, a stable engine). Users paste new versions by hand, rarely (steps in `setup.html#update`). Scripts cannot update themselves: the Apps Script API is not available to the default Cloud project.
+- `backend/rules.json`: DATA ONLY, fetched by every user's script (cached 6 hours): extra bank message patterns (`spend`, `incoming`), `noiseExtra`, `extraFrom` sender domains, `codebook` keyword additions. Edit this for new bank formats; no script update needed. Invalid entries are skipped and the built-in rules always remain.
 - `setup.html`, `manifest.json`, `icon-*.png`, `pet-*.png`, `apple-touch-icon.png`: static files. `FinancialHub-widget.js` is the optional Scriptable widget.
 
 ## Making a change
@@ -20,5 +21,5 @@ This repo is published with GitHub Pages at https://elk-apps.github.io/Financial
 ## Rules
 - Package installs may be blocked; use what is installed.
 - Do not put the web app URL or SECRET anywhere in the repo. They live only in each user's Google script properties and phone.
-- Script changes reach users only when they tap Update now (or if they switched on automatic updates), so keep `Code.gs` backwards compatible with the previous app version where possible.
+- Script changes reach users only when they paste the new Code.gs, so prefer changing the app or `rules.json`, and keep `Code.gs` backwards compatible with the previous app version where possible.
 - Never delete a user's data or change the sheet layout without a migration.

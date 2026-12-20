@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.1';
+const BACKEND_VERSION = '2026.12.20.2';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -146,6 +146,61 @@ function addTransaction_(merchant, amount, source, date, note, currency) {
   }
 }
 
+/* ---------- remote rules (data, not code) ----------
+   backend/rules.json on GitHub can add bank message formats, merchant keywords, noise words and sender domains.
+   Only patterns and words are read from it, never code. It is cached for 6 hours; if the download fails or the
+   file is invalid the built-in rules below are used on their own. */
+const RULES_URL = FRONTEND_URL + 'backend/rules.json';
+let RULES_ = null;
+function getRules_() {
+  if (RULES_) return RULES_;
+  let txt = '';
+  try {
+    const cache = CacheService.getScriptCache();
+    const hit = cache.get('rules_v1');
+    if (hit !== null) txt = hit;
+    else {
+      const r = UrlFetchApp.fetch(RULES_URL + '?t=' + Math.floor(Date.now() / 3600000), { muteHttpExceptions: true });
+      txt = r.getResponseCode() === 200 ? r.getContentText() : '';
+      try { cache.put('rules_v1', txt, txt ? 21600 : 600); } catch (e) { /* too large to cache: fine */ }
+    }
+  } catch (e) { txt = ''; }
+  return (RULES_ = sanitiseRules_(txt));
+}
+
+function sanitiseRules_(txt) {
+  const out = { spend: [], incoming: [], noiseExtra: null, extraFrom: [], codebook: {} };
+  let j = null;
+  try { j = JSON.parse(txt); } catch (e) { return out; }
+  if (!j || typeof j !== 'object') return out;
+  const idx = v => (Number.isInteger(v) && v >= 0 && v <= 9) ? v : null;
+  const compile = x => {
+    if (!x || typeof x.re !== 'string' || x.re.length > 500) return null;
+    const flags = String(x.flags || 'i').replace(/[^ims]/g, '');
+    let re; try { re = new RegExp(x.re, flags); } catch (e) { return null; }
+    return re;
+  };
+  (Array.isArray(j.spend) ? j.spend : []).slice(0, 80).forEach(x => {
+    const re = compile(x), amount = idx(x && x.amount), merchant = idx(x && x.merchant), cur = idx(x && x.cur);
+    if (!re || amount === null || merchant === null) return;
+    out.spend.push({ re: re, amount: amount, merchant: merchant, cur: cur, source: String(x.source || 'Bank').slice(0, 60) });
+  });
+  (Array.isArray(j.incoming) ? j.incoming : []).slice(0, 40).forEach(x => {
+    const re = compile(x), amount = idx(x && x.amount);
+    if (!re || amount === null) return;
+    out.incoming.push({ re: re, amount: amount, from: idx(x.from), cur: idx(x.cur), source: String(x.source || 'Incoming transfer').slice(0, 60) });
+  });
+  if (typeof j.noiseExtra === 'string' && j.noiseExtra.length <= 300) { try { out.noiseExtra = new RegExp(j.noiseExtra, 'i'); } catch (e) {} }
+  (Array.isArray(j.extraFrom) ? j.extraFrom : []).slice(0, 30).forEach(d => { if (/^[a-z0-9][a-z0-9.-]{2,60}$/i.test(String(d))) out.extraFrom.push(String(d)); });
+  if (j.codebook && typeof j.codebook === 'object') {
+    Object.keys(j.codebook).forEach(cat => {
+      if (CATS.indexOf(cat) < 0 || !Array.isArray(j.codebook[cat])) return;
+      out.codebook[cat] = j.codebook[cat].slice(0, 500).map(k => String(k).slice(0, 60)).filter(k => k.trim());
+    });
+  }
+  return out;
+}
+
 /* ---------- parse bank alert wording ---------- */
 // Never log these as spending: OTPs, statements, instalment offers, refunds, failed payments.
 const HARD_NOISE_RE = /\b(otp|one[- ]?time|password|verification code|do not (?:share|reveal)|to approve|stmt|statement|instal+ments?|flexibill|refund|reversal|declined|unsuccessful|failed|rejected)\b/i;
@@ -156,6 +211,11 @@ const CCY = '(SGD|USD|EUR|GBP|JPY|CNY|RMB|HKD|MYR|AUD|NZD|THB|IDR|KRW|TWD|INR|VN
 function parseBankText_(raw, strict) {
   const t = String(raw || '').replace(/[\r\n]+/g, ' ');
   let m;
+  const R = getRules_();
+  for (const x of R.spend) {   // formats shipped from GitHub are tried first
+    if ((m = t.match(x.re)) && m[x.amount] && m[x.merchant])
+      return { cur: x.cur === null ? 'SGD' : (m[x.cur] || 'SGD'), amount: m[x.amount], merchant: m[x.merchant], source: x.source.replace(/\$(\d)/g, (_, n) => m[n] || '').trim() };
+  }
   // OCBC PayNow / Google Pay / Pay Anyone: "SGD 76.33 was sent to NAME using ..."
   if ((m = t.match(/\b([A-Z]{3})\s?([\d,]+\.\d{2}) was sent to (.+?) using/i)))
     return { cur: m[1], amount: m[2], merchant: m[3], source: /using UEN/i.test(t) ? 'OCBC PayNow UEN' : 'OCBC PayNow' };
@@ -185,7 +245,7 @@ function parseBankText_(raw, strict) {
     return { cur: m[1], amount: m[2], merchant: m[3], source: 'OCBC NETS QR' };
   // Only now reject OTPs, statements, refunds etc. (known formats above can't be confused with these,
   // and long email footers mention "password" or "OTP", so this must not run first)
-  if (HARD_NOISE_RE.test(t)) return { ignore: true };
+  if (HARD_NOISE_RE.test(t) || (R.noiseExtra && R.noiseExtra.test(t))) return { ignore: true };
   return strict ? null : parseGeneric_(t);
 }
 
@@ -223,7 +283,8 @@ function handleText_(text, channel, date, quiet, strict) {
 /* ---------- optional: bank emails (daily) ---------- */
 function importEmails() {
   const label = GmailApp.getUserLabelByName('expense-logged') || GmailApp.createLabel('expense-logged');
-  const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg) ' +
+  const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
+    getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') ' +
     '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account") ' +
     '-label:expense-logged newer_than:2d');
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
@@ -254,12 +315,15 @@ let COMPILED_ = null;
 function compile_() {
   if (COMPILED_) return COMPILED_;
   const list = [];
-  Object.keys(CODEBOOK).forEach(cat => CODEBOOK[cat].forEach(k => {
+  const add = (cat, k) => {
     const kw = norm_(k);
     if (!kw) return;
     const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     list.push({ cat: cat, len: kw.length, re: new RegExp('\\b' + esc + (kw.length <= 4 ? '\\b' : '')) });
-  }));
+  };
+  Object.keys(CODEBOOK).forEach(cat => CODEBOOK[cat].forEach(k => add(cat, k)));
+  const rc = getRules_().codebook;   // extra keywords shipped from GitHub
+  Object.keys(rc).forEach(cat => rc[cat].forEach(k => add(cat, k)));
   list.sort((x, y) => y.len - x.len);   // longest keyword wins
   return (COMPILED_ = list);
 }
@@ -314,12 +378,7 @@ function doGet(e) {
   if ((e.parameter.k || '') !== secret) return ContentService.createTextOutput('Not authorised');
   const offset = parseInt(e.parameter.o, 10) || 0;
   let data = null, error = '';
-  if (e.parameter.format !== 'widget') { try { data = getDashboardData(offset); } catch (ex) { error = String(ex); } }
-  if (e.parameter.format === 'widget') {   // small summary for the optional iPhone widget (Scriptable)
-    let w = null, werr = '';
-    try { w = widgetData_(); } catch (ex) { werr = String(ex); }
-    return ContentService.createTextOutput(JSON.stringify({ w: w, error: werr, v: BACKEND_VERSION })).setMimeType(ContentService.MimeType.JSON);
-  }
+  try { data = getDashboardData(offset); } catch (ex) { error = String(ex); }
   if (e.parameter.format === 'json') {   // used by the home-screen app (index.html hosted outside Google)
     return ContentService.createTextOutput(JSON.stringify({ data: data, error: error, offset: offset, cats: CATS, v: BACKEND_VERSION }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -358,30 +417,6 @@ function loadRows_() {
   return rows;
 }
 
-// Compact numbers for the home-screen widget: this month's spend, category split, last 5 payments, buddy.
-function widgetData_() {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const pstart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const rows = loadRows_();
-  const mine = r => (r.share == null ? r.amount : r.share);
-  let total = 0, prev = 0;
-  const cat = {};
-  rows.forEach(r => {
-    if (r.date >= start) { total += mine(r); cat[r.cat] = (cat[r.cat] || 0) + mine(r); }
-    else if (r.date >= pstart) prev += mine(r);
-  });
-  const cats = Object.keys(cat).map(k => ({ c: k, a: Math.round(cat[k] * 100) / 100 })).sort((a, b) => b.a - a.a);
-  const recent = rows.slice().sort((a, b) => b.date - a.date).slice(0, 5)
-    .map(r => ({ m: r.merchant, a: r.amount, c: r.cat, t: r.date.getTime() }));
-  const b = getSettings_().buddy || {};
-  return {
-    label: Utilities.formatDate(now, TZ, 'MMMM'), total: Math.round(total * 100) / 100, prev: Math.round(prev * 100) / 100,
-    day: Number(Utilities.formatDate(now, TZ, 'd')), dim: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
-    cats: cats, recent: recent, buddy: { pet: b.pet || '', nick: b.nick || '' }
-  };
-}
-
 function getDashboardData(offset) {
   offset = offset || 0;
   const now = new Date();
@@ -413,11 +448,6 @@ function api_(d) {
   try {
     if (d.action === 'month') return { ok: true, data: getDashboardData(parseInt(d.offset, 10) || 0) };
     if (d.action === 'linkIncoming') return linkIncoming_(String(d.id), String(d.txid || ''), !!d.remember);
-    if (d.action === 'selfUpdate') {   // tapped in the app after the user confirms
-      const box = { msg: '' };
-      runUpdate_('web', box);
-      return { ok: /^Updated to|up to date/.test(box.msg), msg: box.msg };
-    }
     if (d.action === 'autoClean') {
       const m = ['off', 'archive', 'trash'].indexOf(d.mode) >= 0 ? d.mode : 'off';
       setSetting_('autoClean', m);
@@ -601,6 +631,10 @@ function checkCardNews() {
 function parseIncoming_(raw) {
   const t = String(raw || '').replace(/\r/g, '');
   let m;
+  for (const x of getRules_().incoming) {   // formats shipped from GitHub are tried first
+    if ((m = t.replace(/\n+/g, ' ').match(x.re)) && m[x.amount])
+      return { cur: x.cur === null ? 'SGD' : (m[x.cur] || 'SGD'), amount: m[x.amount], from: x.from === null ? '' : String(m[x.from] || '').trim(), source: x.source };
+  }
   // OCBC email: "A deposit was made in your account ... Amount: SGD 2.00 ... Reference: from NAME"
   if ((m = t.match(/deposit was made in your account[\s\S]*?Amount:\s*([A-Z]{3})\s?([\d,]+\.\d{2})/i))) {
     const ref = (t.match(/Reference:\s*(?:from\s+)?([^\n]+)/i) || [])[1] || '';
@@ -737,8 +771,6 @@ function onOpen() {
     .addItem('1. Set up (first time)', 'setupFromMenu')
     .addItem('2. Show my phone link again', 'showPhoneLinkAgain')
     .addItem('Check for updates', 'checkForUpdates')
-    .addItem('Update now (one tap)', 'updateScript')
-    .addItem('Turn automatic updates on or off', 'toggleAutoUpdate')
     .addToUi();
 }
 
@@ -784,86 +816,8 @@ function checkForUpdates() {
   } catch (e) {}
   const msg = !latest ? 'Could not check right now. Try again later.' :
     latest <= BACKEND_VERSION ? 'You are up to date (version ' + BACKEND_VERSION + ').' :
-    'A newer version (' + latest + ') is available. You have ' + BACKEND_VERSION + '.\n\nTo update: open Extensions > Apps Script and replace ' +
-    'Code.gs, Codebook.gs and Dashboard.html with the files at\n' + FRONTEND_URL + 'backend/\n\nThen Deploy > Manage deployments > pencil > New version > Deploy.';
+    'A newer version (' + latest + ') is available. You have ' + BACKEND_VERSION + '.\n\nMost changes (new bank formats, categories, screens) reach you automatically and do not need this. ' +
+    'To install this one: open Extensions > Apps Script and replace Code.gs and Codebook.gs with the files at\n' + FRONTEND_URL + 'backend/\n\nThen Deploy > Manage deployments > pencil > New version > Deploy.\nStep by step: ' + FRONTEND_URL + 'setup.html#update';
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
 
-
-/* ---------- one-tap and automatic script updates ----------
-   Needs a one-time setup (see backend/UPDATING.md): turn on the Apps Script API at
-   https://script.googleapis.com/ (your Google settings) and add two permissions to appsscript.json.
-   It only ever installs the files published at FRONTEND_URL + 'backend/', and only when they are newer. */
-function updateScript() { runUpdate_(true); }
-function autoUpdateScript() { runUpdate_(false); }
-
-function toggleAutoUpdate() {
-  const ex = ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'autoUpdateScript');
-  let msg;
-  if (ex.length) { ex.forEach(x => ScriptApp.deleteTrigger(x)); msg = 'Automatic updates are now OFF. Use Update now when you want a new version.'; }
-  else {
-    ScriptApp.newTrigger('autoUpdateScript').timeBased().everyDays(1).atHour(4).create();
-    msg = 'Automatic updates are now ON. Each night the script installs any newer version published by the FinancialHub maintainer.\n\n' +
-      'This means whoever controls that GitHub page controls the code that runs in your Gmail and Sheet. Turn it off if you do not trust that.';
-  }
-  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
-}
-
-function scriptApi_(method, path, body) {
-  const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/' + path, {
-    method: method, contentType: 'application/json', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-    payload: body ? JSON.stringify(body) : undefined
-  });
-  const code = r.getResponseCode(), txt = r.getContentText();
-  if (code >= 300) {
-    if (code === 403 && /not been used|disabled|PERMISSION_DENIED|insufficient/i.test(txt))
-      throw new Error('Google has not allowed this yet. Turn on the Apps Script API at https://script.google.com/home/usersettings, and add the two permissions listed in UPDATING.md.');
-    throw new Error('Google said ' + code + ': ' + txt.slice(0, 300));
-  }
-  return JSON.parse(txt || '{}');
-}
-
-function runUpdate_(interactive, box) {
-  const say = m => { if (box) box.msg = m; try { if (interactive === true) { SpreadsheetApp.getUi().alert(m); return; } } catch (e) {} Logger.log(m); };
-  try {
-    const base = FRONTEND_URL + 'backend/', bust = '?t=' + Date.now();
-    const get = name => {
-      const r = UrlFetchApp.fetch(base + name + bust, { muteHttpExceptions: true });
-      if (r.getResponseCode() !== 200) throw new Error('Could not download ' + name + ' (' + r.getResponseCode() + ').');
-      return r.getContentText();
-    };
-    const code = get('Code.gs');
-    const latest = (code.match(/BACKEND_VERSION = '([^']+)'/) || [])[1] || '';
-    if (!latest || code.indexOf('function doGet') < 0 || code.indexOf('function runUpdate_') < 0)
-      throw new Error('The published Code.gs does not look right, so nothing was changed.');
-    if (latest <= BACKEND_VERSION) { say('You are up to date (version ' + BACKEND_VERSION + ').'); return; }
-    if (interactive === true) {
-      const ui = SpreadsheetApp.getUi();
-      if (ui.alert('Update to ' + latest + '?', 'You have ' + BACKEND_VERSION + '. This installs the new script and updates your web app. Your link, secret and data stay the same.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
-    }
-    const codebook = get('Codebook.gs'), dash = get('Dashboard.html');
-    const id = ScriptApp.getScriptId();
-    const cur = scriptApi_('get', 'projects/' + id + '/content').files || [];
-    const put = (name, type, src) => { const f = cur.filter(x => x.name === name)[0]; if (f) f.source = src; else cur.push({ name: name, type: type, source: src }); };
-    put('Code', 'SERVER_JS', code); put('Codebook', 'SERVER_JS', codebook); put('Dashboard', 'HTML', dash);
-    if (!cur.some(x => x.name === 'appsscript')) throw new Error('Could not find the project settings file, so nothing was changed.');
-    scriptApi_('put', 'projects/' + id + '/content', { files: cur });
-    const v = scriptApi_('post', 'projects/' + id + '/versions', { description: 'Update ' + latest });
-    const deps = (scriptApi_('get', 'projects/' + id + '/deployments').deployments || [])
-      .filter(d => (d.entryPoints || []).some(e => e.entryPointType === 'WEB_APP') && d.deploymentConfig && d.deploymentConfig.versionNumber);
-    if (!deps.length) { say('Installed ' + latest + ', but I could not find your web app deployment. Open Deploy > Manage deployments > pencil > New version > Deploy.'); return; }
-    deps.forEach(d => scriptApi_('put', 'projects/' + id + '/deployments/' + d.deploymentId,
-      { deploymentConfig: { scriptId: id, versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'Update ' + latest } }));
-    say('Updated to ' + latest + '. Your web app link stays the same. Reopen the app to use it.');
-  } catch (e) {
-    say('Update did not finish: ' + e.message);
-    if (!interactive) {   // (menu and app taps are shown to the person instead) email once per distinct problem, not every night
-      const pp = PropertiesService.getScriptProperties();
-      if (pp.getProperty('UPDATE_ERR') !== String(e.message)) {
-        pp.setProperty('UPDATE_ERR', String(e.message));
-        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'FinancialHub: automatic update did not finish', String(e.message)); } catch (x) {}
-      }
-    }
-  }
-}
