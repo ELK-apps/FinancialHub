@@ -1,7 +1,7 @@
 // FinancialHub home-screen widget for the free Scriptable app.
 // Shows your buddy, this month's spend, a category pie and your 5 latest payments, on a cartoon scene of the
 // country you are in (Singapore, Malaysia, Japan, UK, US, France, Australia, or a generic city), by time of day.
-// Tap the widget to open your FinancialHub Home Screen app.
+// Tap the widget to open the app full screen.
 //
 // The easy way: in the app, Home > Add widget > Copy my widget. It fills in the two values below for you.
 // Or paste them yourself (the same ones you used to set up the app).
@@ -11,7 +11,7 @@
 
 const WEB_APP_URL = "PASTE_YOUR_WEB_APP_URL_HERE";   // ends with /exec
 const SECRET = "PASTE_YOUR_SECRET_HERE";
-const OPEN_IN = "app";   // "app" opens your Home Screen app, "safari" opens it in Safari
+const OPEN_IN = "scriptable";   // "scriptable" opens the app full screen (default), "safari" opens it in Safari
 const APP_URL = "https://elk-apps.github.io/FinancialHub/";   // change only if you host the app yourself
 
 // ---------------------------------------------------------------------------
@@ -270,9 +270,8 @@ async function build(family, d) {
   const w = new ListWidget();
   w.backgroundColor = BG;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
-  // Tap opens the app you added to your Home Screen (iOS 16.4 or newer). If that does not work on your phone,
-  // change OPEN_IN at the top to "safari".
-  w.url = OPEN_IN === "safari" ? APP_URL + "#u=" + encodeURIComponent(WEB_APP_URL) + "&k=" + encodeURIComponent(SECRET) : APP_URL.replace(/^https?:/, "webapp:");
+  // Tap opens the app full screen inside Scriptable (no address bar). Set OPEN_IN to "safari" to open it in Safari instead.
+  w.url = OPEN_IN === "safari" ? APP_URL + "#u=" + encodeURIComponent(WEB_APP_URL) + "&k=" + encodeURIComponent(SECRET) : "scriptable:///run?scriptName=" + encodeURIComponent(Script.name()) + "&open=1";
   const data = d && d.w;
   if (!data) {
     w.setPadding(16, 16, 16, 16);
