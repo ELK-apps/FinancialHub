@@ -666,6 +666,8 @@ function rowHtml(r,mk){
 }
 
 var MIN_BACKEND='2026.12.19';
+// Script versions are dotted numbers ('2026.12.20.9' is older than '2026.12.20.11'), so compare part by part, never as text.
+function vlt(a,b){var x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){var p=x[i]||0,q=y[i]||0;if(p!==q)return p<q;}return false;}
 function verLine(){
   var v=String(window.APP_VERSION||''),m=v.match(/^(\d{4})\.(\d\d)\.(\d\d)-(\d\d)(\d\d)$/),t='';
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
@@ -680,7 +682,7 @@ function checkLatest(){
     ENGINE={loader:!!(r&&r.ok&&r.loader),engine:r&&r.engine};render();
   }).catch(function(){ENGINE=null;});
 }
-function needsScript(){var L=latestEngine();return !!window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND||(L&&BOOT.bv<L));}
+function needsScript(){var L=latestEngine();return !!window.APP_VERSION&&(!BOOT.bv||vlt(BOOT.bv,MIN_BACKEND)||(L&&vlt(BOOT.bv,L)));}
 function updNote(){
   if(!needsScript())return '';
   var L=latestEngine();
@@ -1837,7 +1839,7 @@ function saveTidy(v,undo){
 }
 function stmtFound(){
   var L=(D.settings&&D.settings.statements)||[];
-  if(!BOOT.bv||BOOT.bv<'2026.12.20.3')return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails: your sheet script is too old to read them. See the update note on Home.</p>';
+  if(!BOOT.bv||vlt(BOOT.bv,'2026.12.20.3'))return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails: your sheet script is too old to read them. See the update note on Home.</p>';
   if(!L.length)return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: none yet. Banks that put the amount in their email are picked up within the hour.</p>';
   var n=L[L.length-1];
   return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: '+L.length+'. Latest: '+esc(n.bank||'bank')+(n.last4?' card '+esc(n.last4):'')+(n.due?', due '+esc(dShort(n.due)):(n.stmt?', statement '+esc(dShort(n.stmt)):''))+(n.total?', S$'+money(n.total):'')+'.</p>';
@@ -1869,7 +1871,7 @@ var BANKSTEPS=[
  ['OCBC','OCBC app: tap You owe (SGD), then Manage your card, then Manage card e-Alerts. Choose Email, untick SMS, and set the alert amount as low as it allows.'],
  ['Other banks','Open the card\'s alert or notification settings, turn on email, set the lowest amount and turn SMS off.']];
 function openNotif(){
-  var list=chanInfo(),tidy=tidyMode(),old=!(D.settings&&D.settings.channels)&&BOOT.bv&&BOOT.bv<'2026.12.20.11';
+  var list=chanInfo(),tidy=tidyMode(),old=!(D.settings&&D.settings.channels)&&BOOT.bv&&vlt(BOOT.bv,'2026.12.20.11');
   var pill=function(g,d){return '<span style="display:inline-block;margin:0 6px 4px 0;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;background:'+(d?'var(--accentSoft,#d9f0ee)':'var(--line)')+';color:'+(d?'var(--accent,#0b7a75)':'var(--ink3)')+'">'+g+(d?' '+esc(dShort(d)):' not seen')+'</span>';};
   var rows=list.map(function(x){
     var nm=x.card?esc(x.card.name):esc(x.bank||'Other')+' (no card matched)',adv=chanAdvice(x);
