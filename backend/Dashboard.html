@@ -665,7 +665,11 @@ function rowHtml(r,mk){
 }
 
 var MIN_BACKEND='2026.12.19';
-function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
+function verLine(){
+  var v=String(window.APP_VERSION||''),m=v.match(/^(\d{4})\.(\d\d)\.(\d\d)-(\d\d)(\d\d)$/),t='';
+  if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
+  return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
+}
 var LATEST_BV=null;
 // Looks at the script version published next to the app and offers a one-tap install when yours is behind.
 function checkLatest(){
@@ -1699,7 +1703,7 @@ function openSettings(){
   var h='<h3>Settings</h3><div class="meta">Just for this phone</div>'+
    '<button class="setrow" id="setPriv"><span class="tx"><b>Hide amounts on Home</b><small>Shows xxx.xx instead of your total. Tap the eye on Home to peek.</small></span><span class="sw'+(privOn()?' on':'')+'"></span></button>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
-   '<button class="setrow" id="setDone" style="justify-content:center;font-weight:800;color:var(--accent)">Done</button>';
+   verLine()+'<button class="setrow" id="setDone" style="justify-content:center;font-weight:800;color:var(--accent)">Done</button>';
   openCustom(h,function(){
     $('#setDone').onclick=closeSheet;
     $('#setWid').onclick=function(){openWidget();};
