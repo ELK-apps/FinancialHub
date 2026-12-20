@@ -1,7 +1,7 @@
 // FinancialHub home-screen widget for the free Scriptable app.
 // Shows your buddy, this month's spend, a category pie and your 5 latest payments, on a cartoon scene of the
 // country you are in (Singapore, Malaysia, Japan, UK, US, France, Australia, or a generic city), by time of day.
-// Tap the widget to open the live app (with your buddy) inside Scriptable.
+// Tap the widget to open the app in Safari.
 //
 // The easy way: in the app, Home > Add widget > Copy my widget. It fills in the two values below for you.
 // Or paste them yourself (the same ones you used to set up the app).
@@ -123,7 +123,7 @@ function donut(cats, total, size) {
 
 // ---------------------------------------------------------------------------
 // Scenery behind the widget. Drawn on the phone (no downloads), so it works offline.
-// Leave COUNTRY empty and the scene follows where you are (checked every 20 minutes or so, so it changes when
+// Leave COUNTRY empty and the scene follows where you are (checked about once a day, so it changes after
 // you land somewhere new). To fix it, use a two-letter code such as "SG", "JP" or "GB". Home Screen widgets cannot animate, so the scene is a still picture
 // that changes with the time of day.
 const COUNTRY = "";
@@ -186,7 +186,7 @@ async function countryCode() {
   const old = fm.fileExists(f) ? fm.readString(f) : "";
   try {
     const stamp = fm.fileExists(f) ? fm.modificationDate(f).getTime() : 0;
-    if (old && Date.now() - stamp < 20 * 60 * 1000) return old;
+    if (old && Date.now() - stamp < 24 * 3600 * 1000) return old;
     Location.setAccuracyToThreeKilometers();
     const loc = await Location.current();
     const g = await Location.reverseGeocode(loc.latitude, loc.longitude);
@@ -269,7 +269,7 @@ async function build(family, d) {
   const w = new ListWidget();
   w.backgroundColor = BG;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
-  w.url = "scriptable:///run?scriptName=" + encodeURIComponent(Script.name()) + "&open=1";
+  w.url = APP_URL + "#u=" + encodeURIComponent(WEB_APP_URL) + "&k=" + encodeURIComponent(SECRET);   // tap opens the app in Safari
   const data = d && d.w;
   if (!data) {
     w.setPadding(16, 16, 16, 16);
