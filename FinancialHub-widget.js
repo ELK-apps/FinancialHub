@@ -123,8 +123,8 @@ function donut(cats, total, size) {
 
 // ---------------------------------------------------------------------------
 // Scenery behind the widget. Drawn on the phone (no downloads), so it works offline.
-// Set COUNTRY to a two-letter code such as "SG", "MY", "JP", "GB", "US", "FR", "AU" to fix it.
-// Leave it empty to follow where you are. Home Screen widgets cannot animate, so the scene is a still picture
+// Leave COUNTRY empty and the scene follows where you are (checked every 20 minutes or so, so it changes when
+// you land somewhere new). To fix it, use a two-letter code such as "SG", "JP" or "GB". Home Screen widgets cannot animate, so the scene is a still picture
 // that changes with the time of day.
 const COUNTRY = "";
 const NAVY = [27, 36, 71];
@@ -151,78 +151,33 @@ function poly(dc, pts, color) {
 function rect(dc, x, y, w, h, color) { dc.setFillColor(col(color)); dc.fillRect(new Rect(x, y, w, h)); }
 function oval(dc, x, y, w, h, color) { dc.setFillColor(col(color)); dc.fillEllipse(new Rect(x - w / 2, y - h / 2, w, h)); }
 
-// One landmark per country. (ox, gy) is the middle of its base; k scales it (about 70 units tall).
-const LANDMARKS = {
-  SG: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    [[-27, 3], [-6, 0], [15, -3]].forEach((t, i) => {
-      poly(dc, [P(t[0], 0), P(t[0] + 12, 0), P(t[0] + 12 + t[1], -60), P(t[0] + t[1], -60)], C("#e9eef2"));
-      poly(dc, [P(t[0] + 6, 0), P(t[0] + 12, 0), P(t[0] + 12 + t[1], -60), P(t[0] + 6 + t[1] / 2, -60)], C("#c9d4dc"));
-    });
-    poly(dc, [P(-36, -60), P(40, -60), P(48, -67), P(-28, -64)], C("#aebdc7"));
-    poly(dc, [P(30, -63), P(48, -67), P(44, -62)], C("#8fa3b0"));
-    [[-62, 34], [-50, 26], [-40, 30]].forEach(t => {
-      rect(dc, ox + (t[0] - 1.5) * k, gy - t[1] * k, 3 * k, t[1] * k, C("#7b5a45"));
-      oval(dc, ox + t[0] * k, gy - t[1] * k, 22 * k, 8 * k, C("#3fae7a"));
-      oval(dc, ox + t[0] * k, gy - (t[1] - 2) * k, 14 * k, 5 * k, C("#e46b9b"));
-    });
-    poly(dc, [P(56, 0), P(60, -16), P(64, -22), P(62, -28), P(68, -26), P(66, -16), P(69, 0)], C("#f4f6f8"));
-  },
-  MY: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    [-14, 14].forEach(cx => {
-      poly(dc, [P(cx - 9, 0), P(cx + 9, 0), P(cx + 7, -34), P(cx + 5, -50), P(cx + 3, -60), P(cx, -70), P(cx - 3, -60), P(cx - 5, -50), P(cx - 7, -34)], C("#dfe6ea"));
-      poly(dc, [P(cx, -70), P(cx + 3, -60), P(cx + 5, -50), P(cx + 7, -34), P(cx + 9, 0), P(cx + 2, 0), P(cx + 1, -50)], C("#bfcad1"));
-    });
-    rect(dc, ox - 8 * k, gy - 34 * k, 16 * k, 3 * k, C("#aab8c1"));
-  },
-  JP: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    poly(dc, [P(-60, 0), P(-10, -66), P(10, -66), P(60, 0)], C("#7d93c9"));
-    poly(dc, [P(-14, -58), P(-10, -66), P(10, -66), P(14, -58), P(6, -54), P(0, -60), P(-6, -53)], C("#ffffff"));
-    rect(dc, ox + 40 * k, gy - 30 * k, 3 * k, 30 * k, C("#d6453d"));
-    rect(dc, ox + 60 * k, gy - 30 * k, 3 * k, 30 * k, C("#d6453d"));
-    poly(dc, [P(36, -30), P(67, -30), P(64, -35), P(39, -35)], C("#d6453d"));
-    [[-70, -14], [-62, -22], [-54, -12]].forEach(t => oval(dc, ox + t[0] * k, gy + t[1] * k, 18 * k, 14 * k, C("#f7a8c4")));
-  },
-  GB: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    rect(dc, ox - 9 * k, gy - 52 * k, 18 * k, 52 * k, C("#d9b873"));
-    rect(dc, ox - 6 * k, gy - 62 * k, 12 * k, 10 * k, C("#c9a55e"));
-    poly(dc, [P(-7, -62), P(7, -62), P(0, -76)], C("#7f98a8"));
-    oval(dc, ox, gy - 44 * k, 11 * k, 11 * k, C("#fffdf2"));
-    rect(dc, ox - 0.8 * k, gy - 49 * k, 1.6 * k, 5.5 * k, C("#6d5530"));
-    rect(dc, ox, gy - 44.5 * k, 4 * k, 1.4 * k, C("#6d5530"));
-    dc.setStrokeColor(col(C("#e8eef2"))); dc.setLineWidth(2.2 * k);
-    const ring = new Path(); ring.addEllipse(new Rect(ox + 26 * k, gy - 52 * k, 40 * k, 40 * k)); dc.addPath(ring); dc.strokePath();
-    rect(dc, ox + 45 * k, gy - 32 * k, 2 * k, 32 * k, C("#e8eef2"));
-  },
-  US: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    [[-66, 26, 14], [-50, 40, 12], [-36, 30, 14], [30, 34, 14], [46, 24, 12], [58, 38, 12]].forEach((b, i) =>
-      rect(dc, ox + b[0] * k, gy - b[1] * k, b[2] * k, b[1] * k, C(i % 2 ? "#c3ccd6" : "#d5dce4")));
-    poly(dc, [P(-14, 0), P(-14, -40), P(-9, -40), P(-9, -50), P(-5, -50), P(-5, -58), P(-1, -58), P(-1, -70), P(1, -70), P(1, -58), P(5, -58), P(5, -50), P(9, -50), P(9, -40), P(14, -40), P(14, 0)], C("#e1e7ec"));
-  },
-  FR: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    poly(dc, [P(-22, 0), P(-14, -28), P(-8, -28), P(-12, 0), P(-6, 0), P(-3, -24), P(3, -24), P(6, 0), P(12, 0), P(8, -28), P(14, -28), P(22, 0), P(16, 0), P(0, -14), P(-16, 0)], C("#7a7f8f"));
-    poly(dc, [P(-14, -28), P(14, -28), P(8, -52), P(-8, -52)], C("#8b91a3"));
-    poly(dc, [P(-8, -52), P(8, -52), P(2, -72), P(-2, -72)], C("#7a7f8f"));
-    rect(dc, ox - 1 * k, gy - 78 * k, 2 * k, 7 * k, C("#7a7f8f"));
-  },
-  AU: (dc, ox, gy, k, C) => {
-    const P = (x, y) => [ox + x * k, gy + y * k];
-    rect(dc, ox - 46 * k, gy - 8 * k, 92 * k, 8 * k, C("#d9cdb8"));
-    [[-44, 26, 40], [-24, 36, 32], [-2, 30, 34], [20, 38, 30], [38, 24, 24]].forEach(s =>
-      poly(dc, [P(s[0], -8), P(s[0] + s[2] * 0.2, -8 - s[1]), P(s[0] + s[2], -8)], C("#fbf6ec")));
-  },
-  XX: (dc, ox, gy, k, C) => {
-    [[-64, 30, 14], [-50, 46, 12], [-37, 36, 14], [-22, 58, 12], [-8, 40, 16], [10, 52, 12], [24, 34, 14], [40, 48, 12], [54, 28, 14]].forEach((b, i) => {
-      rect(dc, ox + b[0] * k, gy - b[1] * k, b[2] * k, b[1] * k, C(i % 2 ? "#c9d3dc" : "#dbe2e9"));
-      for (let r = 1; r < b[1] / 9; r++) rect(dc, ox + (b[0] + 3) * k, gy - r * 9 * k, 2.5 * k, 3 * k, C("#fff3b0"));
-    });
-  }
-};
+// Landmarks live in widget-scenes.json next to the app (34 countries with their own landmark, scenery for every
+// other country by region). The widget downloads it, keeps a copy for a week and falls back to a plain skyline.
+const FALLBACK = { g: "#6cc47f", p: [["r", -50, -40, 14, 40, "#dbe2e9"], ["r", -30, -56, 14, 56, "#c9d3dc"], ["r", -10, -44, 16, 44, "#dbe2e9"], ["r", 12, -60, 14, 60, "#c9d3dc"], ["r", 32, -36, 16, 36, "#dbe2e9"]] };
+async function loadScenes() {
+  const f = fm.joinPath(dir, "scenes.json");
+  try {
+    if (fm.fileExists(f) && Date.now() - fm.modificationDate(f).getTime() < 7 * 864e5) return JSON.parse(fm.readString(f));
+    const j = await new Request(APP_URL + "widget-scenes.json?t=" + Math.floor(Date.now() / 864e5)).loadJSON();
+    if (j && j.scenes) { fm.writeString(f, JSON.stringify(j)); return j; }
+  } catch (e) { /* offline */ }
+  try { if (fm.fileExists(f)) return JSON.parse(fm.readString(f)); } catch (e) { /* ignore */ }
+  return null;
+}
+function pickScene(db, cc) {
+  if (!db) return FALLBACK;
+  return db.scenes[cc] || (db.regions && db.regions[db.regionOf[cc]]) || (db.regions && db.regions.city) || FALLBACK;
+}
+function drawProps(dc, props, ox, gy, k, C, skyBot) {
+  props.forEach(q => {
+    const colr = q[q.length - 1] === "SKY" ? skyBot : C(q[q.length - 1]);
+    if (q[0] === "p") poly(dc, q[1].map(v => [ox + v[0] * k, gy + v[1] * k]), colr);
+    else if (q[0] === "r") rect(dc, ox + q[1] * k, gy + q[2] * k, q[3] * k, q[4] * k, colr);
+    else if (q[0] === "o") oval(dc, ox + q[1] * k, gy + q[2] * k, q[3] * k, q[4] * k, colr);
+  });
+}
+function flag(cc) { try { return String.fromCodePoint.apply(null, cc.toUpperCase().split("").map(c => 127397 + c.charCodeAt(0))); } catch (e) { return ""; } }
+function countryName(cc) { try { return new Intl.DisplayNames(["en"], { type: "region" }).of(cc) || cc; } catch (e) { return cc; } }
 
 // Where are we? Uses your location when Scriptable is allowed to, and remembers the last answer.
 async function countryCode() {
@@ -231,7 +186,7 @@ async function countryCode() {
   const old = fm.fileExists(f) ? fm.readString(f) : "";
   try {
     const stamp = fm.fileExists(f) ? fm.modificationDate(f).getTime() : 0;
-    if (old && Date.now() - stamp < 6 * 3600 * 1000) return old;
+    if (old && Date.now() - stamp < 20 * 60 * 1000) return old;
     Location.setAccuracyToThreeKilometers();
     const loc = await Location.current();
     const g = await Location.reverseGeocode(loc.latitude, loc.longitude);
@@ -242,7 +197,7 @@ async function countryCode() {
 }
 
 // W x H points; horizon is where the content panels start, so the landmark rises just above them.
-function scene(W, H, horizon, cc, hour) {
+function scene(W, H, horizon, cc, hour, db) {
   const s = skyFor(hour), night = s.night;
   const C = h => night ? rgbHex(mix(hexRgb(h), NAVY, night)) : h;
   const dc = new DrawContext();
@@ -261,8 +216,9 @@ function scene(W, H, horizon, cc, hour) {
     oval(dc, x, y, 34 * z, 11 * z, cl); oval(dc, x - 9 * z, y - 4 * z, 18 * z, 12 * z, cl); oval(dc, x + 8 * z, y - 5 * z, 20 * z, 13 * z, cl);
   });
   const k = Math.min(1.25, Math.max(0.6, horizon / 78)), ox = W - 76 * k, gy = horizon + 4;
-  (LANDMARKS[cc] || LANDMARKS.XX)(dc, ox, gy, k, C);
-  const land = cc === "SG" || cc === "AU" ? C("#5fb7c9") : C("#6cc47f");
+  const sc = pickScene(db, cc);
+  drawProps(dc, sc.p, ox, gy, k, C, rgbHex(mix(top, bot, 1)));
+  const land = C(sc.g || "#6cc47f");
   oval(dc, W * 0.25, gy + 46, W * 1.1, 90, land);
   oval(dc, W * 0.85, gy + 52, W * 0.9, 80, rgbHex(mix(hexRgb(land), [255, 255, 255], night ? 0 : 0.12)));
   rect(dc, 0, gy + 20, W, H, land);
@@ -331,7 +287,7 @@ async function build(family, d) {
   const cc = await countryCode();
   const hr = new Date().getHours() + new Date().getMinutes() / 60;
   const dims = { small: [158, 158, 70], medium: [338, 158, 52], large: [338, 354, 66] }[family] || [338, 158, 52];
-  w.backgroundImage = scene(dims[0], dims[1], dims[2], cc, hr);
+  w.backgroundImage = scene(dims[0], dims[1], dims[2], cc, hr, await loadScenes());
   const up = new Color("#d9534f"), dn = new Color("#2f9e63");
   const note = () => { if (d.stale) { const o = text(w, "Offline, last update", 8.5, new Color("#ffffff"), false, 1); o.shadowColor = new Color("#00000066"); o.shadowRadius = 2; } };
 
@@ -357,6 +313,7 @@ async function build(family, d) {
     if (pet) { const im = top.addImage(pet); im.imageSize = new Size(40, 40); }
     top.addSpacer(6);
     const pill = panel(top, true, 5);
+    text(pill, flag(cc) + " " + countryName(cc), 8.5, INK2, false, 1);
     const l1 = pill.addStack(); l1.centerAlignContent();
     text(l1, "S$" + money(data.total), 15, INK, true, 1).minimumScaleFactor = 0.6;
     l1.addSpacer(5);
@@ -379,7 +336,7 @@ async function build(family, d) {
   if (pet) { const im = head.addImage(pet); im.imageSize = new Size(52, 52); }
   head.addSpacer(6);
   const pill = panel(head, true, 6);
-  text(pill, nick + ": " + pc.line, 10.5, INK, true, 2);
+  text(pill, flag(cc) + " " + countryName(cc) + "  \u00B7  " + nick + ": " + pc.line, 10, INK, true, 2);
   text(pill, "S$" + money(data.total) + " in " + data.label + (diff !== null ? "  (" + (diff >= 0 ? "+" : "-") + "S$" + money(Math.abs(diff)) + ")" : ""), 11.5, INK, true, 1).minimumScaleFactor = 0.7;
   head.addSpacer();
   w.addSpacer(6);
