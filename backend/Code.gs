@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.7';
+const BACKEND_VERSION = '2026.12.20.8';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -375,10 +375,9 @@ function saveStatement_(s) {
   return true;
 }
 // Hourly with the other email checks. The first run also looks back about 2 1/2 months so the current bill is found.
-const STMT_BACKFILL = 2;
 const STMT_SENDERS = 'from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg OR from:citibank OR from:ocbc OR from:uob OR from:posb';
 function importStatements_() {
-  const first = getSettings_().stmtBackfilled !== STMT_BACKFILL;   // bump STMT_BACKFILL to make every script re-read the last 75 days once
+  const first = getSettings_().stmtBackfilled !== BACKEND_VERSION;   // every new script version re-reads the last 75 days once (duplicates are skipped)
   const label = GmailApp.getUserLabelByName('fh-statement') || GmailApp.createLabel('fh-statement');
   const threads = GmailApp.search('(' + STMT_SENDERS +
     getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') (subject:statement OR subject:"payment due" OR subject:"payment reminder" OR subject:"amount due") ' +
@@ -393,7 +392,7 @@ function importStatements_() {
     });
     if (found) th.addLabel(label);
   });
-  if (first) setSetting_('stmtBackfilled', STMT_BACKFILL);
+  if (first) setSetting_('stmtBackfilled', BACKEND_VERSION);
 }
 
 // Run this by hand from the Apps Script editor (choose checkStatements, Run, then View > Logs) to see what the script finds.

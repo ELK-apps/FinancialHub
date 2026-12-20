@@ -896,11 +896,17 @@ function autoStmt(){
     var M=emailAll(c);
     if(M.length&&(!c.stmtDay||c.stmtSrc==='email')){
       var S=[],Dd=[];M.forEach(function(x){if(x.stmt)S.push(x.stmt);if(x.due)Dd.push(x.due);});S.sort();Dd.sort();
-      var dk=Dd.length?Dd[Dd.length-1]:'',sk=S.length?S[S.length-1]:'',gap=0,est=!S.length;
-      if(dk){var bp='';S.forEach(function(q){var g=dayGap(q,dk);if(g>=10&&g<=45&&(!bp||q>bp))bp=q;});if(bp){sk=bp;gap=dayGap(bp,dk);}}
-      if(!sk&&dk){sk=addDaysKey(dk,-21);est=true;}
+      var dk=Dd.length?Dd[Dd.length-1]:'',last3=Dd.slice(-3),dd=0,gap=0;
+      // Reminders can be a day out ('due in 7 days'), so a due day that agrees within a day is treated as a fixed day of the month,
+      // taking the earliest. Only when it really drifts is a fixed number of days after the statement used.
+      if(last3.length){
+        var dys=last3.map(function(q){return Number(q.slice(8));}),mn=Math.min.apply(null,dys),mx=Math.max.apply(null,dys);
+        if(mx-mn<=1)dd=mn;
+        else{var gs=[];last3.forEach(function(d0){var bp='';S.forEach(function(q){var g=dayGap(q,d0);if(g>=10&&g<=45&&(!bp||q>bp))bp=q;});if(bp)gs.push(dayGap(bp,d0));});if(gs.length)gap=Math.min.apply(null,gs);else dd=mn;}
+      }
+      var sk=S.length?S[S.length-1]:(dk?addDaysKey(dk,-21):''),est=!S.length;
       if(sk){
-        var sd=Number(sk.slice(8)),dd=gap?0:(dk?Number(dk.slice(8)):0);
+        var sd=Number(sk.slice(8));
         if(Number(c.stmtDay)!==sd||Number(c.dueDay||0)!==dd||Number(c.dueGap||0)!==gap||!!c.stmtEst!==est||c.stmtSrc!=='email'){c.stmtDay=sd;c.dueDay=dd;c.dueGap=gap;c.stmtSrc='email';c.stmtEst=est;ch=true;}
       }
     }
