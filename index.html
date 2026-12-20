@@ -866,6 +866,7 @@ function stmtInfo(c){
   var pm=addMon(lm[0],lm[1],-1),nm=addMon(lm[0],lm[1],1);
   function dueOf(S){var p=S.split('-').map(Number),dd=Number(c.dueDay);
     if(Number(c.dueGap)>0&&c.stmtSrc==='email')return addDaysKey(S,Number(c.dueGap));
+    if(c.bank==='DBS'&&!dd){var x=addDaysKey(S,25),w=new Date(x+'T12:00:00').getDay();return w===6?addDaysKey(x,2):w===0?addDaysKey(x,1):x;} // DBS: 25 days after the statement, a weekend moves to Monday
     if(dd){var mm=dd>sd?[p[0],p[1]]:addMon(p[0],p[1],1);return ymd(mm[0],mm[1],dd);}
     var d=new Date(p[0],p[1]-1,p[2]+21);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   var L=ymd(lm[0],lm[1],sd);
@@ -901,7 +902,8 @@ function autoStmt(){
     // Learn the fixed statement and due days from the bank's email, unless the user typed their own.
     // A reminder with only a due date is enough too: the statement day is estimated as 21 days earlier until a real statement email says otherwise.
     var M=emailAll(c);
-    if(M.length&&(!c.stmtDay||c.stmtSrc==='email')){
+    if(c.bank==='DBS'&&c.stmtSrc==='email'){c.stmtDay='';c.dueDay='';c.dueGap=0;c.stmtSrc='';c.stmtEst=false;ch=true;} // DBS emails arrive a few days after the statement date, so they are not used for it
+    if(c.bank!=='DBS'&&M.length&&(!c.stmtDay||c.stmtSrc==='email')){
       var S=[],Dd=[];M.forEach(function(x){if(x.stmt)S.push(x.stmt);if(x.due)Dd.push(x.due);});S.sort();Dd.sort();
       var dk=Dd.length?Dd[Dd.length-1]:'',last3=Dd.slice(-3),dd=0,gap=0;
       // Reminders can be a day out ('due in 7 days'), so a due day that agrees within a day is treated as a fixed day of the month,
@@ -941,7 +943,7 @@ function stmtSetupHtml(){
 function openStmtSetup(){
   var cs=CARDS.filter(function(c){return !c.debit;});
   var rows=cs.map(function(c,i){return '<div class="ssrow"><b>'+esc(c.name)+'</b><div class="two"><label class="fld">Statement day<input data-sd="'+i+'" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label>'+
-    '<label class="fld">Payment due day<input data-dd="'+i+'" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 20" value="'+esc(c.dueDay||'')+'"></label></div></div>';}).join('');
+    '<label class="fld">Payment due day<input data-dd="'+i+'" type="number" inputmode="numeric" min="1" max="31" placeholder="'+(c.bank==='DBS'?'leave blank':'e.g. 20')+'" value="'+esc(c.dueDay||'')+'"></label></div></div>';}).join('');
   var h='<h3>Statement dates</h3><div class="meta">Find these on any card statement. They rarely change, so this is a one-time step.</div>'+
     (cs.length>1?'<div class="tog" id="ssame"><div>Same days for every card<small>Fill in the first card and the rest copy it</small></div><span class="sw"></span></div>':'')+rows+
     '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="ssc">Cancel</button><button class="btn pri" id="sss">Save</button></div>';
@@ -1276,7 +1278,7 @@ function openCard(id){
     '<h4>Card details</h4><label class="fld">Type<select id="fy">'+productOptions(c.product)+'</select></label>'+
     '<div class="two"><label class="fld">Last 4 digits<input id="fm" inputmode="numeric" placeholder="e.g. 1234" value="'+esc(c.match||'')+'"></label>'+
     (c.debit?'<span></span>':'<label class="fld">Statement day<input id="fs" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label>')+'</div>'+
-    (c.debit?'':'<div class="two"><label class="fld">Payment due day<input id="fd" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 20" value="'+esc(c.dueDay||'')+'"></label><span></span></div>')+
+    (c.debit?'':'<div class="two"><label class="fld">Payment due day<input id="fd" type="number" inputmode="numeric" min="1" max="31" placeholder="'+(c.bank==='DBS'?'leave blank':'e.g. 20')+'" value="'+esc(c.dueDay||'')+'"></label><span></span></div>')+
     (c.product==='uob_ladies'?'<label class="fld">Chosen bonus category<select id="fl">'+Object.keys(LADIES).map(function(k){return '<option'+((c.ladiesCat||'Dining')===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></label>':'')+
     (R.buckets.length?'<div class="tog" id="ftap"><div>I pay with my phone on this card<small>Apple Pay or Google Pay. Bank messages do not say how you paid, so this counts your in-store payments as phone taps.</small></div><span class="sw'+(tap?' on':'')+'"></span></div>':'')+
     (R.buckets.length?'<div class="two"><label class="fld">Bonus miles per S$<input id="fbr" type="number" inputmode="decimal" step="0.1" value="'+bonusOf(c)+'"></label><label class="fld">Other spend, miles per S$<input id="fbs" type="number" inputmode="decimal" step="0.1" value="'+baseOf(c)+'"></label></div>'
@@ -2108,11 +2110,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1014'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1029'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1014')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1029')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
