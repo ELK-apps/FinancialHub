@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.3';
+const BACKEND_VERSION = '2026.12.20.4';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -394,7 +394,7 @@ function importEmails() {
     '-label:expense-logged newer_than:2d');
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
   // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
-  const mode = String(getSettings_().autoClean || 'off');
+  const mode = String(getSettings_().autoClean || 'archive');
   threads.forEach(th => {
     let allLogged = true, failed = false;
     th.getMessages().forEach(msg => {

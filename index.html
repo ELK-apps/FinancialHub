@@ -1167,13 +1167,9 @@ function viewMoney(){
       '<div class="track" style="margin-top:14px"><div style="width:'+(show?Math.min(100,rate):0)+'%;background:var(--accent)"></div></div><div class="pc" style="font-size:12px;color:var(--ink3);margin-top:5px">'+(show?'Saved '+rate+'% of income so far. '+esc(I.how):'Tap Show to see income and savings')+'</div>'
     :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in your account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
     '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
-  var cm=SET.autoClean||'off';
-  var tidy='<div class="card"><h2>Keep my inbox tidy</h2><p class="fine" style="margin:0 0 10px">After FinancialHub has logged a bank alert email, it can clear that email from Gmail for you. Alerts it could not read, one-time passcodes and statements are never touched.</p>'+
-    '<label class="fld">After an alert email is logged<select id="clean"><option value="off"'+(cm==='off'?' selected':'')+'>Leave it in my inbox</option><option value="archive"'+(cm==='archive'?' selected':'')+'>Mark as read and archive</option><option value="trash"'+(cm==='trash'?' selected':'')+'>Move to Trash (30 days to undo)</option></select></label>'+
-    '<p class="fine" style="margin:8px 0 0">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for payments you make with Apple Pay in your bank app.</p></div>';
   var ow=owedHtml(),mi=moneyInHtml();
   return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
-    (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'<div class="cols" style="margin-top:14px">'+tidy+'</div></main>';
+    (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
 }
 // Income = deposits marked as income this month + one-off extras; falls back to the salary entered.
 function incomeInfo(mk){
@@ -1221,9 +1217,6 @@ function wireMo(){
   document.querySelectorAll('[data-claim]').forEach(function(b){b.onclick=function(){claimM(b.dataset.claim);};});
   var e=$('#eye');if(e)e.onclick=function(){state.showInc=!state.showInc;render();};
   var ei=$('#editInc');if(ei)ei.onclick=openIncome;
-  var cl=$('#clean');if(cl)cl.onchange=function(){var v=cl.value,old=SET.autoClean||'off';SET.autoClean=v;
-    post({action:'autoClean',mode:v}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(v==='off'?'Emails will stay in your inbox':v==='trash'?'Logged alert emails will go to Trash':'Logged alert emails will be archived');})
-    .catch(function(e){SET.autoClean=old;cl.value=old;toast('Could not save: '+(e.message||e)+'. Update the script in your Google Sheet first.',true);});};
   document.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){openCard(b.dataset.card);};});
   document.querySelectorAll('[data-settle]').forEach(function(b){b.onclick=function(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
@@ -1732,13 +1725,25 @@ function applyIcon(k){
   l.href='icon-'+k+'.png';
 }
 var WURL='https://apps.apple.com/app/scriptable/id1405459188';
+function tidyMode(){return (typeof SET==='object'&&SET&&SET.autoClean)||'archive';}
+function saveTidy(v,undo){
+  var old=tidyMode();SET.autoClean=v;
+  post({action:'autoClean',mode:v}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(v==='off'?'Emails will stay in your inbox':v==='trash'?'Logged alert emails will go to Trash':'Logged alert emails will be archived');})
+  .catch(function(e){SET.autoClean=old;if(undo)undo(old);toast('Could not save: '+(e.message||e)+'. Update the script in your Google Sheet first.',true);});
+}
 function openSettings(){
   var h='<h3>Settings</h3><div class="meta">Just for this phone</div>'+
    '<button class="setrow" id="setPriv"><span class="tx"><b>Hide amounts on Home</b><small>Shows xxx.xx instead of your total. Tap the eye on Home to peek.</small></span><span class="sw'+(privOn()?' on':'')+'"></span></button>'+
+   '<button class="setrow" id="setTidy"><span class="tx"><b>Keep my inbox tidy</b><small>After an alert email is logged, clear it from Gmail. Unreadable alerts, passcodes and statements are never touched.</small></span><span class="sw'+(tidyMode()!=='off'?' on':'')+'"></span></button>'+
+   '<label class="fld" id="tidyWrap" style="'+(tidyMode()!=='off'?'':'display:none;')+'margin:0 0 12px">Clear them by<select id="tidyHow"><option value="archive"'+(tidyMode()==='archive'?' selected':'')+'>Marking as read and archiving</option><option value="trash"'+(tidyMode()==='trash'?' selected':'')+'>Moving to Trash (30 days to undo)</option></select></label>'+
+   '<p class="fine" style="margin:0 0 4px">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for Apple Pay payments in your bank app.</p>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<div class="setver">'+verLine()+'</div>';
   openCustom(h,function(){
     $('#setWid').onclick=function(){openWidget();};
+    function paint(m){$('#setTidy .sw').classList.toggle('on',m!=='off');$('#tidyWrap').style.display=m!=='off'?'':'none';$('#tidyHow').value=m==='trash'?'trash':'archive';}
+    $('#setTidy').onclick=function(){var m=tidyMode()==='off'?'archive':'off';paint(m);saveTidy(m,paint);};
+    $('#tidyHow').onchange=function(){saveTidy($('#tidyHow').value,paint);};
     $('#setPriv').onclick=function(){
       var on=!privOn();try{localStorage.setItem('fh_priv',on?'1':'0');}catch(e){}
       window.__reveal=false;$('#setPriv .sw').classList.toggle('on',on);render();
@@ -2066,11 +2071,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-0939'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-0945'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0939')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0945')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
