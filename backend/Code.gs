@@ -394,7 +394,7 @@ function importEmails() {
     '-label:expense-logged newer_than:2d');
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
   // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
-  const mode = String(getSettings_().autoClean || 'archive');
+  const mode = String(getSettings_().autoClean || 'trash');
   threads.forEach(th => {
     let allLogged = true, failed = false;
     th.getMessages().forEach(msg => {

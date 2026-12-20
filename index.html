@@ -1725,7 +1725,13 @@ function applyIcon(k){
   l.href='icon-'+k+'.png';
 }
 var WURL='https://apps.apple.com/app/scriptable/id1405459188';
-function tidyMode(){return (typeof SET==='object'&&SET&&SET.autoClean)||'archive';}
+// Inbox tidy is on by default. The first time an app with no saved choice opens, it saves 'trash' once (the script already supports this).
+function initTidy(){
+  if(window.__tidyInit||!window.APP_VERSION||!SET||SET.autoClean!==undefined||!BOOT.bv)return;window.__tidyInit=1;
+  SET.autoClean='trash';
+  post({action:'autoClean',mode:'trash'}).then(function(res){if(!res||!res.ok)throw 0;toast('Inbox tidy is on: logged alert emails go to Trash. Change it in Settings.');}).catch(function(){delete SET.autoClean;});
+}
+function tidyMode(){return (typeof SET==='object'&&SET&&SET.autoClean)||'trash';}
 function saveTidy(v,undo){
   var old=tidyMode();SET.autoClean=v;
   post({action:'autoClean',mode:v}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(v==='off'?'Emails will stay in your inbox':v==='trash'?'Logged alert emails will go to Trash':'Logged alert emails will be archived');})
@@ -1944,6 +1950,7 @@ function shopTap(k){
 }
 
 function render(){
+  initTidy();
   if(autoStmt()&&!INSAVE&&!AUTOSAVED){AUTOSAVED=true;setTimeout(function(){saveCards('',true);},300);}
   var x=derive(),t=state.tab;
   var h=t==='ov'?hero(x)+viewOv(x):t==='tx'?topbar('Payments',D.rows.length+' payments, S$'+money(x.total)+' your share',true)+viewTx():
@@ -2071,11 +2078,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-0945'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-0948'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0945')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0948')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
