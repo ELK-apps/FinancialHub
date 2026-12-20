@@ -1,0 +1,67 @@
+<script>
+(function(){
+var app=document.getElementById('app'), cur=0, last=0, c=null;
+var APP_VERSION='__APPVER__'; window.APP_VERSION=APP_VERSION;
+// Phones may keep an old copy of this page; check for a newer one and reload once if found.
+function selfUpdate(){
+  fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='__APPVER__')return;
+    try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
+  }).catch(function(){});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x];});}
+function readCfg(){
+  var h=new URLSearchParams(location.hash.slice(1)), u=h.get('u'), k=h.get('k');
+  try{
+    if(u&&k){localStorage.setItem('sp_u',u);localStorage.setItem('sp_k',k);}
+    else{u=localStorage.getItem('sp_u');k=localStorage.getItem('sp_k');}
+  }catch(e){}
+  return (u&&k)?{u:u,k:k}:null;
+}
+function setupForm(msg){
+  document.querySelector('nav').style.display='none';
+  app.innerHTML='<div class="setup"><div class="card"><h2>Connect your spending</h2>'+
+   (msg?'<div class="note">'+esc(msg)+'</div>':'')+
+   '<p>Paste the web app link from Apps Script (ends in /exec) and the secret. You only do this once.</p>'+
+   '<label for="su">Web app link</label><input id="su" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">'+
+   '<label for="sk">Secret</label><input id="sk" type="text" autocomplete="off" autocapitalize="off">'+
+   '<div style="margin-top:18px;display:flex"><button class="btn pri" id="sgo">Open my dashboard</button></div>'+
+   '<p>Then tap Share, then Add to Home Screen.</p><p>New here? <a href="setup.html">Read the setup guide</a>.</p></div></div>';
+  document.getElementById('sgo').onclick=function(){
+    var u=document.getElementById('su').value.trim(), k=document.getElementById('sk').value.trim();
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){alert('The link should start with https://script.google.com and end with /exec');return;}
+    if(!k){alert('Paste the secret');return;}
+    location.hash='u='+encodeURIComponent(u)+'&k='+encodeURIComponent(k);
+    start();
+  };
+}
+function load(off,quiet){
+  if(!quiet)app.innerHTML='<div class="loading">Loading your spending\u2026</div>';
+  fetch(c.u+'?k='+encodeURIComponent(c.k)+'&format=json&o='+off)
+   .then(function(r){return r.text();})
+   .then(function(t){
+     var j; try{j=JSON.parse(t);}catch(e){throw new Error(/Not authorised/.test(t)?'bad-secret':'The web app did not answer with data. Check it is deployed with access set to Anyone.');}
+     cur=off; last=Date.now();
+     window.BOOT={data:j.data,error:j.error,offset:off,cats:j.cats,secret:c.k,api:c.u,bv:j.v||''};
+     BOOT=window.BOOT;
+     document.querySelector('nav').style.display='';
+     window.startApp();
+   })
+   .catch(function(e){
+     if(e.message==='bad-secret'){try{localStorage.removeItem('sp_k');}catch(x){} location.hash='';setupForm('That secret was not accepted. Paste it again.');return;}
+     if(quiet)return;
+     app.innerHTML='<main><div class="card"><h2>Could not load</h2><p>'+esc(e.message||e)+'</p><div style="display:flex;gap:8px"><button class="btn pri" id="retry">Try again</button><button class="btn" id="reset">Change link</button></div></div></main>';
+     document.getElementById('retry').onclick=function(){load(cur);};
+     document.getElementById('reset').onclick=function(){try{localStorage.clear();}catch(x){} location.hash='';setupForm();};
+   });
+}
+function start(){ selfUpdate(); c=readCfg(); if(!c)return setupForm(); load(0); }
+window.GO=function(off){window.scrollTo(0,0);load(off);};
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible')selfUpdate();
+  if(c&&document.visibilityState==='visible'&&Date.now()-last>60000)load(cur,true);
+});
+start();
+})();
+</script>

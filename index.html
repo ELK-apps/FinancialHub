@@ -391,6 +391,16 @@ html:has(body.scrolled){background:var(--bg)}
 .badges .bdg:nth-child(1){background:color-mix(in srgb,#7c8cff 16%,var(--surface))}
 .badges .bdg:nth-child(2){background:color-mix(in srgb,#ffc83d 18%,var(--surface))}
 .badges .bdg:nth-child(3){background:color-mix(in srgb,#3cc9a0 18%,var(--surface))}
+.ssrow{margin-top:14px}.ssrow>b{font-size:14px;font-weight:700}
+.stmtbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--bg);border-radius:14px;padding:12px;margin:8px 0 4px}
+.stmtbox small{display:block;font-size:11.5px;color:var(--ink3)}.stmtbox b{font-size:15px}
+.bconf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:14px 0 4px}
+.bconf .bpv{display:grid;place-items:center;width:150px;height:150px;border-radius:50%;background:color-mix(in srgb,#ffc83d 18%,var(--surface))}
+.bconf .bpv svg{overflow:visible}
+.bconf .bpv .swatch{width:110px;height:110px;border-radius:26px}
+.bconf b{font-size:18px;font-weight:800}.bconf p{margin:0;color:var(--ink2);font-size:14px}
+.bconf .bp{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:16px;color:var(--ink)}
+.bconf .bp .coin{width:20px;height:20px}
 .shophd{display:flex;align-items:center;justify-content:space-between}
 .shophd .hp{height:34px;background:var(--bg);box-shadow:none;color:var(--ink)}
 .shopgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
@@ -605,6 +615,7 @@ function hero(x){
 }
 
 function donut(cats,total){
+  var tt='S$'+money(total),tfs=tt.length>9?12:tt.length>7?14:16;
   var R=52,C=2*Math.PI*R,off=0,segs='';
   var top=cats.slice(0,7), restAmt=cats.slice(7).reduce(function(s,c){return s+c.a;},0);
   var list=top.slice(); if(restAmt>0)list.push({c:'Everything else',a:restAmt});
@@ -616,7 +627,7 @@ function donut(cats,total){
     off+=len;
   });
   var lg=list.map(function(c){var col=c.c==='Everything else'?'var(--rest)':st(c.c)[0];return '<div class="lg"><i style="background:'+col+'"></i><span>'+esc(c.c)+'</span><b class="num">'+Math.round(c.a/total*100)+'%</b></div>';}).join('');
-  return '<div class="donutwrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Spending by category">'+segs+'<text x="70" y="66" text-anchor="middle" fill="var(--ink3)" font-size="11">Spent</text><text x="70" y="86" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="700">'+money(total,0)+'</text></svg><div class="legend">'+lg+'</div></div>';
+  return '<div class="donutwrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Spending by category">'+segs+'<text x="70" y="66" text-anchor="middle" fill="var(--ink3)" font-size="11">Spent</text><text x="70" y="86" text-anchor="middle" fill="var(--ink)" font-size="'+tfs+'" font-weight="700">'+tt+'</text></svg><div class="legend">'+lg+'</div></div>';
 }
 
 function bars(x){
@@ -641,7 +652,7 @@ function rowHtml(r){
   return '<button class="row" data-id="'+esc(r.id)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="m">'+esc(r.m)+(r.st==='guess'?'<span class="tag">Check</span>':'')+'</div><div class="s">'+tlabel(r.t)+' \u00B7 '+esc(r.c)+(isSplit(r)?' \u00B7 split, paid S$'+money(r.a):'')+'</div></span><span class="a num">S$'+money(mine(r))+'</span></button>';
 }
 
-var MIN_BACKEND='2026.12.18';
+var MIN_BACKEND='2026.12.19';
 function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
 function oldScriptNote(){return (window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'';}
 function viewOv(x){
@@ -696,7 +707,7 @@ var RULES = {
   flat:{label:'Miles card, same rate everywhere',base:1.2,excl:NO_EARN,buckets:[]},
   uob_ladies:{label:"UOB Lady's Card",base:0.4,bonus:4,excl:NO_EARN,buckets:[
     {k:'bonus',name:'Bonus category',cap:1000,test:function(t,c){return (LADIES[c.ladiesCat||'Dining']||[]).indexOf(t.c)>=0;}}]},
-  uob_pref:{label:'UOB Preferred Visa',base:0.4,bonus:4,excl:NO_EARN,buckets:[
+  uob_pref:{label:'UOB Preferred Visa',base:0.4,bonus:4,excl:NO_EARN,tapDefault:true,buckets:[
     {k:'mobile',name:'Phone tap and SimplyGo',cap:600,test:function(t){return t.ch==='mobile'||transit(t);}},
     {k:'online',name:'Selected online',cap:600,test:function(t){return t.ch==='online'&&!t.fx&&!/taobao|tmall|weixin|wechat|alipay|panduo|pinduoduo|temu|shein/i.test(t.m||'')&&['Shopping','Groceries','Food & Dining','Entertainment'].indexOf(t.c)>=0;}}]},
   dbs_wwmc:{label:"DBS Woman's World",base:0.4,fxBase:1.2,bonus:4,excl:NO_EARN,buckets:[
@@ -710,6 +721,8 @@ var INCOME = SET.income || {salary:0, extras:[]};
 if(!INCOME.extras)INCOME.extras=[];
 
 function rulesOf(c){return RULES[c.product]||RULES.none;}
+// Bank messages never say whether a payment was a phone tap, so a card can be marked 'I pay with my phone'.
+function tapsOf(c){return (c.tap!=null&&c.tap!=='')?!!c.tap:!!rulesOf(c).tapDefault;}
 function num(v){return v!=null&&v!==''&&!isNaN(Number(v));}
 function bonusOf(c){return num(c.bonusRate)?Number(c.bonusRate):rulesOf(c).bonus;}
 function baseOf(c){return num(c.baseRate)?Number(c.baseRate):rulesOf(c).base;}
@@ -742,14 +755,16 @@ function cardOf(r){
   return null;
 }
 function enrich(r){
-  return {id:r.id,t:r.t,m:r.m,a:r.a,c:r.c,s:r.s,k:dkey(r.t),
+  var o={id:r.id,t:r.t,m:r.m,a:r.a,c:r.c,s:r.s,k:dkey(r.t),
     ch:/^Apple Pay/.test(r.s||'')?'mobile':(ONLINE_RE.test(r.m||'')?'online':'instore'),
     fx:FX_RE.test(r.n||'')||/^trust/i.test(r.s||''), card:cardOf(r)};
+  if(o.card&&o.ch==='instore'&&tapsOf(o.card))o.ch='mobile';
+  return o;
 }
 function rateFor(c,t,used){
   var R=rulesOf(c);
   if(!baseOf(c)&&!R.buckets.length)return {r:0};
-  if(R.excl&&R.excl.indexOf(t.c)>=0)return {r:0};
+  if(R.excl&&R.excl.indexOf(t.c)>=0)return {r:(t.c==='Bills & Utilities'&&num(c.billsRate))?Number(c.billsRate):0};
   for(var i=0;i<R.buckets.length;i++){
     var b=R.buckets[i],key=c.id+':'+b.k,u=(used&&used[key])||0;
     if(b.test(t,c)&&u<capOf(c,b))return {r:bonusOf(c),b:key};
@@ -805,9 +820,63 @@ function daysUntil(due){
 function dueChip(c){
   var st=c.stmt||{};
   if(st.paid)return '<span class="due paid">Paid</span>';
-  if(!st.due)return c.debit?'':'<span class="due">Add statement</span>';
+  if(!st.due){if(c.debit)return '';return c.stmtDay?'<span class="due paid">Nothing to pay</span>':'<span class="due">Set statement day</span>';}
   var n=daysUntil(st.due),txt=n<0?'Overdue '+(-n)+'d':n===0?'Due today':n===1?'Due tomorrow':'Due in '+n+' days';
   return '<span class="due'+(n<0?' late':n<=5?' soon':'')+'">'+txt+'</span>';
+}
+function dShort(k){return new Date(k+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'});}
+function addMon(y,m,k){m+=k;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return [y,m];}
+function ymd(y,m,d){var dim=new Date(y,m,0).getDate();return y+'-'+pad(m)+'-'+pad(Math.min(d,dim));}
+// Statement and due dates are fixed per card, so they are worked out from two numbers entered once.
+function stmtInfo(c){
+  var sd=Number(c.stmtDay);if(!sd||c.debit)return null;
+  var t=todayKey().split('-').map(Number),lm=todayKey()>=ymd(t[0],t[1],sd)?[t[0],t[1]]:addMon(t[0],t[1],-1);
+  var pm=addMon(lm[0],lm[1],-1),nm=addMon(lm[0],lm[1],1);
+  function dueOf(S){var p=S.split('-').map(Number),dd=Number(c.dueDay);
+    if(dd){var mm=dd>sd?[p[0],p[1]]:addMon(p[0],p[1],1);return ymd(mm[0],mm[1],dd);}
+    var d=new Date(p[0],p[1]-1,p[2]+21);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  var L=ymd(lm[0],lm[1],sd);
+  return {last:L,prev:ymd(pm[0],pm[1],sd),next:ymd(nm[0],nm[1],sd),due:dueOf(L)};
+}
+function cycleSpend(c,from,to){var s=0;(D.ext||[]).forEach(function(r){var k=dkey(r.t);if(k>from&&k<=to){var cc=cardOf(r);if(cc&&cc.id===c.id)s+=r.a;}});return s;}
+var AUTOSAVED=false,INSAVE=false;
+function autoStmt(){
+  var ch=false;
+  CARDS.forEach(function(c){
+    var I=stmtInfo(c);if(!I)return;
+    var o=c.stmt||{};
+    if(!o.for&&o.paid&&!c.paidFor)c.paidFor=I.last;   // older manual 'paid' tick carries over once
+    var amt=(c.actual&&c.actual.for===I.last&&num(c.actual.amount))?Number(c.actual.amount):Math.round(cycleSpend(c,I.prev,I.last)*100)/100;
+    var paid=c.paidFor===I.last,due=amt>0.004?I.due:'';
+    if(o.for!==I.last||(o.due||'')!==due||!!o.paid!==paid||Math.abs((Number(o.amount)||0)-amt)>0.004){
+      c.stmt={amount:amt,due:due,paid:paid,for:I.last,eventId:o.eventId};ch=true;}
+  });
+  return ch;
+}
+function stmtSetupHtml(){
+  var n=CARDS.filter(function(c){return !c.debit&&!c.stmtDay;});if(!n.length)return '';
+  return '<div class="card" style="margin-bottom:14px"><h2>Set your statement dates</h2><p class="fine" style="margin:0 0 12px">One time only. Enter each card\'s statement day and payment due day. After that the app adds up each bill from your payments and reminds you before it is due.</p><button class="btn pri" id="stmtsetup">Set dates for '+n.length+' card'+(n.length>1?'s':'')+'</button></div>';
+}
+function openStmtSetup(){
+  var cs=CARDS.filter(function(c){return !c.debit;});
+  var rows=cs.map(function(c,i){return '<div class="ssrow"><b>'+esc(c.name)+'</b><div class="two"><label class="fld">Statement day<input data-sd="'+i+'" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label>'+
+    '<label class="fld">Payment due day<input data-dd="'+i+'" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 20" value="'+esc(c.dueDay||'')+'"></label></div></div>';}).join('');
+  var h='<h3>Statement dates</h3><div class="meta">Find these on any card statement. They rarely change, so this is a one-time step.</div>'+
+    (cs.length>1?'<div class="tog" id="ssame"><div>Same days for every card<small>Fill in the first card and the rest copy it</small></div><span class="sw"></span></div>':'')+rows+
+    '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="ssc">Cancel</button><button class="btn pri" id="sss">Save</button></div>';
+  openCustom(h,function(sh){
+    var same=false;
+    if($('#ssame'))$('#ssame').onclick=function(){same=!same;$('#ssame .sw').classList.toggle('on',same);};
+    sh.querySelectorAll('[data-sd],[data-dd]').forEach(function(inp){inp.oninput=function(){
+      if(!same||!(inp.dataset.sd==='0'||inp.dataset.dd==='0'))return;
+      var a=inp.dataset.sd!==undefined?'sd':'dd';sh.querySelectorAll('[data-'+a+']').forEach(function(o,k){if(k>0)o.value=inp.value;});};});
+    $('#ssc').onclick=closeSheet;
+    $('#sss').onclick=function(){
+      function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
+      cs.forEach(function(c,i){c.stmtDay=day(sh.querySelector('[data-sd="'+i+'"]').value);c.dueDay=day(sh.querySelector('[data-dd="'+i+'"]').value);});
+      closeSheet();saveCards('Saved. Your bills now work themselves out.');
+    };
+  });
 }
 function dueList(){return CARDS.filter(function(c){return c.stmt&&c.stmt.due&&!c.stmt.paid;}).sort(function(a,b){return a.stmt.due<b.stmt.due?-1:1;});}
 function dueNote(){
@@ -983,7 +1052,7 @@ function viewCards(){
   CARDS.forEach(function(c){if(!c.debit)unbilled+=A.spend[c.id]||0;});
   var nx=dl[0],nd=nx?daysUntil(nx.stmt.due):0;
   var sum='<div class="wallet"><div class="wl"><span>To pay on statements</span><b class="num">S$'+money(toPay)+'</b>'+
-    (nx?'<div class="wnext">Next: '+esc(nx.name)+', '+esc(new Date(nx.stmt.due+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'}))+' ('+(nd<0?'overdue':nd===0?'today':nd===1?'tomorrow':'in '+nd+' days')+')</div>':'<div class="wnext">No statements waiting. Tap a card to add one.</div>')+
+    (nx?'<div class="wnext">Next: '+esc(nx.name)+', '+esc(new Date(nx.stmt.due+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'}))+' ('+(nd<0?'overdue':nd===0?'today':nd===1?'tomorrow':'in '+nd+' days')+')</div>':'<div class="wnext">Nothing to pay right now.</div>')+
     '</div><div class="wr"><span>Not billed yet</span><b class="num">S$'+money(unbilled,0)+'</b><span>across credit cards</span></div></div>';
   var banks=[];CARDS.forEach(function(c){if(banks.indexOf(c.bank)<0)banks.push(c.bank);});
   var tiles=banks.map(function(b){
@@ -994,7 +1063,7 @@ function viewCards(){
       var stmt=c.debit?'<div><small>Spent this month</small><b class="num">S$'+money(A.monthSpend[c.id]||0)+'</b></div>':
         '<div><small>Statement</small><b class="num">'+(s.amount&&!s.paid?'S$'+money(s.amount):s.paid?'Paid':'-')+'</b></div>'+
         '<div><small>Due</small><b>'+(s.due&&!s.paid?esc(new Date(s.due+'T12:00:00').toLocaleDateString('en-SG',{day:'numeric',month:'short'})):'-')+'</b></div>'+
-        '<div><small>'+(c.stmtDay?'This cycle':'This month')+'</small><b class="num">S$'+money(sp,0)+'</b></div>';
+        '<div><small>'+(c.stmtDay?'Next bill so far':'This month')+'</small><b class="num">S$'+money(sp,0)+'</b></div>';
       return '<button class="ccard" data-card="'+esc(c.id)+'" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">'+
         '<div class="cctop"><span class="ccname">'+esc(c.name)+'</span>'+dueChip(c)+'</div>'+
         '<div class="ccnum">'+(l4?'\u2022\u2022\u2022\u2022 '+esc(l4):'Add last 4 digits')+(c.debit?' <i>debit</i>':'')+'</div>'+
@@ -1022,7 +1091,7 @@ function viewCards(){
     (A.gapSpend>0?'<div class="note" style="margin:12px 0 0">S$'+money(A.gapSpend)+' this month went on cards that earn no miles ('+esc(A.gapCards.join(', '))+'). Your miles cards would have earned about <b class="num">'+money(A.gapMiles,0)+' miles</b> on it.</div>':'')+
     (A.unlinked?'<p class="fine" style="margin-left:0">'+A.unlinked+' phone tap'+(A.unlinked>1?'s are':' is')+' not linked to a card yet. They link when the bank\'s SMS for the same payment arrives.</p>':'');
   if(!CARDS.length)tiles='<div class="card empty" style="text-align:left;padding:18px"><b>No cards yet.</b><br>Cards are added as you use them: when a payment from a new card arrives, it appears under New card spotted. You can also add one now.</div>';
-  return topbar('Cards','What you owe, when to pay, and how to earn more miles')+'<main>'+alertsHtml()+newCardsHtml()+sum+
+  return topbar('Cards','What you owe, when to pay, and how to earn more miles')+'<main>'+alertsHtml()+newCardsHtml()+stmtSetupHtml()+sum+
     '<div class="sec hrow" style="margin-bottom:10px"><span>Your cards</span><button class="eye" id="addcard">+ Add a card</button></div><div class="cgrid">'+tiles+'</div>'+
     '<div class="sec">How you used them</div><div class="cols">'+across+score+'</div>'+
     '<div class="sec">Optimise</div><div class="cols"><div class="card"><h2>Best card right now</h2>'+best+'</div><div class="card"><h2>Missed miles</h2>'+misses+'</div></div>'+
@@ -1040,9 +1109,13 @@ function viewMoney(){
       '<div class="track" style="margin-top:14px"><div style="width:'+(show?Math.min(100,rate):0)+'%;background:var(--accent)"></div></div><div class="pc" style="font-size:12px;color:var(--ink3);margin-top:5px">'+(show?'Saved '+rate+'% of income so far. '+esc(I.how):'Tap Show to see income and savings')+'</div>'
     :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in your account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
     '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
+  var cm=SET.autoClean||'off';
+  var tidy='<div class="card"><h2>Keep my inbox tidy</h2><p class="fine" style="margin:0 0 10px">After FinancialHub has logged a bank alert email, it can clear that email from Gmail for you. Alerts it could not read, one-time passcodes and statements are never touched.</p>'+
+    '<label class="fld">After an alert email is logged<select id="clean"><option value="off"'+(cm==='off'?' selected':'')+'>Leave it in my inbox</option><option value="archive"'+(cm==='archive'?' selected':'')+'>Mark as read and archive</option><option value="trash"'+(cm==='trash'?' selected':'')+'>Move to Trash (30 days to undo)</option></select></label>'+
+    '<p class="fine" style="margin:8px 0 0">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for payments you make with Apple Pay in your bank app.</p></div>';
   var ow=owedHtml(),mi=moneyInHtml();
   return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
-    (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
+    (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'<div class="cols" style="margin-top:14px">'+tidy+'</div></main>';
 }
 // Income = deposits marked as income this month + one-off extras; falls back to the salary entered.
 function incomeInfo(mk){
@@ -1077,6 +1150,7 @@ function openAddCard(){
 }
 function wireMo(){
   var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
+  var ss=$('#stmtsetup');if(ss)ss.onclick=openStmtSetup;
   var bd=$('#buddy');if(bd)bd.onclick=pokeBuddy;
   var bpl=$('#bplate');if(bpl)bpl.onclick=openBuddy;
   document.querySelectorAll('[data-icon]').forEach(function(b){b.onclick=function(){try{localStorage.setItem('fh_icon',b.dataset.icon);}catch(e){}applyIcon(b.dataset.icon);render();};});
@@ -1087,6 +1161,9 @@ function wireMo(){
   document.querySelectorAll('[data-claim]').forEach(function(b){b.onclick=function(){claimM(b.dataset.claim);};});
   var e=$('#eye');if(e)e.onclick=function(){state.showInc=!state.showInc;render();};
   var ei=$('#editInc');if(ei)ei.onclick=openIncome;
+  var cl=$('#clean');if(cl)cl.onchange=function(){var v=cl.value,old=SET.autoClean||'off';SET.autoClean=v;
+    post({action:'autoClean',mode:v}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(v==='off'?'Emails will stay in your inbox':v==='trash'?'Logged alert emails will go to Trash':'Logged alert emails will be archived');})
+    .catch(function(e){SET.autoClean=old;cl.value=old;toast('Could not save: '+(e.message||e)+'. Update the script in your Google Sheet first.',true);});};
   document.querySelectorAll('[data-card]').forEach(function(b){b.onclick=function(){openCard(b.dataset.card);};});
   document.querySelectorAll('[data-settle]').forEach(function(b){b.onclick=function(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
@@ -1099,48 +1176,59 @@ function wireMo(){
     post({action:'dismissAlert',id:id}).catch(function(e){toast('Could not save: '+(e.message||e),true);});};});
 }
 
-function saveCards(msg){
+function saveCards(msg,silent){
   var snap=JSON.stringify(CARDS);
-  render();
+  INSAVE=true;render();INSAVE=false;
   post({action:'cards',cards:CARDS}).then(function(res){
     if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');
-    if(res.cards)CARDS=res.cards;render();toast(msg);
+    if(res.cards)CARDS=res.cards;render();if(msg)toast(msg);
   }).catch(function(e){CARDS=JSON.parse(snap);render();toast('Could not save: '+(e.message||e)+'. Reload and try again.',true);});
 }
 
 function openCard(id){
   var c=CARDS.filter(function(x){return x.id===id;})[0];if(!c)return;
-  var R=rulesOf(c),st=c.stmt||{},paid=!!st.paid;
-  var h='<h3>'+esc(c.name)+'</h3><div class="meta">'+(R.buckets.length?'Bonus '+R.bonus+' mpd, otherwise '+R.base+' mpd':'No miles tracked for this card')+'</div>'+
-    '<h4>Current statement</h4><div class="two"><label class="fld">Amount due (S$)<input id="fa" type="number" inputmode="decimal" step="0.01" value="'+esc(st.amount||'')+'"></label>'+
-    '<label class="fld">Due date<input id="fd" type="date" value="'+esc(st.due||'')+'"></label></div>'+
-    '<div class="tog" id="fp"><div>Paid<small>Removes the calendar reminder</small></div><span class="sw'+(paid?' on':'')+'"></span></div>'+
+  var R=rulesOf(c),I=stmtInfo(c),st=c.stmt||{},paid=!!st.paid,tap=tapsOf(c);
+  var sum='';
+  if(!c.debit){
+    sum='<h4>Statement</h4>'+(I?
+      '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+
+      ((st.due||st.paid)?'<div class="tog" id="fp"><div>Paid<small>Removes the calendar reminder</small></div><span class="sw'+(paid?' on':'')+'"></span></div>':'')+
+      '<label class="fld">Bank\'s exact amount (optional)<input id="fa" type="number" inputmode="decimal" step="0.01" placeholder="Only if it differs" value="'+esc((c.actual&&c.actual.for===I.last)?c.actual.amount:'')+'"></label>'
+      :'<p class="fine" style="margin-left:0">Add the statement day and due day below. The app then works out each bill from your payments.</p>');
+  }
+  var h='<h3>'+esc(c.name)+'</h3><div class="meta">'+(R.buckets.length?'Bonus '+R.bonus+' mpd, otherwise '+R.base+' mpd':'No miles tracked for this card')+'</div>'+sum+
     '<h4>Card details</h4><label class="fld">Type<select id="fy">'+productOptions(c.product)+'</select></label>'+
     '<div class="two"><label class="fld">Last 4 digits<input id="fm" inputmode="numeric" placeholder="e.g. 1234" value="'+esc(c.match||'')+'"></label>'+
-    '<label class="fld">Statement day<input id="fs" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label></div>'+
+    (c.debit?'<span></span>':'<label class="fld">Statement day<input id="fs" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label>')+'</div>'+
+    (c.debit?'':'<div class="two"><label class="fld">Payment due day<input id="fd" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 20" value="'+esc(c.dueDay||'')+'"></label><span></span></div>')+
     (c.product==='uob_ladies'?'<label class="fld">Chosen bonus category<select id="fl">'+Object.keys(LADIES).map(function(k){return '<option'+((c.ladiesCat||'Dining')===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></label>':'')+
+    (R.buckets.length?'<div class="tog" id="ftap"><div>I pay with my phone on this card<small>Apple Pay or Google Pay. Bank messages do not say how you paid, so this counts your in-store payments as phone taps.</small></div><span class="sw'+(tap?' on':'')+'"></span></div>':'')+
     (R.buckets.length?'<div class="two"><label class="fld">Bonus miles per S$<input id="fbr" type="number" inputmode="decimal" step="0.1" value="'+bonusOf(c)+'"></label><label class="fld">Other spend, miles per S$<input id="fbs" type="number" inputmode="decimal" step="0.1" value="'+baseOf(c)+'"></label></div>'
       :(c.product==='flat'?'<label class="fld">Miles per S$<input id="fbs" type="number" inputmode="decimal" step="0.1" value="'+baseOf(c)+'"></label>':''))+
+    (R.excl?'<label class="fld">Miles per S$ on bills and utilities<input id="fbill" type="number" inputmode="decimal" step="0.1" placeholder="Leave empty if none" value="'+esc(num(c.billsRate)?c.billsRate:'')+'"></label>':'')+
     R.buckets.map(function(b){return '<label class="fld">Bonus cap: '+esc(b.name)+' (S$ per '+(R.cycle==='statement'?'statement':'month')+')<input data-cap="'+b.k+'" type="number" inputmode="numeric" value="'+capOf(c,b)+'"></label>';}).join('')+
     '<p class="fine" style="margin-left:0">Several card numbers (e.g. after a replacement card): separate with commas.</p>'+
     '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn bad" id="fdel">Remove</button><button class="btn" id="fc">Cancel</button><button class="btn pri" id="fsave">Save</button></div>';
   openCustom(h,function(s){
     $('#fdel').onclick=function(){if(!confirm('Remove '+c.name+' from the app? Past payments stay.'))return;CARDS=CARDS.filter(function(x){return x!==c;});closeSheet();saveCards('Card removed');};
-    $('#fp').onclick=function(){paid=!paid;$('#fp .sw').classList.toggle('on',paid);};
+    if($('#fp'))$('#fp').onclick=function(){paid=!paid;$('#fp .sw').classList.toggle('on',paid);};
+    if($('#ftap'))$('#ftap').onclick=function(){tap=!tap;$('#ftap .sw').classList.toggle('on',tap);};
     $('#fc').onclick=closeSheet;
     $('#fsave').onclick=function(){
-      var a=$('#fa').value,du=$('#fd').value,oldDue=st.due;
-      c.stmt={amount:a?Number(a):'',due:du||'',paid:du?paid:false,eventId:st.eventId};
-      if(du&&du!==oldDue&&!$('#fp .sw').classList.contains('on'))c.stmt.paid=false;
+      function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
       c.match=$('#fm').value.trim();
-      c.stmtDay=$('#fs').value?Math.min(31,Math.max(1,Number($('#fs').value))):'';
+      if($('#fs')){c.stmtDay=day($('#fs').value);c.dueDay=day($('#fd').value);}
+      var I2=stmtInfo(c);
+      if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
       if($('#fl'))c.ladiesCat=$('#fl').value;
+      if($('#ftap'))c.tap=tap;
+      if($('#fbill'))c.billsRate=$('#fbill').value===''?'':Number($('#fbill').value);
       var np=$('#fy').value,changed=np!==c.product;c.product=np;c.debit=np==='none';
-      if(changed){delete c.bonusRate;delete c.baseRate;c.caps={};}
+      if(changed){delete c.bonusRate;delete c.baseRate;c.caps={};delete c.tap;}
       else{if($('#fbr'))c.bonusRate=$('#fbr').value===''?'':Number($('#fbr').value);if($('#fbs'))c.baseRate=$('#fbs').value===''?'':Number($('#fbs').value);}
       c.caps=c.caps||{};if(!changed)s.querySelectorAll('[data-cap]').forEach(function(i){c.caps[i.dataset.cap]=i.value===''?'':Number(i.value);});
       closeSheet();
-      saveCards(c.stmt.paid?'Saved. Marked paid.':(c.stmt.due?'Saved. Calendar reminder set.':'Saved'));
+      saveCards('Saved');
     };
   });
 }
@@ -1402,7 +1490,9 @@ var SCENES={
   meadow:{n:'Meadow',p:0,L:['#c9edb4','#a6df88'],K:['#2d6a4c','#245a40']},
   beach:{n:'Beach',p:100,L:['#86d8ea','#f6dca0'],K:['#1f6f8a','#8a7a4c']},
   market:{n:'Night market',p:120,L:['#7a6aaa','#5a4a89'],K:['#3a2f66','#2d2452']},
-  sakura:{n:'Sakura',p:150,L:['#fbd3de','#f4b6c9'],K:['#6a3d58','#58304a']}
+  sakura:{n:'Sakura',p:150,L:['#fbd3de','#f4b6c9'],K:['#6a3d58','#58304a']},
+  snow:{n:'Snowy pines',p:130,L:['#f2f8ff','#d9e8f6'],K:['#5a6f8a','#46597a']},
+  space:{n:'Outer space',p:180,L:['#7a6cc4','#5a4aa6'],K:['#2e2468','#221a55']}
 };
 function wxMode(){
   if(D.offset!==0||!(D.prevTotal>0))return 'ok';
@@ -1412,7 +1502,7 @@ function wxMode(){
   return r>1.15?'rain':r<0.85?'good':'ok';
 }
 function skyFor(scn,h,dark,wx){
-  var ph=(scn==='market')?'night':(h>=6&&h<17)?'day':(h>=17&&h<20)?'dusk':'night';
+  var ph=(scn==='market'||scn==='space')?'night':(h>=6&&h<17)?'day':(h>=17&&h<20)?'dusk':'night';
   var L={day:['#bfe3ff','#e8f6ff'],dusk:['#ffd9c7','#fff0e2'],night:['#d6d2f4','#efe9ff']};
   var K={day:['#1d4a73','#3a7aa8'],dusk:['#3b2e66','#8a5575'],night:['#0b1430','#1b2b59']};
   var p=(dark?K:L)[ph];
@@ -1449,6 +1539,11 @@ function sceneSvg(sk,scn,dark,wx){
     lx.forEach(function(x,k){g+='<circle cx="'+x+'" cy="'+(ly[k]+8)+'" r="15" fill="'+lc[k]+'" opacity=".28"/><rect x="'+(x-7)+'" y="'+ly[k]+'" width="14" height="17" rx="6" fill="'+lc[k]+'"/>';});}
   if(scn==='sakura'){g+='<g transform="translate(-40 0)"><path d="M374 268V206" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/><g fill="#ffb3c7"><circle cx="374" cy="190" r="26"/><circle cx="350" cy="206" r="17"/><circle cx="396" cy="202" r="17"/></g><g fill="#ffd0dd"><circle cx="366" cy="184" r="11"/><circle cx="388" cy="196" r="9"/></g></g>';
     for(var k=0;k<6;k++)g+='<ellipse class="pt" cx="'+(30+k*58)+'" cy="'+(60+(k%3)*22)+'" rx="3.2" ry="2" fill="#ffb3c7" style="animation-delay:-'+(k*1.9)+'s"/>';}
+  if(scn==='snow'){[[330,266,1],[372,272,.8]].forEach(function(q){g+='<g transform="translate('+(q[0]-40)+' '+q[1]+') scale('+q[2]+')"><rect x="-4" y="-6" width="8" height="12" fill="#8a5a3c"/><path d="M-26 -4L0 -44L26 -4Z" fill="#3f8f6b"/><path d="M-20 -22L0 -56L20 -22Z" fill="#4aa57c"/><path d="M-9 -44L0 -56L9 -44Q0 -40 -9 -44Z" fill="#fff"/><path d="M-26 -4Q-13 0 0 -4Q13 0 26 -4L22 -9Q0 -2 -22 -9Z" fill="#fff"/></g>';});
+    for(var k=0;k<9;k++)g+='<circle class="pt" cx="'+(24+k*43)+'" cy="'+(50+(k%4)*26)+'" r="'+(2+(k%3)*0.7)+'" fill="#fff" style="animation-delay:-'+(k*1.4)+'s"/>';}
+  if(scn==='space'){g+='<g transform="translate(70 92)"><circle r="23" fill="#ffb36b"/><path d="M-16 -12q16 4 30 -2M-21 2q22 6 42 -2" stroke="#ff9248" stroke-width="3" fill="none" opacity=".7"/><ellipse rx="36" ry="8" transform="rotate(-18)" fill="none" stroke="#ffe3b8" stroke-width="3.4"/></g>'+
+    '<circle cx="250" cy="150" r="7" fill="#9be7ff"/><circle cx="248" cy="148" r="2.4" fill="#fff" opacity=".7"/>';
+    for(var k=0;k<7;k++)g+='<path class="pt" d="M'+(20+k*56)+' '+(70+(k%3)*30)+'l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#fff" style="animation-delay:-'+(k*1.2)+'s"/>';}
   if(wx==='rain'){var rc=dark?'#a9c6ea':'#6f8fb3';for(var q=0;q<18;q++)g+='<path class="rd" d="M'+(20+q*21)+' '+(70+(q%4)*14)+'l-3 10" stroke="'+rc+'" stroke-width="1.8" stroke-linecap="round" style="animation-delay:-'+((q*0.37)%0.9).toFixed(2)+'s"/>';}
   return '<svg class="sc" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+g+'</svg>';
 }
@@ -1500,7 +1595,7 @@ function obText(k){return {
   auto:['Payments log themselves','Apple Pay, PayNow and bank alerts land here on their own, already sorted into categories.'],
   see:['See where it goes','Spot patterns, split big bills with friends and get reminded when someone has not paid you back.'],
   cards:['Every card in one place','Due dates, spending caps and miles for each card, plus a nudge when another card would earn more.'],
-  game:['Make it a game','Open the app, clear your list and stay under budget to earn coins, keep a streak and dress up your buddy.'],
+  game:['Earn rewards as you go','Check in each day, clear your list and stay under budget to earn coins, build a streak and dress up your buddy.'],
   choose:['Choose your buddy',''],
   add:['Take it with you','Add the app to your Home Screen so your buddy is one tap away.']}[k];}
 function obChoose(){
@@ -1681,6 +1776,18 @@ function accSvg(pk,w){
     [A.a,A.b].forEach(function(x){s+='<g transform="translate('+x+' '+(A.y+1)+') scale(1.15)"><path d="M0 6C-13-3-9-12-4-11-1.5-10.5 0-8.5 0-7 0-8.5 1.5-10.5 4-11 9-12 13-3 0 6z" fill="#ff5c8a" stroke="#c93a68" stroke-width="1.6" stroke-linejoin="round"/><path d="M-6-8q-3 2-2 5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/></g>';});
     s+='<path d="M'+(A.a+9)+' '+A.y+'H'+(A.b-9)+'" stroke="#c93a68" stroke-width="2.2" stroke-linecap="round"/>';
   }
+  if(w.face==='round'){
+    [A.a,A.b].forEach(function(x){s+='<circle cx="'+x+'" cy="'+A.y+'" r="9.5" fill="#fff" fill-opacity=".28" stroke="#2b2f44" stroke-width="2.6"/><path d="M'+(x-5)+' '+(A.y-4)+'q3-3 6-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/>';});
+    s+='<path d="M'+(A.a+9.5)+' '+(A.y-1)+'q'+((A.b-A.a-19)/2)+' -4 '+(A.b-A.a-19)+' 0M'+(A.a-9.5)+' '+A.y+'l-5-2M'+(A.b+9.5)+' '+A.y+'l5-2" stroke="#2b2f44" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }
+  if(w.face==='star'){
+    function sp(cx,cy,R){var q=[],i;for(i=0;i<10;i++){var r=i%2?R*0.48:R,an=-Math.PI/2+i*Math.PI/5;q.push((cx+r*Math.cos(an)).toFixed(1)+','+(cy+r*Math.sin(an)).toFixed(1));}return q.join(' ');}
+    [A.a,A.b].forEach(function(x){s+='<polygon points="'+sp(x,A.y+0.5,13)+'" fill="#ffc83d" stroke="#d99a00" stroke-width="2" stroke-linejoin="round"/><circle cx="'+(x-3)+'" cy="'+(A.y-3)+'" r="1.8" fill="#fff" opacity=".8"/>';});
+    s+='<path d="M'+(A.a+8)+' '+(A.y-1)+'H'+(A.b-8)+'" stroke="#d99a00" stroke-width="2.2" stroke-linecap="round"/>';
+  }
+  if(w.hat==='beanie')s+='<g transform="translate('+A.x+' '+A.t+')"><path d="M-17 4Q-19-19 0-19Q19-19 17 4Z" fill="#ef5b5b" stroke="#c03c3c" stroke-width="1.6" stroke-linejoin="round"/><path d="M-7 -17V3M0 -19V3M7 -17V3" stroke="#c03c3c" stroke-width="1.2" opacity=".5"/><rect x="-18.5" y="-3" width="37" height="9" rx="4.5" fill="#f68a8a" stroke="#c03c3c" stroke-width="1.6"/><circle cx="0" cy="-23" r="6" fill="#fff" stroke="#d6d6d6" stroke-width="1.4"/></g>';
+  if(w.hat==='wizard')s+='<g transform="translate('+A.x+' '+A.t+') rotate(-6)"><path d="M-16 4L-3-32Q2-42 11-36Q5-33 5-27L16 4Z" fill="#6c4fe0" stroke="#4a33b0" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="0" cy="4" rx="22" ry="4.6" fill="#5a3fd0" stroke="#4a33b0" stroke-width="1.6"/><path d="M-14 -2H13" stroke="#ffc83d" stroke-width="3.2"/><path d="M1 -22l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffc83d"/></g>';
+  if(w.hat==='halo')s+='<g transform="translate('+A.x+' '+(A.t-10)+')"><ellipse cx="0" cy="0" rx="19" ry="5.5" fill="none" stroke="#ffe27a" stroke-width="7" opacity=".4"/><ellipse cx="0" cy="0" rx="19" ry="5.5" fill="none" stroke="#ffc83d" stroke-width="3.6"/></g>';
   if(w.hat==='party')s+='<g transform="translate('+A.x+' '+A.t+') rotate(-9)"><path d="M-13 4L0-30L13 4Z" fill="#ff7eb0" stroke="#d9588c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="-3" cy="-6" r="2" fill="#fff" opacity=".85"/><circle cx="4" cy="-14" r="2" fill="#fff" opacity=".85"/><circle cx="-1" cy="-21" r="1.6" fill="#fff" opacity=".85"/><circle cx="0" cy="-31" r="4.2" fill="#ffc83d"/><ellipse cx="0" cy="4" rx="14.5" ry="3" fill="#e05592"/></g>';
   if(w.hat==='straw')s+='<g transform="translate('+A.x+' '+A.t+')"><ellipse cx="0" cy="3" rx="25" ry="5.5" fill="#f3d27a" stroke="#d9ae4a" stroke-width="1.6"/><path d="M-13 3Q-13-14 0-14Q13-14 13 3Z" fill="#f6dd8f" stroke="#d9ae4a" stroke-width="1.6"/><path d="M-12.6-1.5H12.6" stroke="#e2463b" stroke-width="4"/></g>';
   if(w.hat==='crown')s+='<g transform="translate('+A.x+' '+A.t+')"><path d="M-14 4L-17-14L-7-6L0-19L7-6L17-14L14 4Z" fill="#ffc83d" stroke="#d9a000" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-19" r="2.6" fill="#ff6f91"/><circle cx="-17" cy="-14" r="2.2" fill="#7fd1ff"/><circle cx="17" cy="-14" r="2.2" fill="#7fd1ff"/><path d="M-12 0H12" stroke="#fff3b0" stroke-width="2" opacity=".7"/></g>';
@@ -1688,44 +1795,57 @@ function accSvg(pk,w){
 }
 
 /* shop */
-var SHOP=[{k:'party',t:'hat',n:'Party hat',p:40},{k:'straw',t:'hat',n:'Straw hat',p:80},{k:'crown',t:'hat',n:'Crown',p:150},
-  {k:'shades',t:'face',n:'Sunnies',p:60},{k:'hearts',t:'face',n:'Heart specs',p:90},
-  {k:'meadow',t:'scene',n:'Meadow',p:0},{k:'beach',t:'scene',n:'Beach',p:100},{k:'market',t:'scene',n:'Night market',p:120},{k:'sakura',t:'scene',n:'Sakura',p:150}];
+var SHOP=[{k:'party',t:'hat',n:'Party hat',p:40},{k:'beanie',t:'hat',n:'Cosy beanie',p:70},{k:'straw',t:'hat',n:'Straw hat',p:80},{k:'wizard',t:'hat',n:'Wizard hat',p:120},{k:'crown',t:'hat',n:'Crown',p:150},{k:'halo',t:'hat',n:'Golden halo',p:200},
+  {k:'round',t:'face',n:'Round specs',p:50},{k:'shades',t:'face',n:'Sunnies',p:60},{k:'hearts',t:'face',n:'Heart specs',p:90},{k:'star',t:'face',n:'Star shades',p:110},
+  {k:'meadow',t:'scene',n:'Meadow',p:0},{k:'beach',t:'scene',n:'Beach',p:100},{k:'market',t:'scene',n:'Night market',p:120},{k:'snow',t:'scene',n:'Snowy pines',p:130},{k:'sakura',t:'scene',n:'Sakura',p:150},{k:'space',t:'scene',n:'Outer space',p:180}];
+var SHOPSEL=null;
 function owns(it){return it.p===0||(BUDDY.items||[]).indexOf(it.k)>=0;}
 function shopHtml(){
-  var G=progress(),w=BUDDY.wear||{},pk=(BUDDY.pet&&PETS[BUDDY.pet])?BUDDY.pet:'bao';
+  var G=progress(),w=BUDDY.wear||{},pk=(BUDDY.pet&&PETS[BUDDY.pet])?BUDDY.pet:'bao',have=coins(G);
+  function pv(it,sz){var o={};o[it.t]=it.k;return it.t==='scene'?'<span class="swatch" style="background:linear-gradient(180deg,#cfe8ff 52%,'+SCENES[it.k].L[0]+' 52%,'+SCENES[it.k].L[1]+' 100%)"></span>':petSvg(pk,sz,'',o);}
+  if(SHOPSEL){
+    var it=SHOP.filter(function(i){return i.k===SHOPSEL;})[0],need=it.p-have;
+    return '<div class="shophd"><h3>Buy this?</h3><span class="hp">'+COIN+'<b class="num">'+money(have,0)+'</b></span></div>'+
+      '<div class="bconf"><span class="bpv">'+pv(it,120)+'</span><b>'+esc(it.n)+'</b><span class="bp">'+COIN+it.p+'</span>'+
+      (need>0?'<p>You need '+need+' more coin'+(need>1?'s':'')+'. Missions and daily check-ins earn them.</p>':'<p>You have '+money(have,0)+' coins. You will have '+money(have-it.p,0)+' left.</p>')+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:18px"><button class="btn" id="bno">'+(need>0?'Back':'Not now')+'</button>'+(need>0?'':'<button class="btn pri" id="byes">Buy for '+it.p+' coins</button>')+'</div>';
+  }
   function tile(it){
-    var on=w[it.t]===it.k||(it.t==='scene'&&!w.scene&&it.k==='meadow'),own=owns(it),o={};o[it.t]=it.k;
-    var pv=it.t==='scene'?'<span class="swatch" style="background:linear-gradient(180deg,#cfe8ff 52%,'+SCENES[it.k].L[0]+' 52%,'+SCENES[it.k].L[1]+' 100%)"></span>':'<span class="pvw">'+petSvg(pk,66,'',o)+'</span>';
-    return '<button class="itm'+(on?' on':'')+'" data-buy="'+it.k+'">'+pv+'<b>'+esc(it.n)+'</b><small>'+(on?'Wearing':own?'Owned':COIN+it.p)+'</small></button>';
+    var on=w[it.t]===it.k||(it.t==='scene'&&!w.scene&&it.k==='meadow'),own=owns(it);
+    return '<button class="itm'+(on?' on':'')+'" data-buy="'+it.k+'">'+(it.t==='scene'?pv(it,66):'<span class="pvw">'+pv(it,66)+'</span>')+'<b>'+esc(it.n)+'</b><small>'+(on?'Wearing':own?'Owned':COIN+it.p)+'</small></button>';
   }
   function sec(t,l){return '<h4>'+l+'</h4><div class="shopgrid">'+SHOP.filter(function(i){return i.t===t;}).map(tile).join('')+'</div>';}
-  return '<div class="shophd"><h3>Buddy shop</h3><span class="hp">'+COIN+'<b class="num">'+money(coins(G),0)+'</b></span></div>'+
-    '<p class="fine" style="margin:6px 0 0">Earn coins from missions and XP. Tap an item to buy it, tap again to take it off.'+((BUDDY.pet&&PETS[BUDDY.pet])?'':' Hats and glasses show once your egg hatches.')+'</p>'+
+  return '<div class="shophd"><h3>Buddy shop</h3><span class="hp">'+COIN+'<b class="num">'+money(have,0)+'</b></span></div>'+
+    '<p class="fine" style="margin:6px 0 0">Earn coins from missions and XP. Tap something new to preview it and choose whether to buy. Tap anything you own to wear it or take it off.'+((BUDDY.pet&&PETS[BUDDY.pet])?'':' Hats and glasses show once your egg hatches.')+'</p>'+
     sec('hat','Hats')+sec('face','Glasses')+sec('scene','Scenes')+'<div style="display:flex;margin-top:18px"><button class="btn pri" id="bok">Done</button></div>';
 }
 function openShop(){
   var s=$('#sheet'),keep=s.classList.contains('open')?s.scrollTop:0;
   openCustom(shopHtml(),function(sh){
-    $('#bok').onclick=closeSheet;
+    if($('#bok'))$('#bok').onclick=function(){SHOPSEL=null;closeSheet();};
+    if($('#bno'))$('#bno').onclick=function(){SHOPSEL=null;openShop();};
+    if($('#byes'))$('#byes').onclick=function(){buyItem(SHOPSEL);};
     sh.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){shopTap(b.dataset.buy);};});
   });
-  if(keep)s.scrollTop=keep;
+  s.scrollTop=SHOPSEL?0:keep;
+}
+function buyItem(k){
+  var it=SHOP.filter(function(i){return i.k===k;})[0];if(!it||owns(it))return;
+  var c=coins(progress());if(c<it.p){SHOPSEL=null;toast('You need '+(it.p-c)+' more coins.',true);openShop();return;}
+  BUDDY.items=(BUDDY.items||[]).concat(k);BUDDY.spent=(BUDDY.spent||0)+it.p;
+  BUDDY.wear=BUDDY.wear||{};BUDDY.wear[it.t]=k;SHOPSEL=null;
+  saveBuddy();toast('Bought: '+it.n);render();openShop();
 }
 function shopTap(k){
   var it=SHOP.filter(function(i){return i.k===k;})[0];if(!it)return;
-  if(!owns(it)){
-    var c=coins(progress());if(c<it.p){toast('You need '+(it.p-c)+' more coins for the '+it.n.toLowerCase()+'.',true);return;}
-    BUDDY.items=(BUDDY.items||[]).concat(k);BUDDY.spent=(BUDDY.spent||0)+it.p;toast('Bought: '+it.n);
-    BUDDY.wear=BUDDY.wear||{};BUDDY.wear[it.t]=k;
-  }else{
-    BUDDY.wear=BUDDY.wear||{};
-    if(BUDDY.wear[it.t]===k&&it.t!=='scene')delete BUDDY.wear[it.t];else BUDDY.wear[it.t]=k;
-  }
+  if(!owns(it)){SHOPSEL=k;openShop();return;}
+  BUDDY.wear=BUDDY.wear||{};
+  if(BUDDY.wear[it.t]===k&&it.t!=='scene')delete BUDDY.wear[it.t];else BUDDY.wear[it.t]=k;
   saveBuddy();render();openShop();
 }
 
 function render(){
+  if(autoStmt()&&!INSAVE&&!AUTOSAVED){AUTOSAVED=true;setTimeout(function(){saveCards('',true);},300);}
   var x=derive(),t=state.tab;
   var h=t==='ov'?hero(x)+viewOv(x):t==='tx'?topbar('Payments',D.rows.length+' payments, S$'+money(x.total)+' your share',true)+viewTx():
     t==='cd'?viewCards():t==='mo'?viewMoney():topbar('Review','Check the categories the app guessed')+viewRv();
@@ -1852,11 +1972,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.18-1929'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-0254'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.18-1929')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0254')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});

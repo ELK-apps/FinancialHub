@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.18.2';
+const BACKEND_VERSION = '2026.12.20';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -29,7 +29,7 @@ function setup() {
   }
   ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'importEmails')
     .forEach(x => ScriptApp.deleteTrigger(x));
-  ScriptApp.newTrigger('importEmails').timeBased().everyDays(1).atHour(23).create();
+  ScriptApp.newTrigger('importEmails').timeBased().everyHours(1).create();   // hourly, so alert emails are logged and tidied soon after they arrive
   if (!ss.getSheetByName(ST)) ss.insertSheet(ST).appendRow(['Key', 'Value (managed by the app)']);
   CalendarApp.getDefaultCalendar();   // asks for Calendar permission once (used for card due-date reminders)
   ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'owedReminders')
@@ -226,9 +226,22 @@ function importEmails() {
   const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg) ' +
     '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account") ' +
     '-label:expense-logged newer_than:2d');
+  // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
+  // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
+  const mode = String(getSettings_().autoClean || 'off');
   threads.forEach(th => {
-    th.getMessages().forEach(msg => handleText_(msg.getPlainBody(), 'Email', msg.getDate(), true, true));  // strict: known formats only
+    let allLogged = true, failed = false;
+    th.getMessages().forEach(msg => {
+      try {
+        const r = handleText_(msg.getPlainBody(), 'Email', msg.getDate(), true, true);  // strict: known formats only
+        if (!r || !r.ok || /^ignored/.test(String(r.result || ''))) allLogged = false;
+      } catch (e) { failed = true; }
+    });
+    if (failed) return;            // try again next hour
     th.addLabel(label);
+    if (allLogged && mode !== 'off') {
+      try { if (mode === 'trash') th.moveToTrash(); else { th.markRead(); th.moveToArchive(); } } catch (e) {}
+    }
   });
 }
 
@@ -301,7 +314,12 @@ function doGet(e) {
   if ((e.parameter.k || '') !== secret) return ContentService.createTextOutput('Not authorised');
   const offset = parseInt(e.parameter.o, 10) || 0;
   let data = null, error = '';
-  try { data = getDashboardData(offset); } catch (ex) { error = String(ex); }
+  if (e.parameter.format !== 'widget') { try { data = getDashboardData(offset); } catch (ex) { error = String(ex); } }
+  if (e.parameter.format === 'widget') {   // small summary for the optional iPhone widget (Scriptable)
+    let w = null, werr = '';
+    try { w = widgetData_(); } catch (ex) { werr = String(ex); }
+    return ContentService.createTextOutput(JSON.stringify({ w: w, error: werr, v: BACKEND_VERSION })).setMimeType(ContentService.MimeType.JSON);
+  }
   if (e.parameter.format === 'json') {   // used by the home-screen app (index.html hosted outside Google)
     return ContentService.createTextOutput(JSON.stringify({ data: data, error: error, offset: offset, cats: CATS, v: BACKEND_VERSION }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -340,6 +358,30 @@ function loadRows_() {
   return rows;
 }
 
+// Compact numbers for the home-screen widget: this month's spend, category split, last 5 payments, buddy.
+function widgetData_() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const pstart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const rows = loadRows_();
+  const mine = r => (r.share == null ? r.amount : r.share);
+  let total = 0, prev = 0;
+  const cat = {};
+  rows.forEach(r => {
+    if (r.date >= start) { total += mine(r); cat[r.cat] = (cat[r.cat] || 0) + mine(r); }
+    else if (r.date >= pstart) prev += mine(r);
+  });
+  const cats = Object.keys(cat).map(k => ({ c: k, a: Math.round(cat[k] * 100) / 100 })).sort((a, b) => b.a - a.a);
+  const recent = rows.slice().sort((a, b) => b.date - a.date).slice(0, 5)
+    .map(r => ({ m: r.merchant, a: r.amount, c: r.cat, t: r.date.getTime() }));
+  const b = getSettings_().buddy || {};
+  return {
+    label: Utilities.formatDate(now, TZ, 'MMMM'), total: Math.round(total * 100) / 100, prev: Math.round(prev * 100) / 100,
+    day: Number(Utilities.formatDate(now, TZ, 'd')), dim: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(),
+    cats: cats, recent: recent, buddy: { pet: b.pet || '', nick: b.nick || '' }
+  };
+}
+
 function getDashboardData(offset) {
   offset = offset || 0;
   const now = new Date();
@@ -351,7 +393,7 @@ function getDashboardData(offset) {
   let prevTotal = 0;
   rows.forEach(r => { if (r.date >= pstart && r.date < start) prevTotal += (r.share == null ? r.amount : r.share); });
   const inMonth = rows.filter(r => r.date >= start && r.date < end).sort((a, b) => b.date - a.date);
-  const extStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);   // last + this calendar month, for card cycles
+  const extStart = new Date(now.getFullYear(), now.getMonth() - 2, 1);   // last two + this calendar month, for card statement cycles
   const openSince = new Date(now.getTime() - 90 * 864e5);
   const ext = rows.filter(r => r.date >= extStart || (r.share != null && !r.settled && r.date >= openSince)).sort((a, b) => a.date - b.date);
   const review = rows.filter(r => r.status === 'guess').sort((a, b) => b.date - a.date).slice(0, 100);
@@ -371,6 +413,11 @@ function api_(d) {
   try {
     if (d.action === 'month') return { ok: true, data: getDashboardData(parseInt(d.offset, 10) || 0) };
     if (d.action === 'linkIncoming') return linkIncoming_(String(d.id), String(d.txid || ''), !!d.remember);
+    if (d.action === 'autoClean') {
+      const m = ['off', 'archive', 'trash'].indexOf(d.mode) >= 0 ? d.mode : 'off';
+      setSetting_('autoClean', m);
+      return { ok: true };
+    }
     if (d.action === 'cards') return { ok: true, cards: saveCards_(d.cards || []) };
     if (d.action === 'income') { setSetting_('income', d.income || {}); return { ok: true }; }
     if (d.action === 'buddy') { setSetting_('buddy', d.buddy || {}); return { ok: true }; }
@@ -685,6 +732,8 @@ function onOpen() {
     .addItem('1. Set up (first time)', 'setupFromMenu')
     .addItem('2. Show my phone link again', 'showPhoneLinkAgain')
     .addItem('Check for updates', 'checkForUpdates')
+    .addItem('Update now (one tap)', 'updateScript')
+    .addItem('Turn automatic updates on or off', 'toggleAutoUpdate')
     .addToUi();
 }
 
@@ -715,7 +764,8 @@ function welcomePage_(url, secret) {
     '<div class="c"><b>Step 2: automatic tracking</b><br><small>' + (SHORTCUT_URL ? 'Install the shortcut and paste these two when it asks. Then create the 3 automations in the guide.' : 'The Shortcuts automations need these two:') + '</small>' +
     (SHORTCUT_URL ? '<a class="b" href="' + esc(SHORTCUT_URL) + '">Install the Financial Hub shortcut</a>' : '') +
     '<p><small>Web app link</small><code>' + esc(url) + '</code></p><p><small>Secret</small><code>' + esc(secret) + '</code></p>' +
-    '<small>Keep these private. Anyone with both can see the spending.</small></div></main>';
+    '<small>Keep these private. Anyone with both can see the spending.</small></div>' +
+    '<p><small>Full guide: <a href="' + FRONTEND_URL + 'setup.html">' + FRONTEND_URL + 'setup.html</a></small></p></main>';
   return HtmlService.createHtmlOutput(html).setTitle('FinancialHub setup')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -732,4 +782,83 @@ function checkForUpdates() {
     'A newer version (' + latest + ') is available. You have ' + BACKEND_VERSION + '.\n\nTo update: open Extensions > Apps Script and replace ' +
     'Code.gs, Codebook.gs and Dashboard.html with the files at\n' + FRONTEND_URL + 'backend/\n\nThen Deploy > Manage deployments > pencil > New version > Deploy.';
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
+
+
+/* ---------- one-tap and automatic script updates ----------
+   Needs a one-time setup (see backend/UPDATING.md): turn on the Apps Script API at
+   https://script.googleapis.com/ (your Google settings) and add two permissions to appsscript.json.
+   It only ever installs the files published at FRONTEND_URL + 'backend/', and only when they are newer. */
+function updateScript() { runUpdate_(true); }
+function autoUpdateScript() { runUpdate_(false); }
+
+function toggleAutoUpdate() {
+  const ex = ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'autoUpdateScript');
+  let msg;
+  if (ex.length) { ex.forEach(x => ScriptApp.deleteTrigger(x)); msg = 'Automatic updates are now OFF. Use Update now when you want a new version.'; }
+  else {
+    ScriptApp.newTrigger('autoUpdateScript').timeBased().everyDays(1).atHour(4).create();
+    msg = 'Automatic updates are now ON. Each night the script installs any newer version published by the FinancialHub maintainer.\n\n' +
+      'This means whoever controls that GitHub page controls the code that runs in your Gmail and Sheet. Turn it off if you do not trust that.';
+  }
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
+
+function scriptApi_(method, path, body) {
+  const r = UrlFetchApp.fetch('https://script.googleapis.com/v1/' + path, {
+    method: method, contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    payload: body ? JSON.stringify(body) : undefined
+  });
+  const code = r.getResponseCode(), txt = r.getContentText();
+  if (code >= 300) {
+    if (code === 403 && /not been used|disabled|PERMISSION_DENIED|insufficient/i.test(txt))
+      throw new Error('Google has not allowed this yet. Turn on the Apps Script API at https://script.google.com/home/usersettings, and add the two permissions listed in UPDATING.md.');
+    throw new Error('Google said ' + code + ': ' + txt.slice(0, 300));
+  }
+  return JSON.parse(txt || '{}');
+}
+
+function runUpdate_(interactive) {
+  const say = m => { try { if (interactive) { SpreadsheetApp.getUi().alert(m); return; } } catch (e) {} Logger.log(m); };
+  try {
+    const base = FRONTEND_URL + 'backend/', bust = '?t=' + Date.now();
+    const get = name => {
+      const r = UrlFetchApp.fetch(base + name + bust, { muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) throw new Error('Could not download ' + name + ' (' + r.getResponseCode() + ').');
+      return r.getContentText();
+    };
+    const code = get('Code.gs');
+    const latest = (code.match(/BACKEND_VERSION = '([^']+)'/) || [])[1] || '';
+    if (!latest || code.indexOf('function doGet') < 0 || code.indexOf('function runUpdate_') < 0)
+      throw new Error('The published Code.gs does not look right, so nothing was changed.');
+    if (latest <= BACKEND_VERSION) { say('You are up to date (version ' + BACKEND_VERSION + ').'); return; }
+    if (interactive) {
+      const ui = SpreadsheetApp.getUi();
+      if (ui.alert('Update to ' + latest + '?', 'You have ' + BACKEND_VERSION + '. This installs the new script and updates your web app. Your link, secret and data stay the same.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+    }
+    const codebook = get('Codebook.gs'), dash = get('Dashboard.html');
+    const id = ScriptApp.getScriptId();
+    const cur = scriptApi_('get', 'projects/' + id + '/content').files || [];
+    const put = (name, type, src) => { const f = cur.filter(x => x.name === name)[0]; if (f) f.source = src; else cur.push({ name: name, type: type, source: src }); };
+    put('Code', 'SERVER_JS', code); put('Codebook', 'SERVER_JS', codebook); put('Dashboard', 'HTML', dash);
+    if (!cur.some(x => x.name === 'appsscript')) throw new Error('Could not find the project settings file, so nothing was changed.');
+    scriptApi_('put', 'projects/' + id + '/content', { files: cur });
+    const v = scriptApi_('post', 'projects/' + id + '/versions', { description: 'Update ' + latest });
+    const deps = (scriptApi_('get', 'projects/' + id + '/deployments').deployments || [])
+      .filter(d => (d.entryPoints || []).some(e => e.entryPointType === 'WEB_APP') && d.deploymentConfig && d.deploymentConfig.versionNumber);
+    if (!deps.length) { say('Installed ' + latest + ', but I could not find your web app deployment. Open Deploy > Manage deployments > pencil > New version > Deploy.'); return; }
+    deps.forEach(d => scriptApi_('put', 'projects/' + id + '/deployments/' + d.deploymentId,
+      { deploymentConfig: { scriptId: id, versionNumber: v.versionNumber, manifestFileName: 'appsscript', description: 'Update ' + latest } }));
+    say('Updated to ' + latest + '. Your web app link stays the same. Reopen the app to use it.');
+  } catch (e) {
+    say('Update did not finish: ' + e.message);
+    if (!interactive) {   // email once per distinct problem, not every night
+      const pp = PropertiesService.getScriptProperties();
+      if (pp.getProperty('UPDATE_ERR') !== String(e.message)) {
+        pp.setProperty('UPDATE_ERR', String(e.message));
+        try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'FinancialHub: automatic update did not finish', String(e.message)); } catch (x) {}
+      }
+    }
+  }
 }
