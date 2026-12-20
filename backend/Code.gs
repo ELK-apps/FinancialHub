@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20';
+const BACKEND_VERSION = '2026.12.20.1';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -413,6 +413,11 @@ function api_(d) {
   try {
     if (d.action === 'month') return { ok: true, data: getDashboardData(parseInt(d.offset, 10) || 0) };
     if (d.action === 'linkIncoming') return linkIncoming_(String(d.id), String(d.txid || ''), !!d.remember);
+    if (d.action === 'selfUpdate') {   // tapped in the app after the user confirms
+      const box = { msg: '' };
+      runUpdate_('web', box);
+      return { ok: /^Updated to|up to date/.test(box.msg), msg: box.msg };
+    }
     if (d.action === 'autoClean') {
       const m = ['off', 'archive', 'trash'].indexOf(d.mode) >= 0 ? d.mode : 'off';
       setSetting_('autoClean', m);
@@ -819,8 +824,8 @@ function scriptApi_(method, path, body) {
   return JSON.parse(txt || '{}');
 }
 
-function runUpdate_(interactive) {
-  const say = m => { try { if (interactive) { SpreadsheetApp.getUi().alert(m); return; } } catch (e) {} Logger.log(m); };
+function runUpdate_(interactive, box) {
+  const say = m => { if (box) box.msg = m; try { if (interactive === true) { SpreadsheetApp.getUi().alert(m); return; } } catch (e) {} Logger.log(m); };
   try {
     const base = FRONTEND_URL + 'backend/', bust = '?t=' + Date.now();
     const get = name => {
@@ -833,7 +838,7 @@ function runUpdate_(interactive) {
     if (!latest || code.indexOf('function doGet') < 0 || code.indexOf('function runUpdate_') < 0)
       throw new Error('The published Code.gs does not look right, so nothing was changed.');
     if (latest <= BACKEND_VERSION) { say('You are up to date (version ' + BACKEND_VERSION + ').'); return; }
-    if (interactive) {
+    if (interactive === true) {
       const ui = SpreadsheetApp.getUi();
       if (ui.alert('Update to ' + latest + '?', 'You have ' + BACKEND_VERSION + '. This installs the new script and updates your web app. Your link, secret and data stay the same.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
     }
@@ -853,7 +858,7 @@ function runUpdate_(interactive) {
     say('Updated to ' + latest + '. Your web app link stays the same. Reopen the app to use it.');
   } catch (e) {
     say('Update did not finish: ' + e.message);
-    if (!interactive) {   // email once per distinct problem, not every night
+    if (!interactive) {   // (menu and app taps are shown to the person instead) email once per distinct problem, not every night
       const pp = PropertiesService.getScriptProperties();
       if (pp.getProperty('UPDATE_ERR') !== String(e.message)) {
         pp.setProperty('UPDATE_ERR', String(e.message));

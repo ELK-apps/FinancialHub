@@ -654,7 +654,31 @@ function rowHtml(r){
 
 var MIN_BACKEND='2026.12.19';
 function verLine(){return '<p class="fine" style="text-align:center;margin-top:18px">App version '+esc(window.APP_VERSION||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';}
-function oldScriptNote(){return (window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'';}
+var LATEST_BV=null;
+// Looks at the script version published next to the app and offers a one-tap install when yours is behind.
+function checkLatest(){
+  if(!window.APP_VERSION||LATEST_BV!==null||!BOOT.bv)return;LATEST_BV='';
+  fetch('backend/Code.gs?t='+Date.now()).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/BACKEND_VERSION = '([^']+)'/);if(m&&m[1]>BOOT.bv){LATEST_BV=m[1];render();}
+  }).catch(function(){});
+}
+function updNote(){return LATEST_BV?'<div class="note"><b>Script update available</b> (version '+esc(LATEST_BV)+'). It adds the latest features to your Google Sheet.<div class="aacts"><button id="selfupd">Update script</button></div></div>':'';}
+function confirmSelfUpdate(){
+  var h='<h3>Update your script?</h3><div class="meta">Version '+esc(BOOT.bv||'older')+' to '+esc(LATEST_BV)+'</div>'+
+    '<p style="color:var(--ink2);font-size:14.5px">This installs the new script in your Google Sheet and updates your app\'s server. Your payments, link and secret stay the same. It takes about 10 seconds.</p>'+
+    '<div style="display:flex;gap:8px;margin-top:18px"><button class="btn" id="suno">Not now</button><button class="btn pri" id="suyes">Update now</button></div>';
+  openCustom(h,function(){
+    $('#suno').onclick=closeSheet;
+    $('#suyes').onclick=function(){
+      var b=$('#suyes');b.disabled=true;b.textContent='Updating...';
+      post({action:'selfUpdate'}).then(function(res){
+        if(res&&res.ok){closeSheet();toast(res.msg||'Updated');setTimeout(function(){location.reload();},1800);}
+        else{closeSheet();toast((res&&(res.msg||res.error)&&String(res.msg||res.error).indexOf('Unknown')<0)?(res.msg||res.error):'Your script is too old to update itself. Paste the newest Code.gs once, then this button works.',true);}
+      }).catch(function(e){closeSheet();toast('Could not update: '+(e.message||e),true);});
+    };
+  });
+}
+function oldScriptNote(){return updNote()+((window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Update now (or Check for updates).</div>':'');}
 function viewOv(x){
   if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
@@ -1151,6 +1175,7 @@ function openAddCard(){
 function wireMo(){
   var ac=$('#addcard');if(ac)ac.onclick=openAddCard;
   var ss=$('#stmtsetup');if(ss)ss.onclick=openStmtSetup;
+  var su=$('#selfupd');if(su)su.onclick=confirmSelfUpdate;
   var bd=$('#buddy');if(bd)bd.onclick=pokeBuddy;
   var bpl=$('#bplate');if(bpl)bpl.onclick=openBuddy;
   document.querySelectorAll('[data-icon]').forEach(function(b){b.onclick=function(){try{localStorage.setItem('fh_icon',b.dataset.icon);}catch(e){}applyIcon(b.dataset.icon);render();};});
@@ -1655,7 +1680,7 @@ function openIntro(){
     if(dx<-60&&OB.step<4)obNext();else if(dx>60&&OB.step>0){OB.step--;obRender();}};
   obRender();
 }
-function maybeIntro(){
+function maybeIntro(){checkLatest();
   if(BUDDY.onboarded||location.hostname.indexOf('google')>=0)return;
   var has=BUDDY.pet&&PETS[BUDDY.pet];
   OB={step:has?6:0,sel:has?BUDDY.pet:'bao',nick:has?(BUDDY.nick||''):'',replay:false};
@@ -1972,11 +1997,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-0254'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1607'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0254')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1607')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
