@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.2';
+const BACKEND_VERSION = '2026.12.20.3';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -169,7 +169,7 @@ function getRules_() {
 }
 
 function sanitiseRules_(txt) {
-  const out = { spend: [], incoming: [], noiseExtra: null, extraFrom: [], codebook: {} };
+  const out = { spend: [], incoming: [], statement: [], noiseExtra: null, extraFrom: [], codebook: {} };
   let j = null;
   try { j = JSON.parse(txt); } catch (e) { return out; }
   if (!j || typeof j !== 'object') return out;
@@ -189,6 +189,11 @@ function sanitiseRules_(txt) {
     const re = compile(x), amount = idx(x && x.amount);
     if (!re || amount === null) return;
     out.incoming.push({ re: re, amount: amount, from: idx(x.from), cur: idx(x.cur), source: String(x.source || 'Incoming transfer').slice(0, 60) });
+  });
+  (Array.isArray(j.statement) ? j.statement : []).slice(0, 40).forEach(x => {
+    const re = compile(x);
+    if (!re) return;
+    out.statement.push({ re: re, total: idx(x.total), min: idx(x.min), due: idx(x.due), stmt: idx(x.stmt), last4: idx(x.last4) });
   });
   if (typeof j.noiseExtra === 'string' && j.noiseExtra.length <= 300) { try { out.noiseExtra = new RegExp(j.noiseExtra, 'i'); } catch (e) {} }
   (Array.isArray(j.extraFrom) ? j.extraFrom : []).slice(0, 30).forEach(d => { if (/^[a-z0-9][a-z0-9.-]{2,60}$/i.test(String(d))) out.extraFrom.push(String(d)); });
@@ -266,7 +271,10 @@ function handleText_(text, channel, date, quiet, strict) {
   const inc = parseIncoming_(text);                 // money coming IN (e.g. a friend paying back)
   if (inc) return { ok: true, result: addIncoming_(inc.from, parseAmount_(inc.amount), channel + ': ' + inc.source, date || new Date()) };
   const p = parseBankText_(text, strict);
-  if (p && p.ignore) return { ok: true, result: 'ignored (not a purchase)' };
+  if (p && p.ignore) {
+    try { const sm = parseStatement_(text, '', '', date); if (sm) { saveStatement_(sm); return { ok: true, result: 'ignored (statement saved)' }; } } catch (e) { /* ignore */ }
+    return { ok: true, result: 'ignored (not a purchase)' };
+  }
   if (!p) {
     if (!quiet) {   // keep anything we couldn't read so nothing is lost
       const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -278,6 +286,103 @@ function handleText_(text, channel, date, quiet, strict) {
   const r = addTransaction_(p.merchant, parseAmount_(p.amount), channel + ': ' + p.source, date || new Date(),
     p.generic ? 'auto-detected, please check' : '', p.cur);
   return { ok: true, result: r };
+}
+
+/* ---------- card statements: amount due and dates, read from the bank's own emails and texts ---------- */
+// Looks for labels such as "Total amount due", "Minimum payment", "Payment due date" and "Statement date" and reads the
+// amount or date next to them. Banks word these differently, so formats that do not match can be added to
+// rules.json (statement patterns) with no script update. Anything not found is simply left for the user to fill in.
+const MON_ = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function ymd_(y, m, d) {
+  if (y < 100) y += 2000;
+  const dt = new Date(Date.UTC(y, m, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m || dt.getUTCDate() !== d) return '';
+  return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
+}
+function parseDate_(s) {
+  s = String(s || '');
+  let m;
+  if ((m = s.match(/(\d{1,2})(?:st|nd|rd|th)?[ \-\/.]+([A-Za-z]{3,9})[ \-\/.,]+(\d{2,4})/)) && MON_[m[2].slice(0, 3).toLowerCase()] !== undefined)
+    return ymd_(Number(m[3]), MON_[m[2].slice(0, 3).toLowerCase()], Number(m[1]));
+  if ((m = s.match(/([A-Za-z]{3,9})\.? +(\d{1,2})(?:st|nd|rd|th)?,? +(\d{4})/)) && MON_[m[1].slice(0, 3).toLowerCase()] !== undefined)
+    return ymd_(Number(m[3]), MON_[m[1].slice(0, 3).toLowerCase()], Number(m[2]));
+  if ((m = s.match(/(\d{4})-(\d{2})-(\d{2})/))) return ymd_(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if ((m = s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/))) return ymd_(Number(m[3]), Number(m[2]) - 1, Number(m[1]));   // day first, as in Singapore
+  return '';
+}
+function bankOf_(from) {
+  const f = String(from || '').toLowerCase();
+  return /ocbc/.test(f) ? 'OCBC' : /dbs|posb/.test(f) ? 'DBS' : /uob/.test(f) ? 'UOB' : /citi/.test(f) ? 'Citi' : /trust/.test(f) ? 'Trust' : '';
+}
+function amountAfter_(t, labelRe, span) {
+  const m = t.match(labelRe);
+  if (!m) return null;
+  const seg = t.slice(m.index + m[0].length, m.index + m[0].length + (span || 70));
+  const a = seg.match(/(?:S?\$|SGD)\s*([\d,]+(?:\.\d{1,2})?)|\b([\d,]+\.\d{2})\b/);
+  const v = a ? Number((a[1] || a[2]).replace(/,/g, '')) : NaN;
+  return isFinite(v) ? v : null;
+}
+function dateAfter_(t, labelRes) {   // labels are tried most specific first
+  for (const re of [].concat(labelRes)) {
+    const m = t.match(re);
+    if (!m) continue;
+    const d = parseDate_(t.slice(m.index + m[0].length, m.index + m[0].length + 60));
+    if (d) return d;
+  }
+  return '';
+}
+function parseStatement_(raw, from, subject, date) {
+  const t = String(raw || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ');
+  const head = String(subject || '') + ' ' + t.slice(0, 4000);
+  if (!/statement|payment due|amount due|due date/i.test(head) || !/card/i.test(head)) return null;
+  const R = getRules_();
+  let s = null;
+  for (const x of R.statement) {
+    const m = t.match(x.re);
+    if (!m) continue;
+    const num = i => (i !== null && m[i]) ? Number(String(m[i]).replace(/[^\d.]/g, '')) : null;
+    s = { total: num(x.total), min: num(x.min), due: x.due !== null ? parseDate_(m[x.due]) : '', stmt: x.stmt !== null ? parseDate_(m[x.stmt]) : '', last4: x.last4 !== null ? String(m[x.last4] || '') : '' };
+    break;
+  }
+  if (!s) {
+    const total = amountAfter_(t, /\b(?:total\s+(?:amount\s+)?(?:due|payable|outstanding)|total\s+amount\s+to\s+pay|statement\s+balance|new\s+balance|amount\s+(?:due|payable)|outstanding\s+balance)\b/i);
+    const min = amountAfter_(t, /\bminimum\s+(?:payment|amount|due)(?:\s+due)?\b/i);
+    const due = dateAfter_(t, [/\bpayment\s+due\s+date\b/i, /\bdue\s+date\b/i, /\b(?:please\s+)?pay\s+by\b/i, /\bpayment\s+is\s+due(?:\s+on|\s+by)?\b/i, /\bpayment\s+due(?:\s+on|\s+by)?\b/i]);
+    const stmt = dateAfter_(t, [/\bstatement\s+date\b/i, /\bdate\s+of\s+statement\b/i, /\bstatement\s+(?:period\s+)?end(?:ed|ing)?\b/i]);
+    const l = t.match(/(?:[x*\u2022\u00B7]{2,}[\s\-]*)+(\d{4})\b/i) || t.match(/ending\s*(?:in|with)?\s*(\d{4})\b/i);
+    s = { total: total, min: min, due: due, stmt: stmt, last4: l ? l[1] : '' };
+  }
+  if (!s.due && !(s.total > 0 && /statement/i.test(head))) return null;   // nothing useful found
+  return { bank: bankOf_(from), last4: s.last4 || '', stmt: s.stmt || '', due: s.due || '', total: s.total === null ? 0 : s.total, min: s.min === null ? 0 : s.min, msg: date ? Utilities.formatDate(date, TZ, 'yyyy-MM-dd') : '' };
+}
+function saveStatement_(s) {
+  const list = getSettings_().statements || [];
+  const key = [s.bank, s.last4, s.due || s.stmt || s.msg, s.total].join('|');
+  if (list.some(x => x.key === key)) return false;
+  s.key = key; s.at = Date.now();
+  list.push(s);
+  list.sort((a, b) => (a.due || a.msg || '') < (b.due || b.msg || '') ? -1 : 1);
+  setSetting_('statements', list.slice(-30));
+  return true;
+}
+// Hourly with the other email checks. The first run also looks back about 2 1/2 months so the current bill is found.
+function importStatements_() {
+  const first = !getSettings_().stmtBackfilled;
+  const label = GmailApp.getUserLabelByName('fh-statement') || GmailApp.createLabel('fh-statement');
+  const threads = GmailApp.search('(from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
+    getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') (subject:statement OR subject:"payment due" OR subject:"payment reminder" OR subject:"amount due") ' +
+    '-label:fh-statement newer_than:' + (first ? '75d' : '3d'));
+  threads.forEach(th => {
+    let found = false;
+    th.getMessages().forEach(msg => {
+      try {
+        const s = parseStatement_(msg.getPlainBody(), msg.getFrom(), msg.getSubject(), msg.getDate());
+        if (s) { saveStatement_(s); found = true; }
+      } catch (e) { /* try again next hour */ }
+    });
+    if (found) th.addLabel(label);
+  });
+  if (first) setSetting_('stmtBackfilled', true);
 }
 
 /* ---------- optional: bank emails (daily) ---------- */
@@ -304,6 +409,7 @@ function importEmails() {
       try { if (mode === 'trash') th.moveToTrash(); else { th.markRead(); th.moveToArchive(); } } catch (e) {}
     }
   });
+  try { importStatements_(); } catch (e) { /* statements are optional */ }
 }
 
 /* ---------- auto-categorisation (free, no API) ---------- */
