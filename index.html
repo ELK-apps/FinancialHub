@@ -678,7 +678,7 @@ function verLine(){
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
   return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
 }
-var LATEST_ENGINE='2026.12.20.9',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
+var LATEST_ENGINE='2026.12.20.10',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
 function latestEngine(){return /^\d{4}\./.test(LATEST_ENGINE)?LATEST_ENGINE:'';}
 // Asks the sheet script whether it has the small loader that can update itself (older scripts do not).
 function checkLatest(){
@@ -927,10 +927,18 @@ function emailStmt(c){
   emailAll(c).forEach(function(x){if(!x.due)return;if(!best||String(x.due)>String(best.due))best=x;});
   return best;
 }
+function hasRateEdits(c){return num(c.bonusRate)||num(c.baseRate)||num(c.billsRate)||(!!c.caps&&Object.keys(c.caps).some(function(k){return c.caps[k]!==''&&c.caps[k]!=null;}));}
 function autoStmt(){
   var ch=false;
   CARDS.forEach(function(c){
     if(c.debit)return;
+    // A saved number that equals the card's published rate is not a choice: clear it so rule updates reach this card.
+    (function(){var R=rulesOf(c),x=false;
+      if(num(c.bonusRate)&&Number(c.bonusRate)===R.bonus){c.bonusRate='';x=true;}
+      if(num(c.baseRate)&&Number(c.baseRate)===R.base){c.baseRate='';x=true;}
+      if(num(c.billsRate)&&Number(c.billsRate)===0){c.billsRate='';x=true;}
+      if(c.caps)(R.buckets||[]).forEach(function(b){if(c.caps[b.k]!==''&&c.caps[b.k]!=null&&Number(c.caps[b.k])===b.cap){c.caps[b.k]='';x=true;}});
+      if(x)ch=true;})();
     var E=emailStmt(c);
     // Learn the fixed statement and due days from the bank's email, unless the user typed their own.
     // A reminder with only a due date is enough too: the statement day is estimated as 21 days earlier until a real statement email says otherwise.
@@ -957,6 +965,8 @@ function autoStmt(){
       if(E&&E.due&&E.total>0){
         var f=E.stmt||('e'+E.due),pd=c.paidFor===f;
         if(o.for!==f||o.due!==E.due||!!o.paid!==pd||o.src!=='email'||Math.abs((Number(o.amount)||0)-E.total)>0.004){c.stmt={amount:E.total,due:E.due,paid:pd,for:f,src:'email',eventId:o.eventId};ch=true;}
+      }else if(c.stmt&&c.stmt.due&&!c.stmtDay&&!c.dueDay){   // an older single bill the person entered: keep its due day as a monthly repeat
+        c.dueDay=Number(String(c.stmt.due).slice(8));c.stmtDay=Number(addDaysKey(c.stmt.due,-21).slice(8));c.stmtSrc='manual';c.stmtEst=true;ch=true;
       }else if(o.src==='email'||(o.for&&!c.stmtDay)){c.stmt=null;ch=true;}   // the emails no longer belong to this card
       return;
     }
@@ -1312,6 +1322,8 @@ function saveCards(msg,silent){
 function openCard(id){
   var c=CARDS.filter(function(x){return x.id===id;})[0];if(!c)return;
   var R=rulesOf(c),I=stmtInfo(c),st=c.stmt||{},paid=!!st.paid,tap=tapsOf(c);
+  // What the app has worked out (from emails, or from the bill it already knows) fills the boxes, so nothing recognised looks blank.
+  var effSd=c.stmtDay||(I?Number(I.last.slice(8)):''),effDd=c.dueDay||(st.due?Number(String(st.due).slice(8)):(I&&I.due?Number(I.due.slice(8)):''));
   var sum='';
   if(!c.debit){
     sum='<h4>Statement</h4>'+(I?
@@ -1326,14 +1338,16 @@ function openCard(id){
   var h='<h3>'+esc(c.name)+'</h3><div class="meta">'+(R.buckets.length?'Bonus '+R.bonus+' mpd, otherwise '+R.base+' mpd':'No miles tracked for this card')+'</div>'+sum+
     '<h4>Card details</h4><label class="fld">Type<select id="fy">'+productOptions(c.product)+'</select></label>'+
     '<div class="two"><label class="fld">Last 4 digits<input id="fm" inputmode="numeric" placeholder="e.g. 1234" value="'+esc(c.match||'')+'"></label>'+
-    (c.debit?'<span></span>':'<label class="fld">Statement day<input id="fs" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(c.stmtDay||'')+'"></label>')+'</div>'+
-    (c.debit?'':'<div class="two"><label class="fld">Payment due day<input id="fd" type="number" inputmode="numeric" min="1" max="31" placeholder="'+(c.bank==='DBS'?'leave blank':'e.g. 20')+'" value="'+esc(c.dueDay||'')+'"></label><span></span></div>')+
+    (c.debit?'<span></span>':'<label class="fld">Statement day<input id="fs" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 25" value="'+esc(effSd)+'"></label>')+'</div>'+
+    (c.debit?'':'<div class="two"><label class="fld">Payment due day<input id="fd" type="number" inputmode="numeric" min="1" max="31" placeholder="'+(c.bank==='DBS'?'leave blank':'e.g. 20')+'" value="'+esc(effDd)+'"></label><span></span></div>'+
+      ((effSd||effDd)?'<p class="fine" style="margin:-4px 0 10px">'+(c.stmtSrc==='manual'&&!c.stmtEst?'Entered by you. Repeats every month.':(c.stmtEst?'Worked out from your bank\'s due date (the statement day is an estimate). Repeats every month. Change them if they are wrong.':'Read from your bank\'s emails. Repeats every month. Change them only if they are wrong.'))+'</p>':''))+
     (c.product==='uob_ladies'?'<label class="fld">Chosen bonus category<select id="fl">'+Object.keys(LADIES).map(function(k){return '<option'+((c.ladiesCat||'Dining')===k?' selected':'')+'>'+esc(k)+'</option>';}).join('')+'</select></label>':'')+
     (R.buckets.length?'<div class="tog" id="ftap"><div>I pay with my phone on this card<small>Apple Pay or Google Pay. Bank messages do not say how you paid, so this counts your in-store payments as phone taps.</small></div><span class="sw'+(tap?' on':'')+'"></span></div>':'')+
     (R.buckets.length?'<div class="two"><label class="fld">Bonus miles per S$<input id="fbr" type="number" inputmode="decimal" step="0.1" value="'+bonusOf(c)+'"></label><label class="fld">Other spend, miles per S$<input id="fbs" type="number" inputmode="decimal" step="0.1" value="'+baseOf(c)+'"></label></div>'
       :(c.product==='flat'?'<label class="fld">Miles per S$<input id="fbs" type="number" inputmode="decimal" step="0.1" value="'+baseOf(c)+'"></label>':''))+
-    (R.excl?'<label class="fld">Miles per S$ on bills and utilities<input id="fbill" type="number" inputmode="decimal" step="0.1" placeholder="Leave empty if none" value="'+esc(num(c.billsRate)?c.billsRate:'')+'"></label>':'')+
+    (R.excl?'<label class="fld">Bills and utilities: miles per S$<input id="fbill" type="number" inputmode="decimal" step="0.1" value="'+(num(c.billsRate)?Number(c.billsRate):0)+'"></label><p class="fine" style="margin:-4px 0 10px">This card earns no miles on bills and utilities, so it is 0. Change it only if your bank says it earns.</p>':'')+
     R.buckets.map(function(b){return '<label class="fld">Bonus cap: '+esc(b.name)+' (S$ per '+(R.cycle==='statement'?'statement':'month')+')<input data-cap="'+b.k+'" type="number" inputmode="numeric" value="'+capOf(c,b)+'"></label>';}).join('')+
+    (R.buckets.length||c.product==='flat'?'<p class="fine" style="margin-left:0">Miles rates and caps follow the card\'s published rules, and the app updates them when the rules change. A number you change here stays yours'+(hasRateEdits(c)?'. <button class="link" id="frst" style="display:inline">Back to automatic</button>':'.')+'</p>':'')+
     '<p class="fine" style="margin-left:0">Several card numbers (e.g. after a replacement card): separate with commas.</p>'+
     '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn bad" id="fdel">Remove</button><button class="btn" id="fc">Cancel</button><button class="btn pri" id="fsave">Save</button></div>';
   openCustom(h,function(s){
@@ -1342,20 +1356,21 @@ function openCard(id){
     if($('#fuse'))$('#fuse').onclick=function(){useEm=!useEm;$('#fuse .sw').classList.toggle('on',useEm);};
     if($('#ftap'))$('#ftap').onclick=function(){tap=!tap;$('#ftap .sw').classList.toggle('on',tap);};
     $('#fc').onclick=closeSheet;
+    if($('#frst'))$('#frst').onclick=function(){c.bonusRate='';c.baseRate='';c.billsRate='';c.caps={};closeSheet();saveCards('Back to automatic');};
     $('#fsave').onclick=function(){
       function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
       c.match=$('#fm').value.trim();
       if(useEm){CARDS.forEach(function(k){if(String(k.bank||'').toLowerCase()===String(c.bank||'').toLowerCase()){delete k.emailCard;if(k!==c&&k.stmtSrc==='email'){k.stmtDay='';k.dueDay='';k.dueGap=0;k.stmtSrc='';k.stmtEst=false;}}});c.emailCard=true;c.stmtSrc=c.stmtSrc==='manual'?'manual':'';}
-      if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==c.stmtDay||dd0!==c.dueDay){c.stmtSrc='manual';c.dueGap=0;}c.stmtDay=sd0;c.dueDay=dd0;}
+      if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==effSd||dd0!==effDd){c.stmtSrc='manual';c.dueGap=0;c.stmtEst=false;c.stmtDay=sd0;c.dueDay=dd0;}}
       var I2=stmtInfo(c);
       if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);if($('#fp')){if(paid){c.paidSrc='manual';delete c.paidUndo;}else if(c.paidFor===''){c.paidUndo=I2.last;}}var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
       if($('#fl'))c.ladiesCat=$('#fl').value;
       if($('#ftap'))c.tap=tap;
-      if($('#fbill'))c.billsRate=$('#fbill').value===''?'':Number($('#fbill').value);
+      if($('#fbill')){var vbl=$('#fbill').value;c.billsRate=(vbl===''||Number(vbl)===0)?'':Number(vbl);}
       var np=$('#fy').value,changed=np!==c.product;c.product=np;c.debit=np==='none';
       if(changed){delete c.bonusRate;delete c.baseRate;c.caps={};delete c.tap;}
-      else{if($('#fbr'))c.bonusRate=$('#fbr').value===''?'':Number($('#fbr').value);if($('#fbs'))c.baseRate=$('#fbs').value===''?'':Number($('#fbs').value);}
-      c.caps=c.caps||{};if(!changed)s.querySelectorAll('[data-cap]').forEach(function(i){c.caps[i.dataset.cap]=i.value===''?'':Number(i.value);});
+      else{if($('#fbr')){var vb=$('#fbr').value;c.bonusRate=(vb===''||Number(vb)===R.bonus)?'':Number(vb);}if($('#fbs')){var vs=$('#fbs').value;c.baseRate=(vs===''||Number(vs)===R.base)?'':Number(vs);}}
+      c.caps=c.caps||{};if(!changed)s.querySelectorAll('[data-cap]').forEach(function(i){var bk=R.buckets.filter(function(x){return x.k===i.dataset.cap;})[0];c.caps[i.dataset.cap]=(i.value===''||(bk&&Number(i.value)===bk.cap))?'':Number(i.value);});
       closeSheet();
       saveCards('Saved');
     };
@@ -2161,11 +2176,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1431'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1446'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1431')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1446')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
