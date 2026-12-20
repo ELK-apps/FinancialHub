@@ -189,8 +189,9 @@ async function countryCode() {
     const stamp = fm.fileExists(f) ? fm.modificationDate(f).getTime() : 0;
     if (old && Date.now() - stamp < 24 * 3600 * 1000) return old;
     Location.setAccuracyToThreeKilometers();
-    const loc = await Location.current();
-    const g = await Location.reverseGeocode(loc.latitude, loc.longitude);
+    const loc = await withTimeout(Location.current(), 4000);
+    if (!loc) return old || "SG";
+    const g = await withTimeout(Location.reverseGeocode(loc.latitude, loc.longitude), 4000);
     const cc = g && g[0] && g[0].isoCountryCode;
     if (cc) { fm.writeString(f, cc); return cc; }
   } catch (e) { /* no permission or offline */ }
@@ -266,12 +267,32 @@ function payRow(parent, r, big) {
   text(row, "S$" + money(r.a), big ? 12.5 : 11.5, INK, true, 1);
 }
 
+function tapUrl() {
+  return OPEN_IN === "safari" ? APP_URL + "#u=" + encodeURIComponent(WEB_APP_URL) + "&k=" + encodeURIComponent(SECRET) : "scriptable:///run?scriptName=" + encodeURIComponent(Script.name()) + "&open=1";
+}
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise(res => { const f = () => res(null); if (typeof Timer !== "undefined") Timer.schedule(ms, false, f); else setTimeout(f, ms); })]);
+}
+// If anything above fails, still show a working widget whose tap opens the app, and say what went wrong.
+function failWidget(e) {
+  const w = new ListWidget();
+  w.backgroundColor = BG;
+  w.url = tapUrl();
+  w.setPadding(14, 14, 14, 14);
+  text(w, "FinancialHub", 15, INK, true, 1);
+  w.addSpacer(4);
+  text(w, "Tap to open your app", 12, INK2, false, 1);
+  w.addSpacer(6);
+  text(w, "Widget problem: " + String(e && e.message ? e.message : e).slice(0, 140), 9, INK2, false, 4);
+  return w;
+}
+
 async function build(family, d) {
   const w = new ListWidget();
   w.backgroundColor = BG;
   w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   // Tap opens the app full screen inside Scriptable (no address bar). Set OPEN_IN to "safari" to open it in Safari instead.
-  w.url = OPEN_IN === "safari" ? APP_URL + "#u=" + encodeURIComponent(WEB_APP_URL) + "&k=" + encodeURIComponent(SECRET) : "scriptable:///run?scriptName=" + encodeURIComponent(Script.name()) + "&open=1";
+  w.url = tapUrl();
   const data = d && d.w;
   if (!data) {
     w.setPadding(16, 16, 16, 16);
@@ -286,10 +307,11 @@ async function build(family, d) {
   const diff = data.prev > 0 ? data.total - data.prev : null;
   const offline = () => { if (d.stale) { w.addSpacer(); text(w, "Offline, showing the last update", 9, INK2, false, 1); } };
 
-  const cc = await countryCode();
+  let cc = "SG";
+  try { cc = await countryCode(); } catch (e) { /* keep the default */ }
   const hr = new Date().getHours() + new Date().getMinutes() / 60;
   const dims = { small: [158, 158, 70], medium: [338, 158, 52], large: [338, 354, 66] }[family] || [338, 158, 52];
-  w.backgroundImage = scene(dims[0], dims[1], dims[2], cc, hr, await loadScenes());
+  try { w.backgroundImage = scene(dims[0], dims[1], dims[2], cc, hr, await loadScenes()); } catch (e) { /* plain background */ }
   const up = new Color("#d9534f"), dn = new Color("#2f9e63");
   const note = () => { if (d.stale) { const o = text(w, "Offline, last update", 8.5, new Color("#ffffff"), false, 1); o.shadowColor = new Color("#00000066"); o.shadowRadius = 2; } };
 
@@ -375,7 +397,8 @@ if (args.queryParameters && args.queryParameters.open) {
 } else {
   const d = await loadData();
   const family = config.runsInWidget ? (config.widgetFamily || "medium") : "large";
-  const w = await build(family, d);
+  let w;
+  try { w = await build(family, d); } catch (e) { w = failWidget(e); }
   if (config.runsInWidget) Script.setWidget(w);
   else await w.presentLarge();
 }

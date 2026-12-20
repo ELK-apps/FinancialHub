@@ -1719,7 +1719,7 @@ function openSettings(){
 function openWidget(){
   var h='<h3>Home Screen widget</h3><div class="meta">Works with the free Scriptable app</div>'+
     '<div class="wsz"><div><b>Small</b>Buddy, month total, latest payment</div><div><b>Medium</b>Total and your latest 3 payments</div><div><b>Large</b>Buddy, category pie, latest 5 payments</div></div>'+
-    '<ol class="wsteps"><li><span>Install <b>Scriptable</b> from the App Store (free).</span></li><li><span>Tap <b>Copy my widget</b> below. Your private link is filled in for you.</span></li><li><span>Open Scriptable, tap <b>+</b>, paste, name it <b>FinancialHub</b>, tap Done.</span></li><li><span>On the Home Screen, long-press, tap <b>+</b>, choose Scriptable, pick a size, Add Widget. Long-press it, Edit Widget, set Script to FinancialHub.</span></li></ol>'+
+    '<ol class="wsteps"><li><span>Install <b>Scriptable</b> from the App Store (free).</span></li><li><span>Tap <b>Copy my widget</b> below. Your private link is filled in for you.</span></li><li><span>Open Scriptable, tap <b>+</b>, paste, name it <b>FinancialHub</b>, tap Done.</span></li><li><span>On the Home Screen, long-press, tap <b>+</b>, choose Scriptable, pick a size, Add Widget. Long-press it, Edit Widget, set Script to FinancialHub and When Interacting to Open App.</span></li></ol>'+
     '<p class="fine" style="margin:6px 0 0">The copied script contains your private link. Do not share it.</p>'+
     '<textarea id="wtxt" readonly style="display:none;width:100%;height:120px;margin-top:8px;font-size:11px"></textarea>'+
     '<div style="display:grid;gap:8px;margin-top:16px"><button class="btn pri" id="wcopy">Copy my widget</button><a class="btn" href="'+WURL+'" target="_blank" rel="noopener" style="text-align:center">Get Scriptable</a><a class="btn" href="scriptable:///" style="text-align:center">Open Scriptable</a><button class="btn" id="wdone">Done</button></div>';
@@ -2037,11 +2037,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1656'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1728'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1656')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1728')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
