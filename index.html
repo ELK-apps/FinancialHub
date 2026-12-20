@@ -678,16 +678,32 @@ function verLine(){
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
   return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
 }
-var LATEST_BV=null;
-// Looks at the script version published next to the app and offers a one-tap install when yours is behind.
+var LATEST_ENGINE='2026.12.20.9',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
+function latestEngine(){return /^\d{4}\./.test(LATEST_ENGINE)?LATEST_ENGINE:'';}
+// Asks the sheet script whether it has the small loader that can update itself (older scripts do not).
 function checkLatest(){
-  if(!window.APP_VERSION||LATEST_BV!==null||!BOOT.bv)return;LATEST_BV='';
-  fetch('backend/Code.gs?t='+Date.now()).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/BACKEND_VERSION = '([^']+)'/);if(m&&m[1]>BOOT.bv){LATEST_BV=m[1];render();}
-  }).catch(function(){});
+  if(!window.APP_VERSION||ENGINE!==null||!BOOT.bv||!needsScript())return;ENGINE={loader:null};
+  post({action:'engineInfo'}).then(function(r){
+    ENGINE={loader:!!(r&&r.ok&&r.loader),engine:r&&r.engine};render();
+  }).catch(function(){ENGINE=null;});
 }
-function updNote(){return LATEST_BV?'<div class="note"><b>Newer script available</b> (version '+esc(LATEST_BV)+'). Most updates reach you automatically, but this one needs the new Code.gs pasted into your sheet. <a href="setup.html#update" target="_blank" rel="noopener">How to</a></div>':'';}
-function oldScriptNote(){return updNote()+((window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND))?'<div class="note">The script in the Google Sheet is older than this app, so some features may not work. Open the sheet and choose FinancialHub, then Check for updates.</div>':'');}
+function needsScript(){var L=latestEngine();return !!window.APP_VERSION&&(!BOOT.bv||BOOT.bv<MIN_BACKEND||(L&&BOOT.bv<L));}
+function updNote(){
+  if(!needsScript())return '';
+  var L=latestEngine();
+  if(BOOT.bv&&ENGINE&&ENGINE.loader===true)return '<div class="note"><b>Update available</b> (version '+esc(L||MIN_BACKEND)+'). It adds new features to the script in your sheet, and takes a few seconds.<br><button class="btn pri" data-upd style="margin-top:10px">Update now</button></div>';
+  if(!BOOT.bv||(ENGINE&&ENGINE.loader===false))return '<div class="note"><b>One last step to update.</b> The script in your sheet is an older kind that cannot update itself. Paste the new one once and it updates from the app from then on. <a href="setup.html#update" target="_blank" rel="noopener">How to</a></div>';
+  return '';
+}
+function oldScriptNote(){return updNote();}
+function doEngineUpdate(btn){
+  btn.disabled=true;btn.textContent='Updating...';
+  post({action:'updateEngine'}).then(function(r){
+    if(!r||!r.ok)throw new Error((r&&r.error)||'the sheet did not answer');
+    toast('Updated to '+r.to);setTimeout(function(){location.reload();},1200);
+  }).catch(function(e){toast('Could not update: '+(e.message||e),true);btn.disabled=false;btn.textContent='Update now';});
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-upd]');if(b){e.preventDefault();doEngineUpdate(b);}});
 function viewOv(x){
   if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
@@ -1799,7 +1815,7 @@ function saveTidy(v,undo){
 }
 function stmtFound(){
   var L=(D.settings&&D.settings.statements)||[];
-  if(!BOOT.bv||BOOT.bv<'2026.12.20.3')return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails: your sheet script is too old to read them. Paste the newest Code.gs.</p>';
+  if(!BOOT.bv||BOOT.bv<'2026.12.20.3')return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails: your sheet script is too old to read them. See the update note on Home.</p>';
   if(!L.length)return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: none yet. Banks that put the amount in their email are picked up within the hour.</p>';
   var n=L[L.length-1];
   return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: '+L.length+'. Latest: '+esc(n.bank||'bank')+(n.last4?' card '+esc(n.last4):'')+(n.due?', due '+esc(dShort(n.due)):(n.stmt?', statement '+esc(dShort(n.stmt)):''))+(n.total?', S$'+money(n.total):'')+'.</p>';
@@ -1811,7 +1827,7 @@ function openSettings(){
    '<label class="fld" id="tidyWrap" style="'+(tidyMode()!=='off'?'':'display:none;')+'margin:0 0 12px">Clear them by<select id="tidyHow"><option value="archive"'+(tidyMode()==='archive'?' selected':'')+'>Marking as read and archiving</option><option value="trash"'+(tidyMode()==='trash'?' selected':'')+'>Moving to Trash (30 days to undo)</option></select></label>'+
    '<p class="fine" style="margin:0 0 4px">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for Apple Pay payments in your bank app.</p>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
-   '<div class="setver">'+stmtFound()+verLine()+'</div>';
+   '<div class="setver">'+updNote()+stmtFound()+verLine()+'</div>';
   openCustom(h,function(){
     $('#setWid').onclick=function(){openWidget();};
     function paint(m){$('#setTidy .sw').classList.toggle('on',m!=='off');$('#tidyWrap').style.display=m!=='off'?'':'none';$('#tidyHow').value=m==='trash'?'trash':'archive';}
@@ -2145,11 +2161,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1041'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-1431'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1041')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1431')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});

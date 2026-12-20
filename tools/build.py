@@ -1,6 +1,8 @@
 """Builds the published app. Run from the repo root:  python3 tools/build.py
-Reads source/Dashboard.html + tools/loader.html and writes index.html and backend/Dashboard.html."""
-import time, shutil
+Reads source/Dashboard.html + tools/loader.html and writes index.html. Also builds backend/engine.js and backend/engine.json (tools/build_engine.py)."""
+import time, shutil, json, subprocess
+subprocess.run(['python3', 'tools/build_engine.py'], check=True)
+ENGINE_VERSION = json.load(open('backend/engine.json'))['version']
 d = open('source/Dashboard.html').read()
 def rep(a, b):
     global d
@@ -16,7 +18,7 @@ rep('var BOOT = __PAYLOAD__;', 'var BOOT = null;')
 rep('(function(){\nvar D = BOOT.data', 'window.startApp=function(){\nvar D = BOOT.data')
 rep("else{render();maybeIntro();}\n})();", "else{render();maybeIntro();}\n};")
 rep('</body>', open('tools/loader.html').read() + '</body>')
+d = d.replace('__LATESTENGINE__', ENGINE_VERSION)
 d = d.replace('__APPVER__', time.strftime('%Y.%m.%d-%H%M', time.gmtime()))
 open('index.html', 'w').write(d)
-shutil.copy('source/Dashboard.html', 'backend/Dashboard.html')
 print('built index.html')

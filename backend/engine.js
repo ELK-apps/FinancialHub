@@ -1,6 +1,7 @@
+(function () {
 /**
- * Auto expense tracker – backend (Google Apps Script, bound to a Google Sheet)
- * Run setup() once. Deploy as Web app: Execute as "Me", Access "Anyone".
+ * FinancialHub engine. This file is NOT pasted by users: build.py wraps it (with Codebook.gs) into backend/engine.js,
+ * which the small loader in each user's sheet downloads and runs (see backend/Loader.gs).
  */
 const TZ = 'Asia/Singapore';
 const TX = 'Transactions';
@@ -12,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.8';
+const BACKEND_VERSION = '2026.12.20.9';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -511,17 +512,11 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify({ data: data, error: error, offset: offset, cats: CATS, v: BACKEND_VERSION }))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  const api = ScriptApp.getService().getUrl();
-  const payload = JSON.stringify({
-    data: data, error: error, offset: offset, secret: secret, api: api, cats: CATS,
-    reload: api + '?k=' + encodeURIComponent(secret)
-  }).replace(/</g, '\\u003c');
-  const html = HtmlService.createHtmlOutputFromFile('Dashboard').getContent()
-    .replace('__PAYLOAD__', () => payload);
-  return HtmlService.createHtmlOutput(html)
-    .setTitle('Spending')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  // Opened in a browser: send the person to the shared app, signed in with this sheet's link and secret.
+  const link = FRONTEND_URL + '#u=' + encodeURIComponent(ScriptApp.getService().getUrl()) + '&k=' + encodeURIComponent(secret);
+  return HtmlService.createHtmlOutput('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_top">' +
+    '<script>window.top.location.replace(' + JSON.stringify(link) + ');</script><a href="' + link.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">Open FinancialHub</a>')
+    .setTitle('FinancialHub').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 // Reads every transaction; fills in missing Status/ID cells for older rows (one-off migration).
@@ -632,12 +627,6 @@ function api_(d) {
   }
 }
 
-function apiCall(bodyStr) {   // google.script.run entry point
-  const d = JSON.parse(bodyStr);
-  if (d.secret !== PropertiesService.getScriptProperties().getProperty('SECRET')) return { ok: false, error: 'unauthorized' };
-  return api_(d);
-}
-
 /* ---------- settings: cards, income (stored as JSON in the Settings sheet) ---------- */
 function settingsSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -717,7 +706,7 @@ function checkCardNews() {
   const cards = st.cards || [];
   const names = cards.map(c => {
     const a = (CARD_ALIASES[c.product] || []).slice();
-    if (c.product !== 'none') a.push(String(c.name || '').toLowerCase().replace(/’/g, "'"));
+    if (c.product !== 'none') a.push(String(c.name || '').toLowerCase().replace(/\u2019/g, "'"));
     return { name: c.name, aliases: a.filter(x => x && x.length > 3) };
   }).filter(c => c.aliases.length);
   if (!cards.length) {   // app not opened yet: watch the default miles cards
@@ -735,7 +724,7 @@ function checkCardNews() {
       if (!link || seen.indexOf(link) >= 0) return;
       seen.push(link);
       if (pub < cutoff) return;
-      const low = title.toLowerCase().replace(/’/g, "'");
+      const low = title.toLowerCase().replace(/\u2019/g, "'");
       const hit = names.find(c => c.aliases.some(a => low.indexOf(a) >= 0));
       if (!hit || !CHANGE_RE.test(low)) return;
       const a = { id: Utilities.getUuid().slice(0, 8), title: title, link: link, card: hit.name,
@@ -774,7 +763,7 @@ function parseIncoming_(raw) {
     return { cur: m[1], amount: m[2], from: '', source: 'OCBC deposit' };
   // Common wording at other banks: "You have received SGD 10.00 from NAME"
   // Common wording at other banks / PayLah notifications: "You've received S$10.00 from NAME", "NAME sent you SGD 10.00"
-  if ((m = flat.match(/\b(?:you(?:'ve|’ve| have)? received|incoming (?:paynow|transfer|fund transfer) of)\s+(?:a (?:paynow |transfer )?of\s+)?([A-Z]{3}|S\$|\$)\s?([\d,]+\.\d{2})\s+from\s+(.+?)(?:\s+(?:via|on|at|to|into|ref)\b|[.,;!]|$)/i)))
+  if ((m = flat.match(/\b(?:you(?:'ve|\u2019ve| have)? received|incoming (?:paynow|transfer|fund transfer) of)\s+(?:a (?:paynow |transfer )?of\s+)?([A-Z]{3}|S\$|\$)\s?([\d,]+\.\d{2})\s+from\s+(.+?)(?:\s+(?:via|on|at|to|into|ref)\b|[.,;!]|$)/i)))
     return { cur: 'SGD', amount: m[2], from: m[3].trim(), source: /paylah/i.test(flat) ? 'PayLah' : 'Incoming transfer' };
   if ((m = flat.match(/\b([A-Z][A-Za-z .'-]{1,40}?) (?:has )?(?:sent|transferred|paid) you\s+([A-Z]{3}|S\$|\$)\s?([\d,]+\.\d{2})/)))
     return { cur: 'SGD', amount: m[3], from: m[1].trim(), source: /paylah/i.test(flat) ? 'PayLah' : 'Incoming transfer' };
@@ -894,14 +883,6 @@ function owedReminders() {
 }
 
 /* ---------- easy setup for a new person ---------- */
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('FinancialHub')
-    .addItem('1. Set up (first time)', 'setupFromMenu')
-    .addItem('2. Show my phone link again', 'showPhoneLinkAgain')
-    .addItem('Check for updates', 'checkForUpdates')
-    .addToUi();
-}
-
 function setupFromMenu() {
   setup();
   SpreadsheetApp.getUi().alert('Set up done.\n\nNext: Extensions > Apps Script > Deploy > New deployment > type Web app, ' +
@@ -935,17 +916,132 @@ function welcomePage_(url, secret) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-// Compares this script with the latest one published next to the app.
-function checkForUpdates() {
-  let latest = '';
-  try {
-    const txt = UrlFetchApp.fetch(FRONTEND_URL + 'backend/Code.gs', { muteHttpExceptions: true }).getContentText();
-    latest = (txt.match(/BACKEND_VERSION = '([^']+)'/) || [])[1] || '';
-  } catch (e) {}
-  const msg = !latest ? 'Could not check right now. Try again later.' :
-    latest <= BACKEND_VERSION ? 'You are up to date (version ' + BACKEND_VERSION + ').' :
-    'A newer version (' + latest + ') is available. You have ' + BACKEND_VERSION + '.\n\nMost changes (new bank formats, categories, screens) reach you automatically and do not need this. ' +
-    'To install this one: open Extensions > Apps Script and replace Code.gs and Codebook.gs with the files at\n' + FRONTEND_URL + 'backend/\n\nThen Deploy > Manage deployments > pencil > New version > Deploy.\nStep by step: ' + FRONTEND_URL + 'setup.html#update';
-  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
-}
+/**
+ * Merchant codebook. Each category lists keywords found in merchant names.
+ * Matching ignores case/punctuation and the LONGEST matching keyword wins,
+ * so "grabfood" (Food) beats "grab" (Transport) and "ntuc income" (Bills) beats "ntuc" (Groceries).
+ * Keywords of 4 letters or fewer must match a whole word. Add your own any time.
+ */
+const CODEBOOK = {
+  'Food & Dining': [
+    'qlub', 'cai fan', 'qashier', 'economic rice', 'chuang yi',
+    // fast food & chains
+    'mcdonald', 'kfc', 'burger king', 'subway', 'jollibee', 'popeyes', 'mos burger', "carl's jr", 'shake shack', 'fatburger',
+    'wendy', 'texas chicken', 'long john silver', 'pizza hut', 'domino', 'canadian pizza', 'pastamania', 'saizeriya',
+    'astons', 'ayam penyet', 'ayam', 'a&w', 'old chang kee', 'mr bean', 'soya', 'yong tau foo', 'ya kun', 'toast box',
+    'killiney', 'kopitiam', 'koufu', 'food republic', 'food junction', 'foodfare', 'rasapura', 'bakery', 'bread talk',
+    'breadtalk', 'paris baguette', 'four leaves', 'delifrance', 'cedele', 'tiong bahru bakery', 'bengawan solo', 'bacha coffee',
+    'starbucks', 'coffee bean', 'arabica', 'costa coffee', 'tim hortons', 'kopi', 'fun toast', 'the kopi',
+    // bubble tea & drinks
+    'gong cha', 'liho', 'koi the', 'koi cafe', 'each a cup', 'playmade', 'chicha san chen', 'tiger sugar', 'heytea', 'hey tea',
+    'chagee', 'luckin', 'tealive', 'bubble tea', 'boba', 'juice', 'fruit tea', 'milk tea', 'mixue', 'r&b tea',
+    // restaurants
+    'din tai fung', 'paradise', 'crystal jade', 'putien', 'imperial treasure', 'tim ho wan', 'swee choon', 'jumbo seafood',
+    'song fa', 'hawker chan', 'liao fan', 'haidilao', 'hai di lao', 'wok hey', 'sushi express', 'genki', 'sushiro', 'ichiban',
+    'yoshinoya', 'ootoya', 'ajisen', 'ippudo', 'marutama', 'tonkotsu', 'kimbap', 'bonchon', 'seoul garden', 'sambal', 'zam zam',
+    'nando', 'fish & co', 'swensen', 'ponderosa', 'tony roma', 'outback', 'hard rock cafe', 'wild honey', 'summer pavilion',
+    'ding tai', 'dian xiao er', 'tai er', 'xiang xiang', 'lau pa sat', 'maxwell', 'newton food', 'chomp chomp', 'geylang',
+    // delivery / dining platforms
+    'foodpanda', 'deliveroo', 'grabfood', 'grab food', 'shopeefood', 'shopee food', 'oddle', 'burpple', 'chope', 'eatigo',
+    'tablecheck', 'capitaland dine', 'dine in', 'beyond the vines', 'foodline', 'fooddelivery',
+    // generic words
+    'restaurant', 'cafe', 'caffe', 'coffee', 'bistro', 'kitchen', 'bbq', 'grill', 'eatery', 'canteen', 'food court', 'foodcourt',
+    'hawker', 'catering', 'dessert', 'gelato', 'ice cream', 'pasta', 'pizza', 'sushi', 'ramen', 'noodle', 'prata', 'laksa',
+    'hotpot', 'steamboat', 'dim sum', 'bak kut teh', 'satay', 'mala', 'nasi', 'curry', 'seafood', 'dumpling', 'bar & grill',
+    'brewery', 'taproom', 'wine bar', 'tavern', 'gastro', 'diner', 'roti', 'kebab', 'teppanyaki', 'izakaya', 'yakiniku',
+    'burger', 'chicken rice', 'wanton', 'porridge', 'congee', 'popiah', 'rojak', 'char kway', 'fishball', 'minced meat'
+  ],
 
+  'Groceries': [
+    'ntuc fairprice', 'fairprice', 'fair price', 'ntuc fp', 'fp xtra', 'fpxtra', 'ntuc finest', 'cold storage', 'sheng siong', 'giant',
+    'don don donki', 'donki', 'redmart', 'mustafa', 'meidi-ya', 'meidiya', 'marketplace', 'market place', "jasons", 'little farms',
+    'huber', "ryan's grocery", 'fresh fruit', 'fruit', 'vegetable', 'butcher', '7-eleven', '7 eleven', 'cheers', 'dairy farm',
+    'supermarket', 'hypermarket', 'minimart', 'mini mart', 'provision', 'wet market', 'happyfresh', 'happy fresh', 'amazon fresh',
+    'frozen', 'seafood market', 'fish monger', 'sinsin', 'bee cheng hiang', 'bengawan', 'tesco', 'mydin', 'aeon big', 'lotus',
+    'prime supermarket', 'hao mart', 'jaya grocer', 'village grocer', 'ntuc'
+  ],
+
+  'Transport': [
+    'grab', 'grabtaxi', 'grab ride', 'gojek', 'tada', 'ryde', 'comfortdelgro', 'comfort delgro', 'cdg', 'cdg zig', 'trans-cab', 'trans cab',
+    'premier taxi', 'strides', 'simplygo', 'simply go', 'sbs transit', 'smrt', 'ez-link', 'ezlink', 'ez link', 'transitlink', 'lta',
+    'bluesg', 'blue sg', 'getgo', 'shariot', 'tribecar', 'carpark', 'car park', 'parking', 'parking.sg', 'erp', 'toll', 'shell',
+    'esso', 'caltex', 'spc', 'sinopec', 'petrol', 'fuel', 'onemotoring', 'one motoring', 'motorist', 'tyre', 'autocare', 'car wash',
+    'taxi', 'cab', 'bus', 'mrt', 'lrt', 'train', 'ferry', 'bike', 'scooter', 'beam', 'causeway link', 'cw1', 'transtar', 'aeroline'
+  ],
+
+  'Shopping': [
+    'bridal', 'wedding', 'best-electri', 'best electri',
+    'panduo', 'pinduoduo', 'weixin', 'wechat', 'tmall', 'jd.com', 'xianyu', '1688', 'alipay',
+    'shopee', 'lazada', 'lazmall', 'amazon', 'taobao', 'qoo10', 'temu', 'shein', 'zalora', 'aliexpress', 'ebay', 'carousell', 'fave',
+    'ikea', 'courts', 'harvey norman', 'challenger', 'best denki', 'gain city', 'uniqlo', 'zara', 'h&m', 'cotton on', 'muji', 'daiso',
+    'miniso', 'typo', 'mango', 'massimo dutti', 'charles & keith', 'charles and keith', 'pedro', 'love bonito', 'in good company',
+    'adidas', 'nike', 'decathlon', 'sports direct', 'running lab', 'puma', 'new balance', 'skechers', 'crocs', 'birkenstock',
+    'kinokuniya', 'popular bookstore', 'popular book', 'times bookstore', 'mph', 'art friend', 'spotlight', 'apple store',
+    'apple retail', 'samsung', 'toys r us', 'toys', 'lego', 'mothercare', 'baby kingdom', 'motherswork', 'pet lovers', 'pet lover',
+    'pets', 'florist', 'flowers', 'tangs', 'isetan', 'robinsons', 'takashimaya', 'sephora', 'bookstore', 'boutique',
+    'fashion', 'jewel', 'jewellery', 'goldheart', 'poh heng', 'lee hwa', 'pandora', 'swarovski', 'tiffany', 'cartier', 'gucci',
+    'louis vuitton', 'prada', 'coach', 'michael kors', 'kate spade', 'mall', 'department store', 'iherb', 'optics',
+    'gift', 'stationery', 'hardware', 'furniture', 'lighting', 'mattress', 'laundry', 'dry clean', 'tailor', 'camera', 'phone shop'
+  ],
+
+  'Bills & Utilities': [
+    'singtel', 'starhub', 'm1', 'simba', 'circles.life', 'circles life', 'giga', 'myrepublic', 'whizcomms', 'viewqwest', 'sp services',
+    'sp group', 'spgroup', 'pub', 'city energy', 'senoko', 'geneco', 'keppel electric', 'union power', 'tuas power', 'iras', 'cpf',
+    'town council', 'hdb', 'condo', 'mcst', 'management corporation', 'property management', 'aia', 'prudential', 'great eastern',
+    'ntuc income', 'income insurance', 'manulife', 'fwd', 'allianz', 'axa', 'china life', 'singlife', 'hsbc life', 'insurance',
+    'assurance', 'giro', 'bill payment', 'utilities', 'electricity', 'broadband', 'telco', 'property tax', 'road tax', 'season parking',
+    'sp mobile', 'mobile plan', 'gomo', 'redone', 'rent', 'rental', 'maintenance fee', 'conservancy'
+  ],
+
+  'Health': [
+    'guardian', 'watsons', 'unity', 'raffles medical', 'parkway', 'mount elizabeth', 'gleneagles', 'mount alvernia', 'sgh', 'ttsh',
+    'nuh', 'kkh', 'polyclinic', 'healthway', 'clinic', 'pharmacy', 'dental', 'dentist', 'physio', 'chiropractic', 'tcm', 'eu yan sang',
+    'optical', 'optometrist', 'medical', 'hospital', 'doctor', 'vitamin', 'gnc', 'wellness', 'fitness first', 'anytime fitness',
+    'activesg', 'active sg', 'gym', 'yoga', 'pilates', 'virgin active', 'f45', 'barry', 'crossfit', 'vet', 'veterinary', 'animal clinic',
+    'health', 'medicine', 'diagnostic', 'screening', 'specialist', 'orthodontic', 'eye centre', 'swimming', 'sports hall'
+  ],
+
+  'Entertainment': [
+    'golden village', 'gv', 'shaw', 'cathay cineplex', 'filmgarde', 'cinema', 'movie', 'sistic', 'ticketmaster', 'timezone',
+    'bowling', 'karaoke', 'k box', 'teo heng', 'sentosa', 'universal studios', 'rws', 'resorts world', 'aquarium', 'zoo',
+    'bird paradise', 'gardens by the bay', 'science centre', 'artscience', 'escape room', 'trampoline', 'arcade', 'playstation',
+    'nintendo', 'xbox', 'steam', 'epic games', 'blizzard', 'riot games', 'google play', 'app store', 'mobile legends', 'concert',
+    'theatre', 'museum', 'attraction', 'amusement', 'billiard', 'laser tag', 'go kart', 'paintball', 'nightclub'
+  ],
+
+  'Subscriptions': [
+    'netflix', 'spotify', 'disney', 'youtube premium', 'youtube', 'apple.com/bill', 'apple music', 'apple tv', 'icloud', 'google one',
+    'google storage', 'dropbox', 'chatgpt', 'openai', 'anthropic', 'claude.ai', 'microsoft', 'adobe', 'canva', 'notion', 'hbo',
+    'viu', 'iqiyi', 'amazon prime', 'prime video', 'kindle', 'audible', 'tidal', 'straits times', 'business times', 'bloomberg',
+    'linkedin', 'duolingo', 'headspace', 'strava', 'zoom', 'github', 'nordvpn', 'expressvpn', 'subscription', 'membership', 'patreon',
+    'onlyfans', 'medium.com', 'substack', 'masterclass', 'grammarly', 'lastpass', '1password'
+  ],
+
+  'Education': [
+    'school', 'tuition', 'enrichment', 'kumon', 'mindchamps', 'tutor', 'coursera', 'udemy', 'skillsfuture', 'university', 'nus', 'ntu',
+    'smu', 'sim', 'polytechnic', 'kindergarten', 'childcare', 'preschool', 'my first skool', 'pcf', 'moe', 'learning', 'academy',
+    'college', 'institute', 'education', 'lesson', 'workshop', 'course', 'seminar', 'training', 'exam', 'ielts', 'toefl'
+  ],
+
+  'Travel': [
+    'singapore airlines', 'sia', 'scoot', 'flyscoot', 'jetstar', 'airasia', 'tigerair', 'cathay pacific', 'emirates', 'qantas',
+    'airline', 'airways', 'airlines', 'agoda', 'booking.com', 'expedia', 'trip.com', 'ctrip', 'airbnb', 'klook', 'kkday', 'traveloka',
+    'hotels.com', 'marriott', 'hilton', 'hyatt', 'accor', 'ibis', 'novotel', 'shangri-la', 'fullerton', 'mandarin oriental', 'hotel',
+    'resort', 'hostel', 'changi', 'visa', 'immigration', 'travelex', 'forex', 'money changer', 'moneychanger', 'luggage', 'tour',
+    'holiday', 'travel agency', 'cruise', 'royal caribbean', 'genting', 'dream cruise', 'star cruise'
+  ],
+
+  'Personal Care': [
+    'salon', 'hair', 'barber', 'spa', 'massage', 'nail', 'lash', 'brow', 'beauty', 'facial', 'waxing', 'sasa', 'innisfree', 'mac cosmetics',
+    'the body shop', 'bath & body', 'kiehl', 'laneige', 'shiseido', 'lush', 'toni & guy', 'toni guy', 'toni&guy', 'shunji matsuo',
+    'hairdresser', 'aesthetic', 'skincare', 'cosmetic', 'perfume', 'fragrance', 'reflexology', 'foot massage', 'threading', 'tattoo'
+  ],
+
+  'Transfers': [
+    'paynow', 'atm', 'cash withdrawal', 'cash advance', 'transfer', 'remittance', 'western union', 'wise', 'instarem', 'revolut',
+    'paypal', 'top up', 'topup', 'nets', 'grabpay', 'paylah', 'genie', 'gpay', 'google pay', 'venmo', 'cash'
+  ]
+};
+
+return { version: BACKEND_VERSION, doGet: doGet, doPost: doPost, setup: setup, importEmails: importEmails, checkStatements: checkStatements, checkCardNews: checkCardNews, owedReminders: owedReminders, setupFromMenu: setupFromMenu, showPhoneLinkAgain: showPhoneLinkAgain };
+})()
