@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.6';
+const BACKEND_VERSION = '2026.12.20.7';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -356,7 +356,12 @@ function parseStatement_(raw, from, subject, date) {
     const rel = t.match(/\bdue\s+in\s+(\d{1,2})\s+days?\b/i);
     if (rel) s.due = Utilities.formatDate(new Date(date.getTime() + Number(rel[1]) * 864e5), TZ, 'yyyy-MM-dd');
   }
-  if (!s.due && !(s.total > 0 && /statement/i.test(head))) return null;   // nothing useful found
+  if (!s.due && !(s.total > 0 && /statement/i.test(head))) {
+    // 'Your statement is ready' emails carry no figures, but the day they arrive tells us the statement date.
+    if (date && /statement/i.test(head) && /credit card/i.test(head) && /(is|are) (now )?(ready|available|in)\b|ready for viewing/i.test(head))
+      return { bank: bankOf_(from), last4: s.last4 || '', stmt: Utilities.formatDate(date, TZ, 'yyyy-MM-dd'), due: '', total: 0, min: 0, msg: Utilities.formatDate(date, TZ, 'yyyy-MM-dd'), ready: true };
+    return null;   // nothing useful found
+  }
   return { bank: bankOf_(from), last4: s.last4 || '', stmt: s.stmt || '', due: s.due || '', total: s.total === null ? 0 : s.total, min: s.min === null ? 0 : s.min, msg: date ? Utilities.formatDate(date, TZ, 'yyyy-MM-dd') : '' };
 }
 function saveStatement_(s) {

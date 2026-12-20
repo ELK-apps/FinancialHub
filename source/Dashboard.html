@@ -858,6 +858,7 @@ function stmtInfo(c){
   var t=todayKey().split('-').map(Number),lm=todayKey()>=ymd(t[0],t[1],sd)?[t[0],t[1]]:addMon(t[0],t[1],-1);
   var pm=addMon(lm[0],lm[1],-1),nm=addMon(lm[0],lm[1],1);
   function dueOf(S){var p=S.split('-').map(Number),dd=Number(c.dueDay);
+    if(Number(c.dueGap)>0&&c.stmtSrc==='email')return addDaysKey(S,Number(c.dueGap));
     if(dd){var mm=dd>sd?[p[0],p[1]]:addMon(p[0],p[1],1);return ymd(mm[0],mm[1],dd);}
     var d=new Date(p[0],p[1]-1,p[2]+21);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   var L=ymd(lm[0],lm[1],sd);
@@ -867,15 +868,22 @@ function cycleSpend(c,from,to){var s=0;(D.ext||[]).forEach(function(r){var k=dke
 var AUTOSAVED=false,INSAVE=false;
 // The newest bill read from the bank's own statement or payment-reminder email for this card (set up in the script).
 function addDaysKey(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
-function emailStmt(c){
-  var L=(D.settings&&D.settings.statements)||[],l4=last4(c),bk=String(c.bank||'').toLowerCase(),best=null;
+function dayGap(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
+// Every statement-ready, reminder or bill email that belongs to this card (same bank, and same last 4 digits when the email has them).
+function emailAll(c){
+  var L=(D.settings&&D.settings.statements)||[],l4=last4(c),bk=String(c.bank||'').toLowerCase(),out=[];
   L.forEach(function(x){
     var xb=String(x.bank||'').toLowerCase();
     if(bk&&xb&&bk!==xb)return;
     if(x.last4){if(!l4||x.last4!==l4)return;}
     else{var same=CARDS.filter(function(k){return !k.debit&&(!xb||String(k.bank||'').toLowerCase()===xb);});if(same.length!==1)return;}
-    if(!best||String(x.due||x.msg||'')>String(best.due||best.msg||''))best=x;
+    out.push(x);
   });
+  return out;
+}
+function emailStmt(c){
+  var best=null;
+  emailAll(c).forEach(function(x){if(!x.due)return;if(!best||String(x.due)>String(best.due))best=x;});
   return best;
 }
 function autoStmt(){
@@ -885,9 +893,16 @@ function autoStmt(){
     var E=emailStmt(c);
     // Learn the fixed statement and due days from the bank's email, unless the user typed their own.
     // A reminder with only a due date is enough too: the statement day is estimated as 21 days earlier until a real statement email says otherwise.
-    if(E&&E.due&&(!c.stmtDay||c.stmtSrc==='email')){
-      var sk=E.stmt||addDaysKey(E.due,-21),sd=Number(sk.slice(8)),dd=Number(E.due.slice(8));
-      if(Number(c.stmtDay)!==sd||Number(c.dueDay)!==dd||!!c.stmtEst!==!E.stmt){c.stmtDay=sd;c.dueDay=dd;c.stmtSrc='email';c.stmtEst=!E.stmt;ch=true;}
+    var M=emailAll(c);
+    if(M.length&&(!c.stmtDay||c.stmtSrc==='email')){
+      var S=[],Dd=[];M.forEach(function(x){if(x.stmt)S.push(x.stmt);if(x.due)Dd.push(x.due);});S.sort();Dd.sort();
+      var dk=Dd.length?Dd[Dd.length-1]:'',sk=S.length?S[S.length-1]:'',gap=0,est=!S.length;
+      if(dk){var bp='';S.forEach(function(q){var g=dayGap(q,dk);if(g>=10&&g<=45&&(!bp||q>bp))bp=q;});if(bp){sk=bp;gap=dayGap(bp,dk);}}
+      if(!sk&&dk){sk=addDaysKey(dk,-21);est=true;}
+      if(sk){
+        var sd=Number(sk.slice(8)),dd=gap?0:(dk?Number(dk.slice(8)):0);
+        if(Number(c.stmtDay)!==sd||Number(c.dueDay||0)!==dd||Number(c.dueGap||0)!==gap||!!c.stmtEst!==est||c.stmtSrc!=='email'){c.stmtDay=sd;c.dueDay=dd;c.dueGap=gap;c.stmtSrc='email';c.stmtEst=est;ch=true;}
+      }
     }
     var I=stmtInfo(c),o=c.stmt||{};
     if(!I){
@@ -926,7 +941,7 @@ function openStmtSetup(){
     $('#ssc').onclick=closeSheet;
     $('#sss').onclick=function(){
       function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
-      cs.forEach(function(c,i){c.stmtDay=day(sh.querySelector('[data-sd="'+i+'"]').value);c.dueDay=day(sh.querySelector('[data-dd="'+i+'"]').value);c.stmtSrc='manual';});
+      cs.forEach(function(c,i){c.stmtDay=day(sh.querySelector('[data-sd="'+i+'"]').value);c.dueDay=day(sh.querySelector('[data-dd="'+i+'"]').value);c.stmtSrc='manual';c.dueGap=0;});
       closeSheet();saveCards('Saved. Your bills now work themselves out.');
     };
   });
@@ -1239,7 +1254,7 @@ function openCard(id){
   var sum='';
   if(!c.debit){
     sum='<h4>Statement</h4>'+(I?
-      '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+(st.src==='email'?'<p class="fine" style="margin:6px 0 0">Amount and due date read from your bank\'s email.</p>':(c.stmtSrc==='email'?'<p class="fine" style="margin:6px 0 0">Due date read from your bank\'s reminder email'+(c.stmtEst?'; the statement day is estimated as 21 days earlier. Change it below if yours differs.':'.')+'</p>':''))+
+      '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+(st.src==='email'?'<p class="fine" style="margin:6px 0 0">Amount and due date read from your bank\'s email.</p>':(c.stmtSrc==='email'?'<p class="fine" style="margin:6px 0 0">Due date read from your bank\'s reminder email'+(c.stmtEst?'; the statement day is estimated as 21 days earlier. Change it below if yours differs.':(Number(c.dueGap)>0?', and the statement day from your statement emails. Payment is due '+c.dueGap+' days after each statement.':'.'))+'</p>':''))+
       ((st.due||st.paid)?'<div class="tog" id="fp"><div>Paid<small>Removes the calendar reminder</small></div><span class="sw'+(paid?' on':'')+'"></span></div>':'')+
       '<label class="fld">Bank\'s exact amount (optional)<input id="fa" type="number" inputmode="decimal" step="0.01" placeholder="Only if it differs" value="'+esc((c.actual&&c.actual.for===I.last)?c.actual.amount:'')+'"></label>'
       :'<p class="fine" style="margin-left:0">Add the statement day and due day below. The app then works out each bill from your payments.</p>');
@@ -1265,7 +1280,7 @@ function openCard(id){
     $('#fsave').onclick=function(){
       function day(v){return v?Math.min(31,Math.max(1,Number(v))):'';}
       c.match=$('#fm').value.trim();
-      if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==c.stmtDay||dd0!==c.dueDay)c.stmtSrc='manual';c.stmtDay=sd0;c.dueDay=dd0;}
+      if($('#fs')){var sd0=day($('#fs').value),dd0=day($('#fd').value);if(sd0!==c.stmtDay||dd0!==c.dueDay){c.stmtSrc='manual';c.dueGap=0;}c.stmtDay=sd0;c.dueDay=dd0;}
       var I2=stmtInfo(c);
       if(I2){c.paidFor=($('#fp')&&paid)?I2.last:(($('#fp'))?'':c.paidFor);var a=$('#fa')?$('#fa').value:'';c.actual=a!==''?{for:I2.last,amount:Number(a)}:null;}
       if($('#fl'))c.ladiesCat=$('#fl').value;
@@ -1737,7 +1752,7 @@ function stmtFound(){
   if(!BOOT.bv||BOOT.bv<'2026.12.20.3')return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails: your sheet script is too old to read them. Paste the newest Code.gs.</p>';
   if(!L.length)return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: none yet. Banks that put the amount in their email are picked up within the hour.</p>';
   var n=L[L.length-1];
-  return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: '+L.length+'. Latest: '+esc(n.bank||'bank')+(n.last4?' card '+esc(n.last4):'')+(n.due?', due '+esc(dShort(n.due)):'')+(n.total?', S$'+money(n.total):'')+'.</p>';
+  return '<p class="fine" style="text-align:center;margin-bottom:6px">Statement emails read: '+L.length+'. Latest: '+esc(n.bank||'bank')+(n.last4?' card '+esc(n.last4):'')+(n.due?', due '+esc(dShort(n.due)):(n.stmt?', statement '+esc(dShort(n.stmt)):''))+(n.total?', S$'+money(n.total):'')+'.</p>';
 }
 function openSettings(){
   var h='<h3>Settings</h3><div class="meta">Just for this phone</div>'+
