@@ -873,6 +873,7 @@ function stmtInfo(c){
 function cycleSpend(c,from,to){var s=0;(D.ext||[]).forEach(function(r){var k=dkey(r.t);if(k>from&&k<=to){var cc=cardOf(r);if(cc&&cc.id===c.id)s+=r.a;}});return s;}
 var AUTOSAVED=false,INSAVE=false;
 // The newest bill read from the bank's own statement or payment-reminder email for this card (set up in the script).
+function addDaysKey(k,n){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function emailStmt(c){
   var L=(D.settings&&D.settings.statements)||[],l4=last4(c),bk=String(c.bank||'').toLowerCase(),best=null;
   L.forEach(function(x){
@@ -890,9 +891,10 @@ function autoStmt(){
     if(c.debit)return;
     var E=emailStmt(c);
     // Learn the fixed statement and due days from the bank's email, unless the user typed their own.
-    if(E&&E.stmt&&E.due&&(!c.stmtDay||c.stmtSrc==='email')){
-      var sd=Number(E.stmt.slice(8)),dd=Number(E.due.slice(8));
-      if(Number(c.stmtDay)!==sd||Number(c.dueDay)!==dd){c.stmtDay=sd;c.dueDay=dd;c.stmtSrc='email';ch=true;}
+    // A reminder with only a due date is enough too: the statement day is estimated as 21 days earlier until a real statement email says otherwise.
+    if(E&&E.due&&(!c.stmtDay||c.stmtSrc==='email')){
+      var sk=E.stmt||addDaysKey(E.due,-21),sd=Number(sk.slice(8)),dd=Number(E.due.slice(8));
+      if(Number(c.stmtDay)!==sd||Number(c.dueDay)!==dd||!!c.stmtEst!==!E.stmt){c.stmtDay=sd;c.dueDay=dd;c.stmtSrc='email';c.stmtEst=!E.stmt;ch=true;}
     }
     var I=stmtInfo(c),o=c.stmt||{};
     if(!I){
@@ -1244,7 +1246,7 @@ function openCard(id){
   var sum='';
   if(!c.debit){
     sum='<h4>Statement</h4>'+(I?
-      '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+(st.src==='email'?'<p class="fine" style="margin:6px 0 0">Amount and due date read from your bank\'s email.</p>':'')+
+      '<div class="stmtbox"><div><small>Latest bill ('+dShort(I.last)+')</small><b class="num">'+((st.due||st.paid)?'S$'+money(st.amount||0):'None')+'</b></div><div><small>Pay by</small><b>'+(st.due?dShort(st.due):'-')+'</b></div><div><small>Next bill so far</small><b class="num">S$'+money(cycleSpend(c,I.last,I.next))+'</b></div></div>'+(st.src==='email'?'<p class="fine" style="margin:6px 0 0">Amount and due date read from your bank\'s email.</p>':(c.stmtSrc==='email'?'<p class="fine" style="margin:6px 0 0">Due date read from your bank\'s reminder email'+(c.stmtEst?'; the statement day is estimated as 21 days earlier. Change it below if yours differs.':'.')+'</p>':''))+
       ((st.due||st.paid)?'<div class="tog" id="fp"><div>Paid<small>Removes the calendar reminder</small></div><span class="sw'+(paid?' on':'')+'"></span></div>':'')+
       '<label class="fld">Bank\'s exact amount (optional)<input id="fa" type="number" inputmode="decimal" step="0.01" placeholder="Only if it differs" value="'+esc((c.actual&&c.actual.for===I.last)?c.actual.amount:'')+'"></label>'
       :'<p class="fine" style="margin-left:0">Add the statement day and due day below. The app then works out each bill from your payments.</p>');
@@ -2085,11 +2087,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-0956'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.20-0959'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0956')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-0959')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});

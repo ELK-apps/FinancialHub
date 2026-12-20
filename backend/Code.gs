@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.4';
+const BACKEND_VERSION = '2026.12.20.5';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -351,6 +351,10 @@ function parseStatement_(raw, from, subject, date) {
     const stmt = dateAfter_(t, [/\bstatement\s+date\b/i, /\bdate\s+of\s+statement\b/i, /\bstatement\s+(?:period\s+)?end(?:ed|ing)?\b/i]);
     const l = t.match(/(?:[x*\u2022\u00B7]{2,}[\s\-]*)+(\d{4})\b/i) || t.match(/ending\s*(?:in|with)?\s*(\d{4})\b/i);
     s = { total: total, min: min, due: due, stmt: stmt, last4: l ? l[1] : '' };
+  }
+  if (!s.due && date) {   // reminders often say 'due in 7 days' instead of giving a date
+    const rel = t.match(/\bdue\s+in\s+(\d{1,2})\s+days?\b/i);
+    if (rel) s.due = Utilities.formatDate(new Date(date.getTime() + Number(rel[1]) * 864e5), TZ, 'yyyy-MM-dd');
   }
   if (!s.due && !(s.total > 0 && /statement/i.test(head))) return null;   // nothing useful found
   return { bank: bankOf_(from), last4: s.last4 || '', stmt: s.stmt || '', due: s.due || '', total: s.total === null ? 0 : s.total, min: s.min === null ? 0 : s.min, msg: date ? Utilities.formatDate(date, TZ, 'yyyy-MM-dd') : '' };
