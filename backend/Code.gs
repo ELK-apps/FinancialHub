@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.5';
+const BACKEND_VERSION = '2026.12.20.6';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -370,10 +370,12 @@ function saveStatement_(s) {
   return true;
 }
 // Hourly with the other email checks. The first run also looks back about 2 1/2 months so the current bill is found.
+const STMT_BACKFILL = 2;
+const STMT_SENDERS = 'from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg OR from:citibank OR from:ocbc OR from:uob OR from:posb';
 function importStatements_() {
-  const first = !getSettings_().stmtBackfilled;
+  const first = getSettings_().stmtBackfilled !== STMT_BACKFILL;   // bump STMT_BACKFILL to make every script re-read the last 75 days once
   const label = GmailApp.getUserLabelByName('fh-statement') || GmailApp.createLabel('fh-statement');
-  const threads = GmailApp.search('(from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
+  const threads = GmailApp.search('(' + STMT_SENDERS +
     getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') (subject:statement OR subject:"payment due" OR subject:"payment reminder" OR subject:"amount due") ' +
     '-label:fh-statement newer_than:' + (first ? '75d' : '3d'));
   threads.forEach(th => {
@@ -386,7 +388,19 @@ function importStatements_() {
     });
     if (found) th.addLabel(label);
   });
-  if (first) setSetting_('stmtBackfilled', true);
+  if (first) setSetting_('stmtBackfilled', STMT_BACKFILL);
+}
+
+// Run this by hand from the Apps Script editor (choose checkStatements, Run, then View > Logs) to see what the script finds.
+// It lists each recent bank email whose subject mentions a statement or payment due, and what was read from it.
+function checkStatements() {
+  const th = GmailApp.search('(' + STMT_SENDERS + getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') (subject:statement OR subject:"payment due" OR subject:"payment reminder" OR subject:"amount due") newer_than:75d', 0, 15);
+  Logger.log('Bank emails found: ' + th.length + '. Statements saved so far: ' + (getSettings_().statements || []).length);
+  th.forEach(t => t.getMessages().forEach(m => {
+    let r = null;
+    try { r = parseStatement_(m.getPlainBody(), m.getFrom(), m.getSubject(), m.getDate()); } catch (e) { r = 'error: ' + e; }
+    Logger.log(Utilities.formatDate(m.getDate(), TZ, 'd MMM') + ' | ' + m.getFrom().replace(/<.*>/, '').trim() + ' | ' + m.getSubject() + ' | ' + (r ? JSON.stringify(r) : 'nothing readable found'));
+  }));
 }
 
 /* ---------- optional: bank emails (daily) ---------- */
