@@ -2236,11 +2236,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.20-1454'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.21-0707'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.20-1454')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.21-0707')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
@@ -2278,20 +2278,34 @@ function load(off,quiet){
    .then(function(t){
      var j; try{j=JSON.parse(t);}catch(e){throw new Error(/Not authorised/.test(t)?'bad-secret':'The web app did not answer with data. Check it is deployed with access set to Anyone.');}
      cur=off; last=Date.now();
+     if(off===0&&j.data&&!j.error){try{localStorage.setItem('sp_snap',JSON.stringify({u:c.u,j:j}));}catch(x){}}
      window.BOOT={data:j.data,error:j.error,offset:off,cats:j.cats,secret:c.k,api:c.u,bv:j.v||''};
      BOOT=window.BOOT;
      document.querySelector('nav').style.display='';
      window.startApp();
    })
    .catch(function(e){
-     if(e.message==='bad-secret'){try{localStorage.removeItem('sp_k');}catch(x){} location.hash='';setupForm('That secret was not accepted. Paste it again.');return;}
+     if(e.message==='bad-secret'){try{localStorage.removeItem('sp_k');localStorage.removeItem('sp_snap');}catch(x){} location.hash='';setupForm('That secret was not accepted. Paste it again.');return;}
      if(quiet)return;
      app.innerHTML='<main><div class="card"><h2>Could not load</h2><p>'+esc(e.message||e)+'</p><div style="display:flex;gap:8px"><button class="btn pri" id="retry">Try again</button><button class="btn" id="reset">Change link</button></div></div></main>';
      document.getElementById('retry').onclick=function(){load(cur);};
      document.getElementById('reset').onclick=function(){try{localStorage.clear();}catch(x){} location.hash='';setupForm();};
    });
 }
-function start(){ selfUpdate(); c=readCfg(); if(!c)return setupForm(); load(0); }
+// Show the last data straight away (this month only), then refresh quietly: the Google script can take a few seconds to wake up.
+function showSaved(){
+  try{
+    var o=JSON.parse(localStorage.getItem('sp_snap')||'null'), j=o&&o.j, d=j&&j.data, n=Date.now();
+    if(!o||o.u!==c.u||!d||d.offset!==0||!(d.monthStart<=n&&n<d.monthEnd))return false;
+    d.nowMs=n; cur=0; last=0;
+    window.BOOT={data:d,error:'',offset:0,cats:j.cats,secret:c.k,api:c.u,bv:j.v||''};
+    BOOT=window.BOOT;
+    document.querySelector('nav').style.display='';
+    window.startApp();
+    return true;
+  }catch(e){return false;}
+}
+function start(){ selfUpdate(); c=readCfg(); if(!c)return setupForm(); if(showSaved())load(0,true); else load(0); }
 window.GO=function(off){window.scrollTo(0,0);load(off);};
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible')selfUpdate();
