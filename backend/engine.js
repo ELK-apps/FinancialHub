@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.20.11';
+const BACKEND_VERSION = '2026.12.21';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -28,9 +28,7 @@ function setup() {
     p.setProperty('SECRET', Utilities.getUuid().replace(/-/g, ''));
     p.setProperty('LINK_OPEN_UNTIL', String(Date.now() + 48 * 3600000));   // first open of the web app shows the phone link
   }
-  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'importEmails')
-    .forEach(x => ScriptApp.deleteTrigger(x));
-  ScriptApp.newTrigger('importEmails').timeBased().everyHours(1).create();   // hourly, so alert emails are logged and tidied soon after they arrive
+  setImportTrigger_('10');   // alert emails are read every 10 minutes (see pace_)
   if (!ss.getSheetByName(ST)) ss.insertSheet(ST).appendRow(['Key', 'Value (managed by the app)']);
   CalendarApp.getDefaultCalendar();   // asks for Calendar permission once (used for card due-date reminders)
   ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'owedReminders')
@@ -410,7 +408,27 @@ function checkStatements() {
 }
 
 /* ---------- optional: bank emails (daily) ---------- */
+// Reads alert emails every 10 minutes. If one day's runs add up to more than 55 minutes (Google allows about 90 for a free account),
+// it drops to hourly until the next day, so the other timers never run out of allowance.
 function importEmails() {
+  const t0 = Date.now();
+  try { importEmailsRun_(); } finally { try { pace_(Date.now() - t0); } catch (e) { /* pacing is optional */ } }
+}
+function pace_(ms) {
+  const p = PropertiesService.getScriptProperties();
+  const day = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd');
+  const used = (p.getProperty('RUN_DAY') === day ? Number(p.getProperty('RUN_MS') || 0) : 0) + ms;
+  p.setProperty('RUN_DAY', day); p.setProperty('RUN_MS', String(used));
+  const want = used > 55 * 60000 ? '60' : '10';
+  if (p.getProperty('IMPORT_EVERY') !== want) setImportTrigger_(want);
+}
+function setImportTrigger_(every) {
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'importEmails').forEach(x => ScriptApp.deleteTrigger(x));
+  const b = ScriptApp.newTrigger('importEmails').timeBased();
+  (every === '10' ? b.everyMinutes(10) : b.everyHours(1)).create();
+  PropertiesService.getScriptProperties().setProperty('IMPORT_EVERY', every);
+}
+function importEmailsRun_() {
   const label = GmailApp.getUserLabelByName('expense-logged') || GmailApp.createLabel('expense-logged');   // every message in it was logged
   const checked = GmailApp.getUserLabelByName('fh-checked') || GmailApp.createLabel('fh-checked');         // looked at, nothing to log: left alone
   const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
