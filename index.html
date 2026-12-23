@@ -1237,9 +1237,14 @@ function moneyInHtml(){
   var mk=monthKey(),l=(D.incoming||[]).filter(function(x){return dkey(x.t)>=mk&&x.link!=='ignore';}).sort(function(a,b){return b.t-a.t;});
   if(!l.length)return '';
   var names={};(D.ext||[]).forEach(function(r){names[r.id]=r.m;});
-  return '<div class="card"><h2>Money in</h2>'+l.map(function(x){
+  var row=function(x){
     return '<div class="urow" style="align-items:center"><span><b class="num">S$'+money(x.a)+'</b>'+(x.from?' from '+esc(x.from):'')+'<br><span style="font-size:12px;color:var(--ink3)">'+esc(dlabel(x.t))+', '+tlabel(x.t)+(x.link==='income'?', income':x.link?', paid back for '+esc(names[x.link]||'a bill'):'')+'</span></span>'+
-      '<button class="btn sm" data-inc="'+esc(x.id)+'">'+(x.link?'Change':'Sort')+'</button></div>';}).join('')+'</div>';
+      '<button class="btn sm" data-inc="'+esc(x.id)+'">'+(x.link?'Change':'Sort')+'</button></div>';};
+  // Sorted deposits fold away; only the ones still waiting for you stay in view.
+  var open=l.filter(function(x){return !x.link;}),done=l.filter(function(x){return x.link;});
+  return '<div class="card"><h2>Money in</h2>'+open.map(row).join('')+
+    (!open.length?'<p class="fine" style="margin-left:0">All sorted. Nothing waiting for you.</p>':'')+
+    (done.length?'<button class="setrow" data-fold="1" style="margin:10px 0 0"><span class="tx"><b>Sorted ('+done.length+')</b><small>'+(state.showSorted?'Tap to hide':'Tap to see them')+'</small></span><span aria-hidden="true" style="display:inline-block;transform:rotate('+(state.showSorted?'90':'0')+'deg)">\u203A</span></button>'+(state.showSorted?done.map(row).join(''):''):'')+'</div>';
 }
 function openLink(id){
   var x=(D.incoming||[]).filter(function(i){return i.id===id;})[0];if(!x)return;
@@ -1419,6 +1424,7 @@ function wireMo(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
     post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Marked as paid back');})
     .catch(function(e){setLocal(id,function(z){z.se=false;});render();toast('Could not save: '+(e.message||e),true);});};});
+  document.querySelectorAll('[data-fold]').forEach(function(b){b.onclick=function(){state.showSorted=!state.showSorted;render();};});
   document.querySelectorAll('[data-covlist]').forEach(function(b){b.onclick=function(){openCovered();};});
   document.querySelectorAll('[data-cover]').forEach(function(b){b.onclick=function(){
     var id=b.dataset.cover,p=PX();setLocal(id,function(z){z.se=true;z.manual=true;});if(p.c.indexOf(id)<0)p.c.push(id);if(p.a.indexOf(id)<0)p.a.push(id);p.lc=true;paxSave();render();
@@ -2352,11 +2358,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.23-1449'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.23-1453'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1449')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1453')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
