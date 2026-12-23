@@ -799,7 +799,9 @@ function paxAuto(){
   var n=0;pl.auto.forEach(function(x){paxApply(x.g.rows,x.ratio,true);n++;});
   render();toast('Counted '+n+' payment'+(n>1?'s':'')+' as shared with '+paxName()+' from your usual pattern. Tap one to undo.');
 }
-function paxCovered(mk){var t=0,n=0;(D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk&&isCov(r)){t+=r.a-mine(r);n++;}});return {t:t,n:n};}
+// What I covered = the bill minus my share minus anything others already paid back (e.g. a friend's part).
+function covAmt(r,got){return Math.max(0,r.a-mine(r)-((got||received())[r.id]||0));}
+function paxCovered(mk){var t=0,n=0,g=received();(D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk&&isCov(r)){t+=covAmt(r,g);n++;}});return {t:t,n:n};}
 function paxAsksHtml(){
   var pl=paxPlan();if(!pl.ask.length)return '';
   return '<h4 style="margin:4px 0 8px">Solo or shared?</h4>'+pl.ask.slice(0,5).map(function(x,i){var g=x.g,r=g.rows[0];
@@ -816,7 +818,7 @@ function paxWire(){
 function openCovered(){
   var mk=monthKey(),l=(D.ext||[]).filter(function(r){return dkey(r.t)>=mk&&isCov(r);}).sort(function(a,b){return b.t-a.t;}),cv=paxCovered(mk);
   var h='<h3>Covered for '+esc(paxName())+'</h3><div class="meta">'+cv.n+' payment'+(cv.n===1?'':'s')+' this month \u00B7 S$'+money(cv.t)+' covered</div>'+
-    l.map(function(r){return '<button class="opt" data-covid="'+esc(r.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left"><span>'+esc(r.m)+'<br><small>'+esc(dlabel(r.t))+', '+tlabel(r.t)+' \u00B7 you paid S$'+money(r.a)+'</small></span><span style="text-align:right;flex:none"><b class="num">S$'+money(r.a-mine(r))+'</b><br><small>covered</small></span></button>';}).join('')+
+    (function(g){return l.map(function(r){var pb=g[r.id]||0;return '<button class="opt" data-covid="'+esc(r.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left"><span>'+esc(r.m)+'<br><small>'+esc(dlabel(r.t))+', '+tlabel(r.t)+' \u00B7 you paid S$'+money(r.a)+(pb>0?', S$'+money(pb)+' paid back':'')+'</small></span><span style="text-align:right;flex:none"><b class="num">S$'+money(covAmt(r,g))+'</b><br><small>covered</small></span></button>';}).join('');})(received())+
     '<p class="fine" style="margin:10px 0 0">Tap a payment to change or remove the split.</p>';
   openCustom(h,function(sh){sh.querySelectorAll('[data-covid]').forEach(function(b){b.onclick=function(){var id=b.dataset.covid;closeSheet();setTimeout(function(){openSheet(id);},260);};});});
 }
@@ -2259,7 +2261,7 @@ function openSheet(id){
   $('#scrim').style.display='block';
   requestAnimationFrame(function(){requestAnimationFrame(function(){$('#sheet').classList.add('open');});});
 }
-function shareText(r){var v=shareVal(r);return v<r.a-0.004?'Your spending counts S$'+money(v)+'. '+(paxOn()&&state.cov?'S$'+money(r.a-v)+' is covered, not owed back.':'S$'+money(r.a-v)+' is owed back to you.')+' The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';}
+function shareText(r){var v=shareVal(r);return v<r.a-0.004?'Your spending counts S$'+money(v)+'. '+(paxOn()&&state.cov?(received()[r.id]>0?'S$'+money(received()[r.id])+' was paid back. ':'')+'S$'+money(Math.max(0,r.a-v-(received()[r.id]||0)))+' is covered, not owed back.':'S$'+money(r.a-v)+' is owed back to you.')+' The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';}
 function shareVal(r){if(state.splitN===1)return r.a;if(state.splitN==='c'){var v=Number(state.share);return (state.share===''||isNaN(v))?r.a:Math.min(r.a,Math.max(0,v));}return Math.round(r.a/state.splitN*100)/100;}
 function splitHtml(r){
   var opts=[1,2,3,4,5,6].map(function(n){return '<button class="schip'+(state.splitN===n?' on':'')+'" data-n="'+n+'">'+(n===1?'Not split':n+' ways')+'</button>';}).join('')+
