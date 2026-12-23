@@ -141,6 +141,7 @@ nav .badge{position:absolute;top:1px;left:calc(50% + 6px);background:var(--bad);
 .hrow h2{margin:0}
 .eye{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);font-weight:600;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .eye svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.hrow .eye{position:static;right:auto;bottom:auto;width:auto;height:auto}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .kpis span{display:block;font-size:12px;color:var(--ink3)}
 .kpis b{font-size:19px;font-weight:700}
@@ -2341,11 +2342,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.23-1357'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.23-1417'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1357')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1417')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
