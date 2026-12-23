@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.21';
+const BACKEND_VERSION = '2026.12.23';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -169,7 +169,7 @@ function getRules_() {
 }
 
 function sanitiseRules_(txt) {
-  const out = { spend: [], incoming: [], statement: [], noiseExtra: null, extraFrom: [], codebook: {} };
+  const out = { spend: [], incoming: [], statement: [], noiseExtra: null, extraFrom: [], extraSubjects: [], codebook: {} };
   let j = null;
   try { j = JSON.parse(txt); } catch (e) { return out; }
   if (!j || typeof j !== 'object') return out;
@@ -197,6 +197,7 @@ function sanitiseRules_(txt) {
   });
   if (typeof j.noiseExtra === 'string' && j.noiseExtra.length <= 300) { try { out.noiseExtra = new RegExp(j.noiseExtra, 'i'); } catch (e) {} }
   (Array.isArray(j.extraFrom) ? j.extraFrom : []).slice(0, 30).forEach(d => { if (/^[a-z0-9][a-z0-9.-]{2,60}$/i.test(String(d))) out.extraFrom.push(String(d)); });
+  (Array.isArray(j.extraSubjects) ? j.extraSubjects : []).slice(0, 20).forEach(w => { if (/^[a-z0-9][a-z0-9 :'-]{2,60}$/i.test(String(w))) out.extraSubjects.push(String(w)); });
   if (j.codebook && typeof j.codebook === 'object') {
     Object.keys(j.codebook).forEach(cat => {
       if (CATS.indexOf(cat) < 0 || !Array.isArray(j.codebook[cat])) return;
@@ -433,7 +434,8 @@ function importEmailsRun_() {
   const checked = GmailApp.getUserLabelByName('fh-checked') || GmailApp.createLabel('fh-checked');         // looked at, nothing to log: left alone
   const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
     getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') ' +
-    '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account") ' +
+    '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account" OR subject:"funds transfer"' +
+    getRules_().extraSubjects.map(w => ' OR subject:"' + w + '"').join('') + ') ' +
     '-label:expense-logged -label:fh-checked newer_than:2d');
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
   // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
