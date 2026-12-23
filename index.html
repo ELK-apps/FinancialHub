@@ -820,6 +820,13 @@ function paxWire(){
   document.querySelectorAll('[data-pxh]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxh];if(!x)return;paxApply(x.g.rows,0.5,true);render();toast('Split 50/50. S$'+money(x.g.a/2)+' is covered for '+paxName()+'.');};});
   document.querySelectorAll('[data-pxo]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxo];if(!x)return;var p=PX();x.g.rows.forEach(function(r){if(p.a.indexOf(r.id)<0)p.a.push(r.id);});paxSave();openSheet(x.g.rows[0].id);};});
 }
+function openCovered(){
+  var mk=monthKey(),l=(D.ext||[]).filter(function(r){return dkey(r.t)>=mk&&isCov(r);}).sort(function(a,b){return b.t-a.t;}),cv=paxCovered(mk);
+  var h='<h3>Covered for '+esc(paxName())+'</h3><div class="meta">'+cv.n+' payment'+(cv.n===1?'':'s')+' this month \u00B7 S$'+money(cv.t)+' covered</div>'+
+    l.map(function(r){return '<button class="opt" data-covid="'+esc(r.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left"><span>'+esc(r.m)+'<br><small>'+esc(dlabel(r.t))+', '+tlabel(r.t)+' \u00B7 you paid S$'+money(r.a)+'</small></span><span style="text-align:right;flex:none"><b class="num">S$'+money(r.a-mine(r))+'</b><br><small>covered</small></span></button>';}).join('')+
+    '<p class="fine" style="margin:10px 0 0">Tap a payment to change or remove the split.</p>';
+  openCustom(h,function(sh){sh.querySelectorAll('[data-covid]').forEach(function(b){b.onclick=function(){var id=b.dataset.covid;closeSheet();setTimeout(function(){openSheet(id);},260);};});});
+}
 function openPax(){
   var p=PX(),ok=paxOn();
   var h='<h3>Shared spending</h3><div class="meta">For payments where you cover someone else\'s share</div>'+
@@ -1351,7 +1358,7 @@ function viewMoney(){
     :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in your account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
     '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
   var ow=owedHtml(),mi=moneyInHtml();
-  var cv=paxCovered(mk),cvCard=(cv.n?'<div class="card"><div class="hrow"><h2>Covered for '+esc(paxName())+'</h2><b class="num">S$'+money(cv.t)+'</b></div><p class="fine" style="margin-left:0">Their share of '+cv.n+' shared payment'+(cv.n>1?'s':'')+' this month. Not counted in your spending, not owed back.</p></div>':'');
+  var cv=paxCovered(mk),cvCard=(cv.n?'<div class="card" data-covlist="1" role="button" tabindex="0" style="cursor:pointer"><div class="hrow"><h2>Covered for '+esc(paxName())+'</h2><b class="num">S$'+money(cv.t)+'</b></div><p class="fine" style="margin-left:0">Their share of '+cv.n+' shared payment'+(cv.n>1?'s':'')+' this month. Not counted in your spending, not owed back. <b style="color:var(--accent)">See the payments \u203A</b></p></div>':'');
   return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+cvCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
     (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
 }
@@ -1410,6 +1417,7 @@ function wireMo(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
     post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Marked as paid back');})
     .catch(function(e){setLocal(id,function(z){z.se=false;});render();toast('Could not save: '+(e.message||e),true);});};});
+  document.querySelectorAll('[data-covlist]').forEach(function(b){b.onclick=function(){openCovered();};});
   document.querySelectorAll('[data-cover]').forEach(function(b){b.onclick=function(){
     var id=b.dataset.cover,p=PX();setLocal(id,function(z){z.se=true;z.manual=true;});if(p.c.indexOf(id)<0)p.c.push(id);if(p.a.indexOf(id)<0)p.a.push(id);p.lc=true;paxSave();render();
     post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Counted as covered for '+paxName());})
@@ -2247,7 +2255,7 @@ function wire(){
   }
 }
 
-function find(id){var a=D.rows.concat(D.review);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
+function find(id){var a=D.rows.concat(D.review,D.ext||[]);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
 
 function openSheet(id){
   var r=find(id); if(!r)return;
@@ -2342,11 +2350,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.23-1417'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.23-1422'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1417')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1422')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
