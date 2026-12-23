@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.23';
+const BACKEND_VERSION = '2026.12.24';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -636,6 +636,13 @@ function api_(d) {
     if (d.action === 'cards') return { ok: true, cards: saveCards_(d.cards || []) };
     if (d.action === 'income') { setSetting_('income', d.income || {}); return { ok: true }; }
     if (d.action === 'buddy') { setSetting_('buddy', d.buddy || {}); return { ok: true }; }
+    if (d.action === 'pax') {            // shared spending: who the person covers, answered questions, covered payments
+      const x = d.pax || {}, ids = v => (Array.isArray(v) ? v : []).map(i => String(i).slice(0, 40)).slice(-600);
+      const out = { n: String(x.n || '').slice(0, 30), off: !!x.off, c: ids(x.c).slice(-400), a: ids(x.a) };
+      if (x.lc === true || x.lc === false) out.lc = x.lc;
+      setSetting_('pax', out);
+      return { ok: true };
+    }
     if (d.action === 'dismissAlert') {
       const al = getSettings_().alerts || [];
       al.forEach(a => { if (a.id === d.id) a.dismissed = true; });

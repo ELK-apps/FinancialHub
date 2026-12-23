@@ -105,7 +105,7 @@ main{padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-ar
 .tag{display:inline-block;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .empty{text-align:center;color:var(--ink3);padding:36px 12px}
 .rv{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
-.rv .top{display:flex;gap:12px;align-items:center}
+.rv .top{display:flex;gap:12px;align-items:center;padding:0}
 .rv .why{font-size:12px;color:var(--ink3);margin:8px 0 10px}
 .rv .acts{display:flex;gap:8px}
 .btn{flex:1;padding:11px;border-radius:12px;font-weight:600;text-align:center;border:1px solid var(--line)}
@@ -680,7 +680,7 @@ function verLine(){
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
   return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
 }
-var LATEST_ENGINE='2026.12.23',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
+var LATEST_ENGINE='2026.12.24',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
 function latestEngine(){return /^\d{4}\./.test(LATEST_ENGINE)?LATEST_ENGINE:'';}
 // Asks the sheet script whether it has the small loader that can update itself (older scripts do not).
 function checkLatest(){
@@ -724,7 +724,8 @@ function viewOv(x){
   if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
-  var rv=D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'';
+  var nq=paxCount(),rq=nq?'<button class="note duenote" data-go="rv">'+nq+' payment'+(nq>1?'s':'')+' may have been shared. Open Review to say who it was for.</button>':'';
+  var rv=rq+(D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'');
   return '<main>'+oldScriptNote()+iconCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
@@ -744,8 +745,96 @@ function viewTx(){
   return '<main><div class="search"><input id="q" type="search" placeholder="Search payments" value="'+esc(state.q)+'" autocomplete="off"></div>'+chips+'<div id="txlist">'+out+'</div></main>';
 }
 
+/* ================= Shared spending: who I cover, usual amounts per payee, solo-or-shared questions ================= */
+var PAX_SCRIPT='2026.12.24',PAX_CATS=['Food & Dining','Groceries','Shopping','Entertainment','Personal Care'];
+function paxOn(){return !!BOOT.bv&&!vlt(BOOT.bv,PAX_SCRIPT);}
+function PX(){if(!SET.pax||typeof SET.pax!=='object')SET.pax={};var p=SET.pax;if(!Array.isArray(p.c))p.c=[];if(!Array.isArray(p.a))p.a=[];return p;}
+function paxName(){return PX().n||'my partner';}
+var paxTimer=0;
+function paxSave(){clearTimeout(paxTimer);paxTimer=setTimeout(function(){var p=PX();p.c=p.c.slice(-400);p.a=p.a.slice(-600);
+  post({action:'pax',pax:p}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'Server said no');}).catch(function(e){toast('Could not save: '+(e.message||e),true);});},500);}
+function isCov(r){return isSplit(r)&&PX().c.indexOf(r.id)>=0;}
+function med(a){var q=a.slice().sort(function(x,y){return x-y;}),n=q.length;return n?(n%2?q[(n-1)/2]:(q[n/2-1]+q[n/2])/2):0;}
+// Payments at one payee within 10 minutes are one meal (two taps for one bill).
+function paxMeals(){
+  var rows=(D.ext||[]).slice().sort(function(a,b){return a.t-b.t;}),out=[],by={};
+  rows.forEach(function(r){var k=sameKey(r.m),g=by[k];
+    if(g&&r.t-g.t<=600000){g.rows.push(r);g.a+=r.a;g.t=r.t;}else{g={k:k,rows:[r],a:r.a,t:r.t,t0:r.t};by[k]=g;out.push(g);}});
+  return out;
+}
+function mealShared(g){return g.rows.every(function(r){return isSplit(r);});}
+function paxHist(meals,g){var solo=[],sh=[],rat=[];
+  meals.forEach(function(m){if(m===g||m.k!==g.k||m.t>=g.t0)return;if(mealShared(m)){sh.push(m.a);var m0=0;m.rows.forEach(function(r){m0+=mine(r);});rat.push(m0/m.a);}else solo.push(m.a);});
+  return {solo:solo,sh:sh,rat:rat};
+}
+function paxUsual(r){var ms=paxMeals(),g=ms.filter(function(m){return m.rows.some(function(z){return z.id===r.id;});})[0];if(!g)return 0;var h=paxHist(ms,g);return h.solo.length>=3?med(h.solo):0;}
+// Decides each recent meal: leave it alone, count it as shared automatically, or ask.
+function paxPlan(){
+  var plan={ask:[],auto:[]};if(!paxOn()||PX().off)return plan;
+  var ms=paxMeals(),p=PX(),since=Date.now()-3*864e5;
+  ms.forEach(function(g){
+    if(g.t<since||g.a<5||PAX_CATS.indexOf(g.rows[0].c)<0)return;
+    if(g.rows.some(function(r){return isSplit(r)||p.a.indexOf(r.id)>=0;}))return;
+    var h=paxHist(ms,g),near=function(v,x,f){return v>0&&Math.abs(x-v)/v<=f;};
+    var ms0=h.solo.length>=3?med(h.solo):0,mh=h.sh.length>=2?med(h.sh):0;
+    if(mh&&near(mh,g.a,0.2)&&!(ms0&&near(ms0,g.a,0.2))){plan.auto.push({g:g,ratio:Math.round(med(h.rat)*100)/100||0.5});return;}
+    if(ms0){if(g.a<=ms0*1.3||g.a-ms0<4)return;plan.ask.push({g:g,usual:ms0});return;}
+    if(g.a>=(g.rows[0].c==='Food & Dining'?10:30))plan.ask.push({g:g,usual:0});
+  });
+  plan.ask.reverse();   // newest first
+  return plan;
+}
+function paxCount(){return paxPlan().ask.length;}
+// ratio = my share (1 = just me). cov = I cover the rest, so it is not owed back.
+function paxApply(rows,ratio,cov){
+  var p=PX();
+  rows.forEach(function(r){
+    var sh=ratio>=0.999?null:Math.round(r.a*ratio*100)/100;
+    if(p.a.indexOf(r.id)<0)p.a.push(r.id);
+    if(sh==null)return;
+    setLocal(r.id,function(z){z.sh=sh;z.se=!!cov;z.manual=!!cov;});
+    if(cov){if(p.c.indexOf(r.id)<0)p.c.push(r.id);}else p.c=p.c.filter(function(x){return x!==r.id;});
+    post({action:'split',id:r.id,share:sh}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');return cov?post({action:'settle',id:r.id,settled:true}):res;})
+      .catch(function(e){setLocal(r.id,function(z){z.sh=null;z.se=false;});p.c=p.c.filter(function(x){return x!==r.id;});render();toast('Could not save the split: '+(e.message||e),true);});
+  });
+  if(ratio<0.999)p.lc=!!cov;
+  paxSave();
+}
+function paxAuto(){
+  var pl=paxPlan();if(!pl.auto.length)return;
+  var n=0;pl.auto.forEach(function(x){paxApply(x.g.rows,x.ratio,true);n++;});
+  render();toast('Counted '+n+' payment'+(n>1?'s':'')+' as shared with '+paxName()+' from your usual pattern. Tap one to undo.');
+}
+function paxCovered(mk){var t=0,n=0;(D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk&&isCov(r)){t+=r.a-mine(r);n++;}});return {t:t,n:n};}
+function paxAsksHtml(){
+  var pl=paxPlan();if(!pl.ask.length)return '';
+  return '<h4 style="margin:4px 0 8px">Solo or shared?</h4>'+pl.ask.slice(0,5).map(function(x,i){var g=x.g,r=g.rows[0];
+    var why=x.usual?esc(r.m)+' is usually about S$'+money(x.usual)+'. This was S$'+money(g.a)+(g.rows.length>1?' in '+g.rows.length+' payments':'')+'. Did someone join you?':'S$'+money(g.a)+(g.rows.length>1?' in '+g.rows.length+' payments':'')+' at '+esc(r.m)+'. Was this just you?';
+    return '<div class="rv"><div class="top"><span class="ico" style="background:'+st(r.c)[0]+'">'+st(r.c)[1]+'</span><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(r.m)+'</div><div style="font-size:12px;color:var(--ink3)">'+dlabel(g.t)+', '+tlabel(g.t)+'</div></div><b class="num">S$'+money(g.a)+'</b></div>'+
+      '<div class="why">'+why+'</div><div class="acts"><button class="btn pri" data-pxs="'+i+'">Just me</button><button class="btn" data-pxh="'+i+'">Shared 50/50</button><button class="btn" data-pxo="'+i+'">Other</button></div></div>';}).join('');
+}
+function paxWire(){
+  var pl=paxPlan().ask.slice(0,5);
+  document.querySelectorAll('[data-pxs]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxs];if(!x)return;paxApply(x.g.rows,1,false);render();toast('Counted as just you');};});
+  document.querySelectorAll('[data-pxh]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxh];if(!x)return;paxApply(x.g.rows,0.5,true);render();toast('Split 50/50. S$'+money(x.g.a/2)+' is covered for '+paxName()+'.');};});
+  document.querySelectorAll('[data-pxo]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxo];if(!x)return;var p=PX();x.g.rows.forEach(function(r){if(p.a.indexOf(r.id)<0)p.a.push(r.id);});paxSave();openSheet(x.g.rows[0].id);};});
+}
+function openPax(){
+  var p=PX(),ok=paxOn();
+  var h='<h3>Shared spending</h3><div class="meta">For payments where you cover someone else\'s share</div>'+
+   (ok?'':'<div class="note">This needs the newest sheet script. Open Settings and tap Update now first.</div>')+
+   '<label class="fld">Who do you usually cover?<input id="pxn" type="text" maxlength="30" placeholder="e.g. my wife" value="'+esc(p.n||'')+'"></label>'+
+   '<button class="setrow" id="pxq"><span class="tx"><b>Ask me when a payment looks shared</b><small>Food, groceries and shopping that cost more than your usual at that payee. Answer once and it learns.</small></span><span class="sw'+(p.off?'':' on')+'"></span></button>'+
+   '<p class="fine" style="margin:6px 0 0">A covered payment counts only your share in your spending. It is not listed as owed to you and sends no reminders. The rest shows under Covered on the Money tab.</p>';
+  openCustom(h,function(){
+    $('#pxn').onchange=function(){PX().n=$('#pxn').value.trim().slice(0,30);paxSave();render();};
+    $('#pxq').onclick=function(){var q=PX();q.off=!q.off;$('#pxq .sw').classList.toggle('on',!q.off);paxSave();render();};
+  });
+}
+
 function viewRv(){
-  var items=D.review;
+  var items=D.review,asks=paxAsksHtml();
+  if(!items.length&&asks)return '<main>'+asks+'</main>';
   if(!items.length)return '<main><div class="card empty">All caught up. Every payment has a category you can trust.</div></main>';
   var cards=items.map(function(r){
     var s=st(r.c),paynow=/paynow/i.test(r.s);
@@ -753,7 +842,7 @@ function viewRv(){
     return '<div class="rv"><div class="top"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.m)+'</div><div style="font-size:12px;color:var(--ink3)">'+dlabel(r.t)+', '+tlabel(r.t)+'</div></div><b class="num">S$'+money(r.a)+'</b></div>'+
       '<div class="why">'+why+' Currently <b>'+esc(r.c)+'</b>.</div><div class="acts"><button class="btn pri" data-confirm="'+esc(r.id)+'">Correct</button><button class="btn" data-edit="'+esc(r.id)+'">Change</button></div></div>';
   }).join('');
-  return '<main><div class="note" style="background:var(--surface);color:var(--ink2)">Correct keeps the guess and remembers it for this payee. Change picks another category and can fix all past payments from the same payee.</div>'+cards+'</main>';
+  return '<main>'+asks+'<div class="note" style="background:var(--surface);color:var(--ink2)">Correct keeps the guess and remembers it for this payee. Change picks another category and can fix all past payments from the same payee.</div>'+cards+'</main>';
 }
 
 /* ================= Money: cards, due dates, miles, insights, income ================= */
@@ -1131,7 +1220,7 @@ function owedHtml(){
   return '<div class="card"><div class="hrow"><h2>Owed to you</h2><b class="num">S$'+money(tot)+'</b></div>'+l.map(function(o){var r=o.r;
     return '<div class="urow" style="align-items:center"><span>'+esc(r.m)+'<br><span style="font-size:12px;color:var(--ink3)">'+esc(dlabel(r.t))+(o.got>0?', S$'+money(o.got)+' of S$'+money(o.owed)+' back':', paid S$'+money(r.a))+'</span>'+
       (o.days>=3?'<br><span class="due '+(o.days>=7?'late':'soon')+'" style="display:inline-block;margin-top:4px">Not paid back for '+o.days+' days</span>':'')+
-      '</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none"><b class="num">S$'+money(o.left)+'</b><button class="btn sm" data-settle="'+esc(r.id)+'">Paid back</button></span></div>';}).join('')+
+      '</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none"><b class="num">S$'+money(o.left)+'</b><button class="btn sm" data-settle="'+esc(r.id)+'">Paid back</button>'+(paxOn()?'<button class="btn sm" data-cover="'+esc(r.id)+'">I covered it</button>':'')+'</span></div>';}).join('')+
     '<p class="fine" style="margin-left:0">PayNow money coming into OCBC is matched to these automatically. You also get an email if a bill is not paid back after 3, 7 and 14 days.</p></div>';
 }
 function moneyInHtml(){
@@ -1159,7 +1248,7 @@ function openLink(id){
     post({action:'linkIncoming',id:x.id,txid:t,remember:rem}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(t==='ignore'?'Hidden':t==='income'?(rem?'Counted as income. Future money from this sender will be too.':'Counted as income'):t?'Linked':'Unlinked');})
     .catch(function(e){x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});});
 }
-function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual)r.se=(got[r.id]||0)>=r.a-mine(r)-0.011;});}
+function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual&&!isCov(r))r.se=(got[r.id]||0)>=r.a-mine(r)-0.011;});}
 function owedNote(){
   var l=openSplits().filter(function(o){return o.days>=3;});if(!l.length)return '';
   var tot=0;l.forEach(function(o){tot+=o.left;});
@@ -1261,7 +1350,8 @@ function viewMoney(){
     :'<p style="margin:0;color:var(--ink2);font-size:14px">Income fills in by itself when salary arrives in your account: tap <b>Income</b> on it once under Money in, and the app remembers the sender. You can also enter a monthly salary.</p>')+
     '<button class="link" id="editInc">'+(INCOME.salary||INCOME.extras.length?'Edit income':'Enter salary instead')+'</button></div>';
   var ow=owedHtml(),mi=moneyInHtml();
-  return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
+  var cv=paxCovered(mk),cvCard=(cv.n?'<div class="card"><div class="hrow"><h2>Covered for '+esc(paxName())+'</h2><b class="num">S$'+money(cv.t)+'</b></div><p class="fine" style="margin-left:0">Their share of '+cv.n+' shared payment'+(cv.n>1?'s':'')+' this month. Not counted in your spending, not owed back.</p></div>':'');
+  return topbar('Money','Income, money owed to you and money coming in')+'<main><div class="cols">'+incCard+cvCard+(ow||'<div class="card"><h2>Owed to you</h2><p class="fine" style="margin-left:0">Nothing owed. Split a bill from Payments and it shows here until it is paid back.</p></div>')+'</div>'+
     (mi?'<div class="cols" style="margin-top:14px">'+mi+'</div>':'')+'</main>';
 }
 // Income = deposits marked as income this month + one-off extras; falls back to the salary entered.
@@ -1319,6 +1409,10 @@ function wireMo(){
     var id=b.dataset.settle;setLocal(id,function(z){z.se=true;z.manual=true;});render();
     post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Marked as paid back');})
     .catch(function(e){setLocal(id,function(z){z.se=false;});render();toast('Could not save: '+(e.message||e),true);});};});
+  document.querySelectorAll('[data-cover]').forEach(function(b){b.onclick=function(){
+    var id=b.dataset.cover,p=PX();setLocal(id,function(z){z.se=true;z.manual=true;});if(p.c.indexOf(id)<0)p.c.push(id);if(p.a.indexOf(id)<0)p.a.push(id);p.lc=true;paxSave();render();
+    post({action:'settle',id:id,settled:true}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Counted as covered for '+paxName());})
+    .catch(function(e){setLocal(id,function(z){z.se=false;});p.c=p.c.filter(function(x){return x!==id;});render();toast('Could not save: '+(e.message||e),true);});};});
   document.querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){openLink(b.dataset.inc);};});
   document.querySelectorAll('[data-newcard]').forEach(function(b){b.onclick=function(){openNewCard(b.dataset.newcard);};});
   document.querySelectorAll('[data-dismiss]').forEach(function(b){b.onclick=function(){
@@ -1900,11 +1994,13 @@ function openSettings(){
    '<label class="fld" id="tidyWrap" style="'+(tidyMode()!=='off'?'':'display:none;')+'margin:0 0 12px">Clear them by<select id="tidyHow"><option value="archive"'+(tidyMode()==='archive'?' selected':'')+'>Marking as read and archiving</option><option value="trash"'+(tidyMode()==='trash'?' selected':'')+'>Moving to Trash (30 days to undo)</option></select></label>'+
    '<p class="fine" style="margin:0 0 4px">Text messages and Wallet notifications cannot be cleared by any app on iPhone. To cut those, turn off SMS alerts for Apple Pay payments in your bank app.</p>'+
    '<button class="setrow" id="setNot"><span class="tx"><b>Bank notifications</b><small>Which alerts the app reads for each card, and which you can turn off</small></span><span aria-hidden="true">\u203A</span></button>'+
+   '<button class="setrow" id="setPax"><span class="tx"><b>Shared spending</b><small>Count only your share when you cover someone, and learn your usual amounts</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<button class="setrow" id="setWid"><span class="tx"><b>Home Screen widget</b><small>Buddy, total and latest payments on your Home Screen</small></span><span aria-hidden="true">\u203A</span></button>'+
    '<div class="setver">'+scriptRow()+stmtFound()+verLine()+'</div>';
   openCustom(h,function(){
     $('#setWid').onclick=function(){openWidget();};
     $('#setNot').onclick=function(){openNotif();};
+    $('#setPax').onclick=function(){openPax();};
     function paint(m){$('#setTidy .sw').classList.toggle('on',m!=='off');$('#tidyWrap').style.display=m!=='off'?'':'none';$('#tidyHow').value=m==='trash'?'trash':'archive';}
     $('#setTidy').onclick=function(){var m=tidyMode()==='off'?'archive':'off';paint(m);saveTidy(m,paint);};
     $('#tidyHow').onchange=function(){saveTidy($('#tidyHow').value,paint);};
@@ -2110,6 +2206,7 @@ function shopTap(k){
 function render(){
   initTidy();
   if(autoStmt()&&!INSAVE&&!AUTOSAVED){AUTOSAVED=true;setTimeout(function(){saveCards('',true);},300);}
+  if(window.__paxFor!==D){window.__paxFor=D;if(paxOn())setTimeout(paxAuto,50);}
   var x=derive(),t=state.tab;
   var h=t==='ov'?hero(x)+viewOv(x):t==='tx'?topbar('Payments',D.rows.length+' payments, S$'+money(x.total)+' your share',true)+viewTx():
     t==='cd'?viewCards():t==='mo'?viewMoney():topbar('Review','Check the categories the app guessed')+viewRv();
@@ -2119,7 +2216,8 @@ function render(){
   if(cb){if(nAttn){cb.style.display='grid';cb.textContent=nAttn;}else cb.style.display='none';}
   var scroll=window.scrollY;
   $('#app').innerHTML=h;
-  var b=$('#badge'); if(D.review.length){b.style.display='grid';b.textContent=D.review.length>99?'99+':D.review.length;}else b.style.display='none';
+  var b=$('#badge'),nb=D.review.length+paxCount(); if(nb){b.style.display='grid';b.textContent=nb>99?'99+':nb;}else b.style.display='none';
+  paxWire();
   document.querySelectorAll('nav button').forEach(function(n){n.classList.toggle('on',n.dataset.tab===state.tab);});
   wire(); window.scrollTo(0,scroll);
 }
@@ -2153,12 +2251,13 @@ function find(id){var a=D.rows.concat(D.review);for(var i=0;i<a.length;i++)if(a[
 function openSheet(id){
   var r=find(id); if(!r)return;
   state.sel=r;state.pick=r.c;state.apply=r.st==='guess';
-  state.splitN=1;state.share='';
+  state.splitN=1;state.share='';state.cov=isCov(r)?true:(PX().lc!==undefined?!!PX().lc:!!PX().n);
   if(isSplit(r)){state.splitN='c';state.share=Number(r.sh);for(var n=2;n<=6;n++)if(Math.abs(Math.round(r.a/n*100)/100-Number(r.sh))<0.011){state.splitN=n;break;}}
   drawSheet();
   $('#scrim').style.display='block';
   requestAnimationFrame(function(){requestAnimationFrame(function(){$('#sheet').classList.add('open');});});
 }
+function shareText(r){var v=shareVal(r);return v<r.a-0.004?'Your spending counts S$'+money(v)+'. '+(paxOn()&&state.cov?'S$'+money(r.a-v)+' is covered, not owed back.':'S$'+money(r.a-v)+' is owed back to you.')+' The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';}
 function shareVal(r){if(state.splitN===1)return r.a;if(state.splitN==='c'){var v=Number(state.share);return (state.share===''||isNaN(v))?r.a:Math.min(r.a,Math.max(0,v));}return Math.round(r.a/state.splitN*100)/100;}
 function splitHtml(r){
   var opts=[1,2,3,4,5,6].map(function(n){return '<button class="schip'+(state.splitN===n?' on':'')+'" data-n="'+n+'">'+(n===1?'Not split':n+' ways')+'</button>';}).join('')+
@@ -2166,18 +2265,20 @@ function splitHtml(r){
   var v=shareVal(r);
   return '<h4>Split the bill</h4><div class="schips">'+opts+'</div>'+
     (state.splitN==='c'?'<label class="fld">My share (S$)<input id="shr" type="number" inputmode="decimal" step="0.01" value="'+esc(state.share)+'"></label>':'')+
-    '<div class="fine" id="shtxt" style="margin:8px 0 0">'+(v<r.a-0.004?'Your spending counts S$'+money(v)+'. S$'+money(r.a-v)+' is owed back to you. The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.')+'</div>';
+    (paxOn()&&v<r.a-0.004?'<div class="tog" id="covtog"><div>I am covering the rest<small>Not owed back and no reminders'+(PX().n?'. Counted as covered for '+esc(PX().n):'')+'</small></div><span class="sw'+(state.cov?' on':'')+'"></span></div>':'')+
+    '<div class="fine" id="shtxt" style="margin:8px 0 0">'+shareText(r)+'</div>';
 }
 function drawSheet(){
   var r=state.sel,s=$('#sheet');
   var grid=CATS.map(function(c){var z=st(c);return '<button class="gc'+(state.pick===c?' on':'')+'" data-pick="'+esc(c)+'"><span class="ico" style="background:'+z[0]+'">'+z[1]+'</span>'+esc(c)+'</button>';}).join('');
-  s.innerHTML='<div class="grab"></div><h3>'+esc(r.m)+'</h3><div class="meta num">S$'+money(r.a)+' \u00B7 '+dlabel(r.t)+', '+tlabel(r.t)+'</div><div class="grid">'+grid+'</div>'+
+  s.innerHTML='<div class="grab"></div><h3>'+esc(r.m)+'</h3><div class="meta num">S$'+money(r.a)+' \u00B7 '+dlabel(r.t)+', '+tlabel(r.t)+(paxUsual(r)?' \u00B7 usually about S$'+money(paxUsual(r)):'')+'</div><div class="grid">'+grid+'</div>'+
    '<div class="tog" id="tog"><div>Use this category for every payment to this payee<small>Updates past ones and files future ones automatically</small></div><span class="sw'+(state.apply?' on':'')+'"></span></div>'+splitHtml(r)+'<div style="height:18px"></div>'+
    '<div style="display:flex;gap:8px"><button class="btn bad" id="del">Delete</button><button class="btn pri" id="save">Save</button></div>';
   s.querySelectorAll('[data-pick]').forEach(function(b){b.onclick=function(){state.pick=b.dataset.pick;drawSheet();};});
   $('#tog').onclick=function(){state.apply=!state.apply;drawSheet();};
   s.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){var n=b.dataset.n;state.splitN=n==='c'?'c':Number(n);if(n==='c'&&state.share==='')state.share=Math.round(r.a/2*100)/100;drawSheet();if(n==='c'){var i=$('#shr');i.focus();}};});
-  var shr=$('#shr');if(shr)shr.oninput=function(){state.share=shr.value;var v=shareVal(r);$('#shtxt').textContent=v<r.a-0.004?'Your spending counts S$'+money(v)+'. S$'+money(r.a-v)+' is owed back to you. The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';};
+  var shr=$('#shr');if(shr)shr.oninput=function(){state.share=shr.value;$('#shtxt').textContent=shareText(r);};
+  var ct=$('#covtog');if(ct)ct.onclick=function(){state.cov=!state.cov;drawSheet();};
   $('#save').onclick=save; $('#del').onclick=del;
 }
 function openCustom(html,wireFn){var s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;wireFn(s);$('#scrim').style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('open');});});}
@@ -2196,13 +2297,17 @@ function setLocal(id,fn){[D.rows,D.review,D.ext||[]].forEach(function(a){a.forEa
 function save(){
   var r=state.sel,cat=state.pick,apply=state.apply;
   var v=shareVal(r),newSh=v<r.a-0.004?v:null,oldSh=isSplit(r)?Number(r.sh):null;
-  if(newSh!==oldSh){
-    var prevSh=r.sh,prevSe=r.se;
-    setLocal(r.id,function(z){z.sh=newSh;if(newSh==null)z.se=false;});
-    post({action:'split',id:r.id,share:newSh==null?'':newSh}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');})
-    .catch(function(e){setLocal(r.id,function(z){z.sh=prevSh;z.se=prevSe;});render();toast('Could not save the split: '+(e.message||e),true);});
+  var wantCov=paxOn()&&newSh!=null&&!!state.cov,wasCov=isCov(r);
+  if(newSh!==oldSh||wantCov!==wasCov){
+    var prevSh=r.sh,prevSe=r.se,pp=PX(),prevC=pp.c.slice();
+    setLocal(r.id,function(z){z.sh=newSh;if(newSh==null)z.se=false;else if(paxOn()){z.se=wantCov;z.manual=wantCov;}});
+    if(wantCov){if(pp.c.indexOf(r.id)<0)pp.c.push(r.id);}else pp.c=pp.c.filter(function(x){return x!==r.id;});
+    if(paxOn()&&(wantCov||wasCov)){if(pp.a.indexOf(r.id)<0)pp.a.push(r.id);pp.lc=wantCov;paxSave();}
+    post({action:'split',id:r.id,share:newSh==null?'':newSh}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');
+      return (paxOn()&&newSh!=null&&wantCov!==wasCov)?post({action:'settle',id:r.id,settled:wantCov}):res;})
+    .catch(function(e){setLocal(r.id,function(z){z.sh=prevSh;z.se=prevSe;});pp.c=prevC;render();toast('Could not save the split: '+(e.message||e),true);});
   }
-  if(cat===r.c&&!apply){closeSheet();render();toast(newSh!==oldSh?(newSh==null?'Split removed':'Split saved'):'No changes');return;}
+  if(cat===r.c&&!apply){closeSheet();render();toast(newSh!==oldSh||wantCov!==wasCov?(newSh==null?'Split removed':'Split saved'):'No changes');return;}
   var ids=[r.id]; if(apply){var k=sameKey(r.m);D.rows.concat(D.review).forEach(function(z){if(sameKey(z.m)===k&&ids.indexOf(z.id)<0)ids.push(z.id);});}
   var snap=snapshot();
   applyLocal(ids,cat);closeSheet();render();
@@ -2236,11 +2341,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.23-0518'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.23-1357'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-0518')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.23-1357')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
