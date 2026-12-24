@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.24.4';
+const BACKEND_VERSION = '2026.12.24.5';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -863,7 +863,10 @@ function addIncoming_(from, amount, source, date) {
   try {
     const sh = incomingSheet_();
     // Same deposit from SMS and email: keep one, and keep the sender's name from the email.
-    const dup = loadIncoming_().find(x => Math.abs(x.a - amount) < 0.011 && Math.abs(x.t - date.getTime()) < 20 * 60000);
+    // Two payments of the same amount at the same time from DIFFERENT people are two deposits, not a duplicate.
+    const nm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const sameWho = (a, b) => { a = nm(a); b = nm(b); return !a || !b || a.indexOf(b) === 0 || b.indexOf(a) === 0; };
+    const dup = loadIncoming_().find(x => Math.abs(x.a - amount) < 0.011 && Math.abs(x.t - date.getTime()) < 20 * 60000 && sameWho(x.from, from));
     if (dup) {
       if (from && !dup.from) sh.getRange(dup.i, 2).setValue(from);
       return 'duplicate skipped';
