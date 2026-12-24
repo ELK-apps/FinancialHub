@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.24.1';
+const BACKEND_VERSION = '2026.12.24.2';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -25,7 +25,7 @@ function setup() {
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('SECRET')) {
     p.setProperty('SECRET', Utilities.getUuid().replace(/-/g, ''));
-    p.setProperty('LINK_OPEN_UNTIL', String(Date.now() + 48 * 3600000));   // first open of the web app shows the phone link
+    p.setProperty('LINK_OPEN_UNTIL', String(Date.now() + 6 * 3600000));   // for 6 hours the web app link shows the phone setup page (any number of opens, so a wrong first open does no harm)
   }
   setImportTrigger_('10');   // alert emails are read every 10 minutes (see pace_)
   if (!ss.getSheetByName(ST)) ss.insertSheet(ST).appendRow(['Key', 'Value (managed by the app)']);
@@ -557,14 +557,13 @@ function newId_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 10); }
 function doGet(e) {
   const secret = PropertiesService.getScriptProperties().getProperty('SECRET');
   if (!e.parameter.k && Number(PropertiesService.getScriptProperties().getProperty('LINK_OPEN_UNTIL') || 0) > Date.now()) {
-    PropertiesService.getScriptProperties().deleteProperty('LINK_OPEN_UNTIL');   // works once only
     return welcomePage_(ScriptApp.getService().getUrl(), secret);
   }
   if (!e.parameter.k && e.parameter.format !== 'json') {   // a person pasted the bare link into a browser: explain instead of a bare error (no link or secret shown)
     return HtmlService.createHtmlOutput('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px -apple-system,Segoe UI,Roboto,sans-serif;max-width:460px;margin:12vh auto;padding:0 20px;color:#222">' +
       '<h2 style="margin:0 0 8px">Not authorised</h2><p>This link is private. It only works together with your secret, so opening it on its own shows this page.</p>' +
       '<p><b>To open your app:</b> use the FinancialHub icon on your iPhone Home Screen.</p>' +
-      '<p><b>Setting up, or lost the setup page?</b> In your Google Sheet choose <b>FinancialHub</b>, then <b>2. Show my phone link again</b>. Then, within 15 minutes, open your Web app link <b>once, in Safari on your iPhone</b>.</p></body>')
+      '<p><b>Setting up, or lost the setup page?</b> In your Google Sheet choose <b>FinancialHub</b>, then <b>2. Show my phone link again</b>. Then open your Web app link in <b>Safari on your iPhone</b> within the hour.</p></body>')
       .setTitle('FinancialHub').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   if ((e.parameter.k || '') !== secret) return ContentService.createTextOutput('Not authorised');
@@ -959,10 +958,10 @@ function setupFromMenu() {
     'Execute as Me, Who has access Anyone > Deploy. Then open the Web app link it shows, on her iPhone.');
 }
 
-// Lets the web app link show the phone setup page once more (for 15 minutes).
+// Lets the web app link show the phone setup page again (for 1 hour).
 function showPhoneLinkAgain() {
-  PropertiesService.getScriptProperties().setProperty('LINK_OPEN_UNTIL', String(Date.now() + 15 * 60000));
-  const msg = 'For the next 15 minutes, opening your web app link (Apps Script > Deploy > Manage deployments) shows the phone setup page again.';
+  PropertiesService.getScriptProperties().setProperty('LINK_OPEN_UNTIL', String(Date.now() + 60 * 60000));
+  const msg = 'For the next hour, opening your web app link (Apps Script > Deploy > Manage deployments) shows the phone setup page again.';
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
 
@@ -974,7 +973,7 @@ function welcomePage_(url, secret) {
     'h1{font-size:26px;margin:0 0 6px}.c{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 6px 20px -12px rgba(16,40,44,.3)}' +
     'a.b{display:block;text-align:center;background:#0b7a75;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:14px;margin-top:10px}' +
     'code{display:block;word-break:break-all;background:#eef2f3;border-radius:10px;padding:10px;font-size:13px;margin-top:6px}small{color:#4d6468}</style>' +
-    '<main><h1>FinancialHub is ready</h1><small>This page shows once. Keep it open until you finish the steps below.</small>' +
+    '<main><h1>FinancialHub is ready</h1><small>This page stays available for a few hours after setup. Keep your link and secret private.</small>' +
     '<div class="c"><b>Step 1: the app</b><br><small>On her iPhone, in Safari:</small><a class="b" href="' + esc(link) + '">Open FinancialHub</a>' +
     '<small>Then tap Share, then Add to Home Screen.</small></div>' +
     '<div class="c"><b>Step 2: automatic tracking</b><br><small>' + (SHORTCUT_URL ? 'Install the shortcut and paste these two when it asks. Then create the 3 automations in the guide.' : 'The Shortcuts automations need these two:') + '</small>' +
