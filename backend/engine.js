@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.24';
+const BACKEND_VERSION = '2026.12.24.1';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -560,6 +560,13 @@ function doGet(e) {
   if (!e.parameter.k && Number(PropertiesService.getScriptProperties().getProperty('LINK_OPEN_UNTIL') || 0) > Date.now()) {
     PropertiesService.getScriptProperties().deleteProperty('LINK_OPEN_UNTIL');   // works once only
     return welcomePage_(ScriptApp.getService().getUrl(), secret);
+  }
+  if (!e.parameter.k && e.parameter.format !== 'json') {   // a person pasted the bare link into a browser: explain instead of a bare error (no link or secret shown)
+    return HtmlService.createHtmlOutput('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px -apple-system,Segoe UI,Roboto,sans-serif;max-width:460px;margin:12vh auto;padding:0 20px;color:#222">' +
+      '<h2 style="margin:0 0 8px">Not authorised</h2><p>This link is private. It only works together with your secret, so opening it on its own shows this page.</p>' +
+      '<p><b>To open your app:</b> use the FinancialHub icon on your iPhone Home Screen.</p>' +
+      '<p><b>Setting up, or lost the setup page?</b> In your Google Sheet choose <b>FinancialHub</b>, then <b>2. Show my phone link again</b>. Then, within 15 minutes, open your Web app link <b>once, in Safari on your iPhone</b>.</p></body>')
+      .setTitle('FinancialHub').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   if ((e.parameter.k || '') !== secret) return ContentService.createTextOutput('Not authorised');
   const offset = parseInt(e.parameter.o, 10) || 0;
