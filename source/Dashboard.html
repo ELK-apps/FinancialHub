@@ -2045,7 +2045,7 @@ function iconCard(){
   var sel=curIcon();applyIcon(sel);
   var keys=['bao','glimmer','wanderfin','milo','pip','nibble','hoot','kaleido'];
   var th=keys.map(function(k){return '<button class="icopick'+(k===sel?' on':'')+'" data-icon="'+k+'" aria-label="'+(PETS[k]?PETS[k].name:'Egg')+'"><img src="icon-'+k+'.png" alt="" width="64" height="64"><small>'+(PETS[k]?PETS[k].name:'Egg')+'</small></button>';}).join('');
-  return '<div class="card iconpick"><h2>Pick your app icon</h2><p class="fine" style="margin:0 0 10px">Choose the character you like, then tap Share and Add to Home Screen. You get the icon you picked.</p><div class="icorow">'+th+'</div><button class="mgo" id="iconHide" style="margin-top:12px;background:var(--bg);color:var(--ink2);box-shadow:none">Hide this</button></div>';
+  return '<div class="card iconpick"><h2>Pick your app icon</h2><p class="fine" style="margin:0 0 10px">Choose the character you like. Then in Safari tap the Share button (the square with an arrow pointing up, in the bottom bar) and choose Add to Home Screen. You get the icon you picked.</p><div class="icorow">'+th+'</div><button class="mgo" id="iconHide" style="margin-top:12px;background:var(--bg);color:var(--ink2);box-shadow:none">Hide this</button></div>';
 }
 function coins(G){return Math.max(0,Math.floor(G.xp/2)+(BUDDY.bonus||0)-(BUDDY.spent||0));}
 function syncChrome(t){

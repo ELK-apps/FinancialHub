@@ -40,6 +40,14 @@ code{background:var(--bg);border-radius:6px;padding:1px 6px;font-size:14px;overf
 .fw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .fw div{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
 .fw b{display:block;font-size:16px;margin-bottom:2px}.fw p{margin:0;color:var(--ink2);font-size:14.5px}
+.on{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:1px 11px;font-size:13px;font-weight:800;margin-left:8px;vertical-align:middle;color:var(--ink)}
+.vid{background:var(--card);border-radius:20px;padding:16px 20px;margin-bottom:28px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}.vid video{width:100%;border-radius:12px;background:#0d2a2c;display:block;margin:10px 0}.vid .ch{display:flex;flex-wrap:wrap;gap:6px}.vid .ch button{font:inherit;font-size:13px;border:1px solid rgba(0,0,0,.15);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;cursor:pointer}.vid .ch button:active{opacity:.6}
+.need{background:var(--card);border-radius:20px;padding:16px 20px;margin-bottom:28px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.need ul{margin:6px 0 0;padding-left:20px}.need li{margin:4px 0}
+.trouble details{background:var(--card);border-radius:16px;padding:12px 16px;margin:8px 0;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.trouble summary{cursor:pointer;font-weight:800}
+.trouble details p,.trouble details ol{margin:8px 0 0}
+.trouble ol{padding-left:20px}
 footer{color:var(--ink2);font-size:14px}
 @media(max-width:520px){.part{grid-template-columns:1fr}.num{width:44px;height:44px;font-size:20px;border-radius:14px}}
 @media(prefers-reduced-motion:no-preference){.pets span svg{animation:bob 3s ease-in-out infinite}.pets span:nth-child(2n) svg{animation-delay:-1.5s}}
@@ -54,17 +62,30 @@ footer{color:var(--ink2);font-size:14px}
 <div class="meta"><b>About 15 minutes</b><b>Free, no subscription</b><b>iPhone + Google account</b></div>
 </div></header>
 <main class="band"><div class="wrap">
-<div class="part"><div class="num" style="background:#f28c38">1</div><div><h2>Make your own copy</h2><p class="sub">5 minutes. Easiest on a computer.</p><div class="card"><ol>
-<li>Open the link below and click <b>Make a copy</b>. Your copy lives in your Google Drive and only you can see it.<br><a class="btn" href="https://docs.google.com/spreadsheets/d/1mKEhwwZ6WyouN4qoV5VNEsI1b9x6D9um4g2NBSbYfxM/copy">Make my copy</a></li>
-<li>In your copy, open the <b>FinancialHub</b> menu in the top bar (it can take 10 seconds to appear) and choose <b>1. Set up (first time)</b>. When Google asks for permission, pick your account.<br>
+<div class="vid" id="video"><b>Watch while you set up (6 minutes, with narration)</b>
+<video id="gv" controls playsinline preload="metadata" src="guide/setup-video.mp4"></video>
+<div class="ch"><button type="button" data-t="0">Start</button><button type="button" data-t="14">Copy the sheet</button><button type="button" data-t="37">Google warning</button><button type="button" data-t="89">Deploy</button><button type="button" data-t="108">Open on iPhone</button><button type="button" data-t="130">Home Screen</button><button type="button" data-t="149">Shortcut</button><button type="button" data-t="181">Automations</button><button type="button" data-t="271">Check it works</button><button type="button" data-t="282">Widget</button><button type="button" data-t="342">Stuck?</button></div>
+<p style="margin:10px 0 0;font-size:13px;opacity:.75">The Google and iPhone screens in the video are illustrations of each step. Yours may look slightly different.</p></div>
+<div class="need"><b>Before you start</b>
+<ul>
+<li>A <b>computer</b> for step 1. The Google Sheets phone app cannot run the setup menu.</li>
+<li>An <b>iPhone</b> with <b>Safari</b> for steps 2 and 3. Chrome, Telegram, WhatsApp and other in-app browsers will not work for adding the app.</li>
+<li>A Google account (Gmail).</li>
+<li>Every link on this page opens in a <b>new tab</b>, so this guide stays open where you left it. Come back to this tab when you finish each one.</li>
+</ul></div>
+<div class="part"><div class="num" style="background:#f28c38">1</div><div><h2>Make your own copy</h2><p class="sub">5 minutes. <span class="on">On your computer</span></p><div class="card"><ol>
+<li>Open the link below and click <b>Make a copy</b>. Your copy lives in your Google Drive and only you can see it.<br><a class="btn" href="https://docs.google.com/spreadsheets/d/1mKEhwwZ6WyouN4qoV5VNEsI1b9x6D9um4g2NBSbYfxM/copy" target="_blank" rel="noopener">Make my copy</a></li>
+<li>In your copy, look at the menu bar above the sheet (File, Edit, View...). A new menu called <b>FinancialHub</b> appears at the end after about 10 seconds. If it does not, refresh the page. Click it and choose <b>1. Set up (first time)</b>. When Google asks for permission, pick your account.<br>
 <div class="tip" style="margin-top:8px"><b>Google will say "Google hasn't verified this app". That is normal</b> for a private script, so do not stop here.
 <ol style="margin:6px 0 0 18px">
-<li>Tap <b>Advanced</b>, then <b>Go to FinancialHub (unsafe)</b>.</li>
+<li>Click <b>Go to Financial Hub (unsafe)</b>. It is the underlined link in the pink box. If you only see a link called <b>Advanced</b>, click that first, then the <b>Go to</b> link. Do not click the blue <b>Back to safety</b> button.</li>
 <li>On the next screen, tick <b>Select all</b> so every permission box is ticked. <b>Do not untick any.</b> The app needs all of them and cannot work with only some.</li>
 <li>Tap <b>Continue</b> or <b>Allow</b>.</li>
 </ol>
-If you missed one, remove FinancialHub at <b>myaccount.google.com/permissions</b>, then choose <b>1. Set up (first time)</b> again and tick everything.</div></li>
-<li>Go to <b>Extensions</b>, <b>Apps Script</b>, then <b>Deploy</b>, <b>New deployment</b>. Click the gear, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, and click <b>Deploy</b>. Copy the <b>Web app</b> link and send it to your iPhone, for example by emailing it to yourself.</li>
+<p style="margin:10px 0 4px"><b>What you are allowing.</b> The script lives in your own sheet and runs as you. It can keep your payments in this one sheet, find your bank alert emails and label or bin the ones it has logged, email only you with reminders, add card due dates to your calendar, and download app updates. Google words this as "read, send and delete all your email" because it has no narrower option.</p>
+<p style="margin:4px 0"><b>Why it is safe.</b> Nothing about your spending is sent to us or anyone else. It stays in your Google account. The code is public on GitHub for anyone to read, and you can remove all access any time at <b>myaccount.google.com/permissions</b>. Only continue if you got the link from this guide.</p>
+<p style="margin:4px 0 0">If you missed a box, remove FinancialHub at <b>myaccount.google.com/permissions</b>, then choose <b>1. Set up (first time)</b> again and tick everything. Details for each permission are in the fold-out below.</p></div></li>
+<li>Go to <b>Extensions</b>, <b>Apps Script</b>, then <b>Deploy</b>, <b>New deployment</b>. Click the gear, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, and click <b>Deploy</b>. Copy the <b>Web app</b> link (it ends in <code>/exec</code>) and send it to your iPhone, for example by emailing it to yourself. Do not use a link ending in <code>/dev</code>.</li>
 </ol>
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">What Google will ask, and why it is safe to allow</summary>
 <p class="sub" style="margin-top:8px">Google's wording sounds scary because it only offers broad permissions. The script runs inside your own Google account, and only you can see its data. Each permission, in plain words:</p>
@@ -80,20 +101,35 @@ If you missed one, remove FinancialHub at <b>myaccount.google.com/permissions</b
 <p class="sub">You are trusting the FinancialHub project, because Update installs the version published here. You can read every line of it on GitHub, and you can remove all access any time at <b>myaccount.google.com/permissions</b>.</p>
 </details>
 </div></div></div>
-<div class="part"><div class="num" style="background:#5aa9e6">2</div><div><h2>Put the app on your iPhone</h2><p class="sub">2 minutes.</p><div class="card"><ol>
-<li>Open your Web app link in <b>Safari on your iPhone</b>. A setup page appears with your link and secret. Keep it open until step 3 is done. It stays available for a few hours, so opening it elsewhere first does no harm.</li>
-<li>Tap <b>Open FinancialHub</b>. On the Home tab, pick the app icon you like. Then tap <b>Share</b>, <b>Add to Home Screen</b>, with <b>Open as Web App</b> switched on.</li>
+<div class="part"><div class="num" style="background:#5aa9e6">2</div><div><h2>Put the app on your iPhone</h2><p class="sub">2 minutes. <span class="on">On your iPhone, in Safari</span></p><div class="card"><ol>
+<li>On your iPhone, open the email or message that has your Web app link, press and hold the link and choose <b>Open in Safari</b> (or copy it and paste it into Safari). A setup page appears with your <b>Web app link</b> and <b>Secret</b> in two boxes. Keep that tab open until step 3 is done. It stays available for a few hours, so opening it elsewhere first does no harm.</li>
+<li>Tap <b>Open FinancialHub</b>. The app opens. You will see S$0 everywhere. That is normal, because nothing has been tracked yet.</li>
+<li>On the Home tab, under <b>Pick your app icon</b>, tap the character you like.</li>
+<li>Find Safari's <b>Share</b> button, a square with an arrow pointing up (<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M8 7l4-4 4 4M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/></svg>). On newer iPhones, tap the <b>...</b> button at the bottom right, then <b>Share</b>. On older layouts the icon is in the bottom bar.</li>
+<li>In the list that opens, scroll down and tap <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> switched on and tap <b>Add</b>. From now on, open FinancialHub from the new icon on your Home Screen.</li>
 </ol></div></div></div>
-<div class="part"><div class="num" style="background:#0b7a75">3</div><div><h2>Turn on automatic tracking</h2><p class="sub">8 minutes. Three automations in total.</p><div class="card">
-<p style="margin-top:0">First, on the setup page, tap <b>Install the Financial Hub shortcut</b> (or <a href="https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3">install it here</a>) and paste the <b>Web app link</b> and <b>Secret</b> it shows when asked. Then open <b>Shortcuts</b>, <b>Automation</b>, <b>+</b> and create these three. For each one, choose <b>Run Immediately</b> and turn off <b>Notify When Run</b>.</p>
+<div class="part"><div class="num" style="background:#0b7a75">3</div><div><h2>Turn on automatic tracking</h2><p class="sub">8 minutes. <span class="on">On your iPhone</span> Three automations in total.</p><div class="card">
+<p style="margin-top:0"><b>Part A, install the shortcut.</b> Go back to the setup page from step 2 and tap <b>Install the Financial Hub shortcut</b> (or <a href="https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3" target="_blank" rel="noopener">install it here</a>) and paste the <b>Web app link</b> and <b>Secret</b> when it asks. To copy one, tap its box once, then tap <b>Copy</b>.</p>
+<p><b>Why three?</b> Each one catches payments the others miss. If the same payment arrives through two of them, or by email as well, the app keeps just one copy. They only send payment details to your own sheet.</p>
+<p><b>Part B, make three automations.</b> Open the <b>Shortcuts</b> app, tap the <b>Automation</b> tab at the bottom, then <b>+</b> at the top. Pick the trigger (the <b>When</b> line below), tap <b>Next</b>, then <b>Add Action</b> and set the <b>Do</b> line. On the last screen choose <b>Run Immediately</b>, turn <b>Notify When Run</b> off and tap <b>Done</b>. Repeat for each one:</p>
 <div class="auto">
-<div><b>1. Bank texts</b><small>When: <b>Message</b>, Message Contains <code>SGD</code>. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>. Covers UOB, DBS, Citi and OCBC cards, PayNow, Google Pay, NETS QR and money coming in.</small></div>
-<div><b>2. Apple Pay taps</b><small>When: <b>Transaction</b>, all cards. Do: <b>Get Contents of URL</b> with your Web app link, Method <b>POST</b>, Request Body <b>JSON</b>, and three fields: <code>secret</code> = your secret, <code>amount</code> = Shortcut Input, Amount, <code>merchant</code> = Shortcut Input, Name.</small></div>
-<div><b>3. PayLah (optional)</b><small>When: <b>Notification</b> from DBS PayLah!. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>.</small></div>
+<div><b>1. Bank texts</b><small><b>What it is for:</b> card payments, PayNow, Google Pay, NETS QR and money coming in, for UOB, DBS, Citi and OCBC, as soon as the bank texts you. <b>What it does:</b> iOS cannot let an app read your texts, so this automation does it for you. Whenever a text containing "SGD" arrives, it hands that text to the Financial Hub shortcut, which sends it to your own sheet. The script reads the amount, shop and date, and ignores texts it cannot read, like OTPs and promos. <br><b>Set it up:</b> When: <b>Message</b>, Message Contains <code>SGD</code>. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>.</small></div>
+<div><b>2. Apple Pay taps</b><small><b>What it is for:</b> contactless and in-app Apple Pay payments, which banks often do not text or email. <b>What it does:</b> every time Wallet records a payment, iOS runs this and sends the amount and shop name straight to your web app link, with your secret to prove it is you. The script logs it and picks a category. <br><b>Set it up:</b> When: <b>Transaction</b>, all cards. Do: <b>Get Contents of URL</b> with your Web app link, Method <b>POST</b>, Request Body <b>JSON</b>, and three fields: <code>secret</code> = your secret, <code>amount</code> = Shortcut Input, Amount, <code>merchant</code> = Shortcut Input, Name.</small></div>
+<div><b>3. PayLah (optional)</b><small><b>What it is for:</b> DBS PayLah! payments, which only show up as a notification on your phone. <b>What it does:</b> when a PayLah notification arrives, it hands the text to the same shortcut, which sends it to your sheet. Skip this one if you do not use PayLah. <br><b>Set it up:</b> When: <b>Notification</b> from DBS PayLah!. Do: <b>Run Shortcut</b>, Financial Hub, input <b>Shortcut Input</b>.</small></div>
 </div>
-<p class="tip" style="margin-bottom:0">Texts it can't read, like OTPs, promos or a friend's message, are ignored. Bank emails (Trust, NETS and any bank whose email alerts are on) are read every hour, so they need no automation.</p>
+<p class="tip" style="margin-bottom:0">Texts it can't read, like OTPs, promos or a friend's message, are ignored. Bank emails (Trust, NETS and any bank whose email alerts are on) are read every few minutes, so they need no automation.</p>
 <p class="tip" style="margin-top:10px"><b>Fewer notifications.</b> Email is the quiet way in: the app reads the alert, logs the payment and removes the email, so nothing buzzes your phone. In your bank app, turn on email alerts for each card with the lowest alert amount, then turn the SMS alerts off. Banks start their alert amount high (UOB and DBS at S$500), so small payments are not emailed until you lower it. In the app, Settings, Bank notifications shows what has reached it for each card, and how to switch the rest off. Keep the Bank texts automation until a card shows Email there.</p>
+<p class="tip" style="margin-top:10px"><b>Check it works.</b> Make any small card payment or Apple Pay tap. Within a few minutes it should appear in the app under Payments. Until then every number shows S$0. Cards also show a dash for Statement and Due until your bank's statement email arrives, or you tap <b>Set statement day</b> on the card.</p>
 </div></div></div>
+<div class="part" id="widget"><div class="num" style="background:#9b6bd1">4</div><div><h2>Optional: Home Screen widget</h2><p class="sub">5 minutes. <span class="on">On your iPhone</span> See your buddy, this month's total and your latest payments without opening the app.</p><div class="card"><ol>
+<li>Install <b>Scriptable</b> from the App Store. It is free. <a class="btn" href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Get Scriptable</a></li>
+<li>Open the FinancialHub app, go to <b>Settings</b>, then <b>Home Screen widget</b>, and tap <b>Copy my widget</b>. Your private link and secret are filled in for you, so do not share what you copied.</li>
+<li>Open <b>Scriptable</b>, tap <b>+</b>, and paste. Tap the name at the top, call it <b>FinancialHub</b>, then tap <b>Done</b>. Tap the play button once to check it loads, and allow access if it asks.</li>
+<li>Go to your Home Screen. Press and hold an empty spot, tap <b>+</b> at the top, search for <b>Scriptable</b>, pick a size and tap <b>Add Widget</b>. <b>Medium</b> or <b>Large</b> shows the most.</li>
+<li>Press and hold the new widget, tap <b>Edit Widget</b>, set <b>Script</b> to <b>FinancialHub</b> and <b>When Interacting</b> to <b>Open URL</b>. Leave the URL box empty. Tap outside the box to save.</li>
+</ol>
+<p class="tip" style="margin-bottom:0;margin-top:12px"><b>Good to know.</b> Tapping the widget opens the app full screen. iOS decides how often widgets refresh, so a new payment can take a while to show on it. Open the app for the latest.</p></div>
+<div class="fw" style="margin-top:12px"><div><b>Small</b><p>Buddy, month total and latest payment.</p></div><div><b>Medium</b><p>Month total and the latest 3 payments.</p></div><div><b>Large</b><p>Buddy, category pie and the latest 5 payments.</p></div></div></div></div>
 <h2>Your first week</h2><p class="sub">The app learns as you go.</p>
 <div class="fw">
 <div><b>Cards</b><p>Cards appear under New card spotted as you use them. Tap Set up once per card.</p></div>
@@ -103,14 +139,22 @@ If you missed one, remove FinancialHub at <b>myaccount.google.com/permissions</b
 <div><b>Split bills</b><p>Tap a payment, then Split the bill. PayNow paybacks are matched for you.</p></div>
 <div><b>Your egg</b><p>After 30 days of tracking it hatches into a buddy that matches how you spend.</p></div>
 </div>
-<h2 id="widget">Home Screen widget</h2><p class="sub">Optional. See your buddy, this month's total and your latest payments without opening the app.</p>
-<div class="fw"><div><b>How</b><p>In the app, on Home, tap Add widget, then Copy my widget. It needs the free Scriptable app. Your private link is filled in for you; follow the four steps shown. On the last step, long-press the widget, tap Edit Widget, set Script to FinancialHub, and set <b>When Interacting</b> to <b>Open URL</b>. Leave the URL box empty. Then a tap opens your app full screen.</p></div>
-<div><b>Sizes</b><p>Small: buddy, total, latest payment. Medium: total and the latest 3 payments. Large: buddy, category pie and the latest 5.</p></div></div>
 <h2 id="update">Updating</h2><p class="sub">Almost everything updates by itself.</p>
 <div class="fw"><div><b>Automatic</b><p>The app, new bank message formats, categories and screens reach you on their own. You do nothing.</p></div>
 <div><b>New script features</b><p>When a release changes the script in your sheet, the app shows <b>Update available</b> on Home and in Settings. Tap <b>Update now</b>. It takes a few seconds, and you never open the sheet. Your link and secret stay the same.</p></div>
-<div><b>Older sheets: one last paste</b><p>If the app says <b>One last step to update</b>, your sheet has an older script. Open your sheet, Extensions, Apps Script. Delete every file except Code.gs. Replace everything in Code.gs with <a href="backend/Loader.gs">Loader.gs</a> (open it, select all, copy). Save, then Deploy, Manage deployments, pencil, Version: New version, Deploy. After this, updates come from the app. Sheets copied from the current template already have it.</p></div></div>
-<footer style="margin-top:36px"><p><b>Lost the setup page?</b> In your sheet choose FinancialHub, Show my phone link again, then open your Web app link within the hour. Apps Script, Deploy, Manage deployments shows the link.</p>
+<div><b>Older sheets: one last paste</b><p>If the app says <b>One last step to update</b>, your sheet has an older script. Open your sheet, Extensions, Apps Script. Delete every file except Code.gs. Replace everything in Code.gs with <a href="backend/Loader.gs" target="_blank" rel="noopener">Loader.gs</a> (open it, select all, copy). Save, then Deploy, Manage deployments, pencil, Version: New version, Deploy. After this, updates come from the app. Sheets copied from the current template already have it.</p></div></div>
+<h2 id="stuck" style="margin-top:36px">Stuck?</h2><p class="sub">Tap the problem you see.</p>
+<div class="trouble">
+<details><summary>I see "Not authorised" on a white page</summary><p>The link is private and needs your secret. Do not worry, nothing is broken. In your Google Sheet, open <b>FinancialHub</b>, then <b>2. Show my phone link again</b>. Then open your Web app link in Safari on your iPhone within the hour.</p></details>
+<details><summary>The app says "Load failed" or "Could not load"</summary><p>Your Web app link is not reachable. Check these in order:</p><ol>
+<li>In your sheet, go to <b>Extensions</b>, <b>Apps Script</b>, <b>Deploy</b>, <b>Manage deployments</b>. It should say <b>Web app</b>, <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. After changing anything, choose <b>Edit</b>, <b>Version: New version</b>, <b>Deploy</b>.</li>
+<li>The link must start with <code>https://script.google.com/</code> and end in <code>/exec</code>.</li>
+<li>Run <b>1. Set up (first time)</b> again and tick every permission box.</li></ol></details>
+<details><summary>I cannot find the Share button</summary><p>Use <b>Safari</b>, not Chrome or an in-app browser. Share is the square with an arrow pointing up, in the bottom bar. If you only see the web address, tap the <b>...</b> next to it, then <b>Share</b>. Scroll the list down to <b>Add to Home Screen</b>.</p></details>
+<details><summary>Everything shows S$0 or the cards have no numbers</summary><p>That is normal before your first tracked payment. Finish step 3, then make a small payment and wait a few minutes. Statement and Due dates fill in when your bank's statement email arrives, or tap <b>Set statement day</b> on the card.</p></details>
+<details><summary>Google says "Google hasn't verified this app"</summary><p>That is expected for a private script. See the grey box in step 1: click <b>Go to Financial Hub (unsafe)</b> (click <b>Advanced</b> first if you see it), and tick <b>Select all</b>.</p></details>
+</div>
+<footer style="margin-top:36px"><p><b>Lost the setup page?</b> In your sheet choose FinancialHub, Show my phone link again, then open your Web app link in Safari on your iPhone within the hour. Apps Script, Deploy, Manage deployments shows the link.</p>
 <p><b>Keep it private.</b> Anyone with both your Web app link and secret can see your spending, so don't share them.</p></footer>
 </div></main>
 <script>{
@@ -220,5 +264,6 @@ function petSvg(key,size,cls){size=size||120;var P=PETS[key];
 var keys=['egg','bao','glimmer','wanderfin','milo','pip','nibble','hoot','kaleido'];
 document.getElementById('pets').innerHTML=keys.map(function(k){return k==='egg'?'<span style="--b:#fff4dc"><svg width="76" height="76" viewBox="0 0 120 120">'+eggSvg(2)+'</svg></span>':'<span style="--b:'+PETS[k].bg+'">'+petSvg(k,76)+'</span>';}).join('');
 }</script>
+<script>document.querySelectorAll('#video .ch button').forEach(function(b){b.onclick=function(){var v=document.getElementById('gv');v.currentTime=+b.dataset.t;v.play()}})</script>
 </body>
 </html>

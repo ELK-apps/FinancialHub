@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.24.2';
+const BACKEND_VERSION = '2026.12.24.4';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -973,14 +973,14 @@ function welcomePage_(url, secret) {
     '<style>body{font:16px/1.45 -apple-system,system-ui,sans-serif;margin:0;background:#eef2f3;color:#10282c}main{max-width:520px;margin:0 auto;padding:28px 20px}' +
     'h1{font-size:26px;margin:0 0 6px}.c{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 6px 20px -12px rgba(16,40,44,.3)}' +
     'a.b{display:block;text-align:center;background:#0b7a75;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:14px;margin-top:10px}' +
-    'code{display:block;word-break:break-all;background:#eef2f3;border-radius:10px;padding:10px;font-size:13px;margin-top:6px}small{color:#4d6468}</style>' +
+    'code{display:block;word-break:break-all;background:#eef2f3;border-radius:10px;padding:10px;font-size:13px;margin-top:6px;-webkit-user-select:all;user-select:all}small{color:#4d6468}</style>' +
     '<main><h1>FinancialHub is ready</h1><small>This page stays available for a few hours after setup. Keep your link and secret private.</small>' +
-    '<div class="c"><b>Step 1: the app</b><br><small>On her iPhone, in Safari:</small><a class="b" href="' + esc(link) + '">Open FinancialHub</a>' +
-    '<small>Then tap Share, then Add to Home Screen.</small></div>' +
-    '<div class="c"><b>Step 2: automatic tracking</b><br><small>' + (SHORTCUT_URL ? 'Install the shortcut and paste these two when it asks. Then create the 3 automations in the guide.' : 'The Shortcuts automations need these two:') + '</small>' +
+    '<div class="c"><b>Guide step 2: the app</b><br><small>On your iPhone, in Safari:</small><a class="b" href="' + esc(link) + '">Open FinancialHub</a>' +
+    '<small>Then tap the Share button (square with an up arrow; on newer iPhones tap <b>...</b> at the bottom right, then Share), scroll down and tap Add to Home Screen.</small></div>' +
+    '<div class="c"><b>Guide step 3: automatic tracking</b><br><small>' + (SHORTCUT_URL ? 'Install the shortcut and paste these two when it asks. Then create the 3 automations in the guide.' : 'The Shortcuts automations need these two:') + '</small>' +
     (SHORTCUT_URL ? '<a class="b" href="' + esc(SHORTCUT_URL) + '">Install the Financial Hub shortcut</a>' : '') +
     '<p><small>Web app link</small><code>' + esc(url) + '</code></p><p><small>Secret</small><code>' + esc(secret) + '</code></p>' +
-    '<small>Keep these private. Anyone with both can see the spending.</small></div>' +
+    '<small>To copy one, tap its box once, then tap Copy. Keep these private: anyone with both can see the spending.</small></div>' +
     '<p><small>Full guide: <a href="' + FRONTEND_URL + 'setup.html">' + FRONTEND_URL + 'setup.html</a></small></p></main>';
   return HtmlService.createHtmlOutput(html).setTitle('FinancialHub setup')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

@@ -3,7 +3,7 @@
 // country you are in (Singapore, Malaysia, Japan, UK, US, France, Australia, or a generic city), by time of day.
 // Tap the widget to open the app full screen.
 //
-// The easy way: in the app, Home > Add widget > Copy my widget. It fills in the two values below for you.
+// The easy way: in the app, Settings > Home Screen widget > Copy my widget. It fills in the two values below for you.
 // Or paste them yourself (the same ones you used to set up the app).
 // 2. In Scriptable press the play button once to preview and allow access.
 // 3. Add a Scriptable widget to your Home Screen, long-press it, Edit Widget, choose this script and set
