@@ -2,6 +2,9 @@
  * FinancialHub loader. Paste this into your sheet's Apps Script ONCE (replace everything in Code.gs, and delete any other files).
  * It stays the same for good. The real program (the "engine") is downloaded from the FinancialHub project, kept inside this script,
  * and replaced only when you tap Update in the app (Settings). Nothing else needs pasting.
+ *
+ * @OnlyCurrentDoc
+ * (Limits the Google Sheets permission to this one spreadsheet instead of all of your spreadsheets.)
  */
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // where the engine is published
 const LOADER_VERSION = '1';

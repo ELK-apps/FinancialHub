@@ -58,7 +58,21 @@ footer{color:var(--ink2);font-size:14px}
 <li>Open the link below and click <b>Make a copy</b>. Your copy lives in your Google Drive and only you can see it.<br><a class="btn" href="https://docs.google.com/spreadsheets/d/1mKEhwwZ6WyouN4qoV5VNEsI1b9x6D9um4g2NBSbYfxM/copy">Make my copy</a></li>
 <li>In your copy, open the <b>FinancialHub</b> menu in the top bar (it can take 10 seconds to appear) and choose <b>1. Set up (first time)</b>. When Google asks for permission, pick your account, then <b>Advanced</b>, <b>Go to FinancialHub</b>, <b>Allow</b>. The warning shows because this is your own private script, not a published app.</li>
 <li>Go to <b>Extensions</b>, <b>Apps Script</b>, then <b>Deploy</b>, <b>New deployment</b>. Click the gear, choose <b>Web app</b>, set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, and click <b>Deploy</b>. Copy the <b>Web app</b> link and send it to your iPhone, for example by emailing it to yourself.</li>
-</ol></div></div></div>
+</ol>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">What Google will ask, and why it is safe to allow</summary>
+<p class="sub" style="margin-top:8px">Google's wording sounds scary because it only offers broad permissions. The script runs inside your own Google account, and only you can see its data. Each permission, in plain words:</p>
+<ul>
+<li><b>This one spreadsheet:</b> the app keeps your payments, cards and settings in this sheet. It cannot open your other spreadsheets.</li>
+<li><b>Gmail:</b> it searches for bank alert, statement and reminder emails by sender and subject, labels the ones it logs and moves logged alerts to the bin (you can change this to archive or off in Settings). It does not go through your other email. Google words this as "read, compose, send and permanently delete all your email" because it has no narrower option.</li>
+<li><b>Send email:</b> it emails only you, for reminders such as "money not paid back yet".</li>
+<li><b>Google Calendar:</b> it adds your card due dates as reminder events.</li>
+<li><b>Connect to an external service:</b> it downloads app updates and rules from this website and exchange rates. Your payments are never sent anywhere.</li>
+<li><b>Run when you are not there:</b> it checks your email every few minutes without you opening anything.</li>
+<li><b>Menus in the sheet and your email address:</b> for the FinancialHub menu, and to address reminders to you.</li>
+</ul>
+<p class="sub">You are trusting the FinancialHub project, because Update installs the version published here. You can read every line of it on GitHub, and you can remove all access any time at <b>myaccount.google.com/permissions</b>.</p>
+</details>
+</div></div></div>
 <div class="part"><div class="num" style="background:#5aa9e6">2</div><div><h2>Put the app on your iPhone</h2><p class="sub">2 minutes.</p><div class="card"><ol>
 <li>Open your Web app link in <b>Safari</b>. A setup page appears <b>once</b>, so keep it open until step 3 is done.</li>
 <li>Tap <b>Open FinancialHub</b>. On the Home tab, pick the app icon you like. Then tap <b>Share</b>, <b>Add to Home Screen</b>, with <b>Open as Web App</b> switched on.</li>
