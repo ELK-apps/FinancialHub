@@ -12,7 +12,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.24.5';
+const BACKEND_VERSION = '2026.12.25.1';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -107,7 +107,7 @@ function addTransaction_(merchant, amount, source, date, note, currency) {
   lock.waitLock(20000);
   try {
     merchant = cleanMerchant_(merchant);
-    noteChannel_(source);
+    if (!/^Added by hand/.test(String(source))) noteChannel_(source);
     const fx = toSgd_(amount, currency);
     if (fx.note) note = (note ? note + ' | ' : '') + fx.note;
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TX);
@@ -164,7 +164,10 @@ function getRules_() {
       try { cache.put('rules_v1', txt, txt ? 21600 : 600); } catch (e) { /* too large to cache: fine */ }
     }
   } catch (e) { txt = ''; }
-  return (RULES_ = sanitiseRules_(txt));
+  RULES_ = sanitiseRules_(txt);
+  let h = 7; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) % 1000000007;
+  RULES_.sig = h + ':' + txt.length;
+  return RULES_;
 }
 
 function sanitiseRules_(txt) {
@@ -194,7 +197,7 @@ function sanitiseRules_(txt) {
     if (!re) return;
     out.statement.push({ re: re, total: idx(x.total), min: idx(x.min), due: idx(x.due), stmt: idx(x.stmt), last4: idx(x.last4) });
   });
-  if (typeof j.noiseExtra === 'string' && j.noiseExtra.length <= 300) { try { out.noiseExtra = new RegExp(j.noiseExtra, 'i'); } catch (e) {} }
+  if (typeof j.noiseExtra === 'string' && j.noiseExtra.trim() && j.noiseExtra.length <= 300) { try { out.noiseExtra = new RegExp(j.noiseExtra, 'i'); } catch (e) {} }
   (Array.isArray(j.extraFrom) ? j.extraFrom : []).slice(0, 30).forEach(d => { if (/^[a-z0-9][a-z0-9.-]{2,60}$/i.test(String(d))) out.extraFrom.push(String(d)); });
   (Array.isArray(j.extraSubjects) ? j.extraSubjects : []).slice(0, 20).forEach(w => { if (/^[a-z0-9][a-z0-9 :'-]{2,60}$/i.test(String(w))) out.extraSubjects.push(String(w)); });
   if (j.codebook && typeof j.codebook === 'object') {
@@ -262,8 +265,13 @@ function parseGeneric_(t) {
   const a = t.match(new RegExp('\\b' + CCY + '\\s?([\\d,]+\\.\\d{2})|S?\\$\\s?([\\d,]+\\.\\d{2})'));
   if (!a) return null;
   const rest = t.slice(a.index + a[0].length);
-  const m = rest.match(/\b(?:at|by|to)\s+([A-Za-z0-9][^.]{2,60}?)(?=\s+on\s+\d|\s+with\s|\s+using\s|\.\s|\s+If\s|\s+View\s|$)/);
-  if (!m || /^(your|my|the|a)\b/i.test(m[1])) return null;
+  const re = /\b(?:at|by|to)\s+([A-Za-z0-9][^.]{2,60}?)(?=\s+on\s+\d|\s+with\s|\s+using\s|\.\s|\s+If\s|\s+Did not\s|\s+View\s|$)/g;
+  let m;
+  while ((m = re.exec(rest))) {
+    if (/^\d/.test(m[1]) || /^(your|my|the|a)\b/i.test(m[1])) continue;   // "at 05:26", "to your card": not a merchant
+    break;
+  }
+  if (!m) return null;
   return { cur: a[1] || 'SGD', amount: a[2] || a[3], merchant: m[1], source: 'Auto-detected', generic: true };
 }
 
@@ -431,11 +439,22 @@ function setImportTrigger_(every) {
 function importEmailsRun_() {
   const label = GmailApp.getUserLabelByName('expense-logged') || GmailApp.createLabel('expense-logged');   // every message in it was logged
   const checked = GmailApp.getUserLabelByName('fh-checked') || GmailApp.createLabel('fh-checked');         // looked at, nothing to log: left alone
+  // Whenever the script or its bank formats change, alerts that could not be read before get a fresh look (last 30 days).
+  // Anything already logged is skipped as a duplicate, so this is safe to repeat.
+  const sig = BACKEND_VERSION + '|' + getRules_().sig;
+  let win = '5d';
+  if (getSettings_().rulesSig !== sig) {
+    win = '30d';
+    try {
+      GmailApp.search('label:fh-checked -label:expense-logged in:anywhere -in:spam newer_than:30d', 0, 100).forEach(th => th.removeLabel(checked));
+      setSetting_('rulesSig', sig);
+    } catch (e) { win = '5d'; }
+  }
   const threads = GmailApp.search('((from:ocbc.com OR from:dbs.com OR from:uobgroup.com OR from:citibank.com OR from:trustbank.sg' +
     getRules_().extraFrom.map(d => ' OR from:' + d).join('') + ') ' +
     '(subject:transaction OR subject:alert OR subject:charge OR subject:payment) OR subject:"NETS QR payment" OR subject:"Overseas transaction" OR subject:"Deposit in your account" OR subject:"funds transfer"' +
     getRules_().extraSubjects.map(w => ' OR subject:"' + w + '"').join('') + ') ' +
-    '-label:expense-logged -label:fh-checked newer_than:2d');
+    '-label:expense-logged -label:fh-checked in:anywhere -in:spam newer_than:' + win, 0, 100);
   // Optional tidy-up (Money tab > Keep my inbox tidy): once every message in a thread is logged, archive or trash it.
   // Anything that could not be read, OTPs and statements ('ignored') stay in the inbox untouched.
   const mode = String(getSettings_().autoClean || 'trash');
@@ -443,8 +462,14 @@ function importEmailsRun_() {
     let allLogged = true, failed = false;
     th.getMessages().forEach(msg => {
       try {
-        const r = handleText_(msg.getPlainBody(), 'Email', msg.getDate(), true, true);  // strict: known formats only
-        if (!r || !r.ok || /^ignored/.test(String(r.result || ''))) allLogged = false;
+        const body = msg.getPlainBody();
+        const r = handleText_(body, 'Email', msg.getDate(), true, true);  // strict: known formats only
+        let ok = !!(r && r.ok && !/^ignored/.test(String(r.result || '')));
+        if (!ok && r && r.error === 'unparsed') {
+          const lr = learnAlert_(msg, body);                 // new wording from a known bank: work it out and log it for checking
+          if (lr && lr.ok) ok = true; else rememberUnread_(msg, body);   // still unclear: shown in the app to add by hand
+        }
+        if (ok) forgetUnread_(msg.getId()); else allLogged = false;
       } catch (e) { failed = true; }
     });
     if (failed) return;            // try again next hour
@@ -461,6 +486,39 @@ function importEmailsRun_() {
     });
   }
   try { importStatements_(); } catch (e) { /* statements are optional */ }
+}
+
+// A bank changed the wording of its alert. When the sender is a known bank and the message plainly reads like a card payment
+// (spending word, card hint, amount, merchant), log it as 'auto-detected, please check' instead of dropping it. It lands in
+// Review, and the person confirms or corrects it once. Anything less clear goes to the "not read" card instead.
+function learnAlert_(msg, body) {
+  const from = String(msg.getFrom() || '').toLowerCase();
+  const known = bankOf_(from) || getRules_().extraFrom.some(d => from.indexOf(String(d).toLowerCase()) >= 0);
+  if (!known) return null;
+  const flat = String(body || '').replace(/\s+/g, ' ').trim();
+  if (HARD_NOISE_RE.test(flat)) return null;
+  const p = parseGeneric_(flat);
+  if (!p) return null;
+  const amt = parseAmount_(p.amount);
+  if (!(amt > 0) || amt > 100000) return null;
+  const r = addTransaction_(p.merchant, amt, 'Email: ' + (bankOf_(from) || 'bank') + ' (new format)', msg.getDate(), 'auto-detected, please check', p.cur);
+  return { ok: true, result: r };
+}
+
+/* ---------- alerts the app could not read: kept in the person's own sheet settings, shown in the app ---------- */
+function rememberUnread_(msg, body) {
+  const flat = String(body || '').replace(/\s+/g, ' ').trim();
+  if (!/(?:SGD|S\$|\$|USD|EUR|MYR|HKD|GBP|JPY)\s?[\d,]+\.\d{2}/i.test(flat) || SOFT_NOISE_RE.test(flat)) return;     // no amount in it: not a payment alert
+  if (HARD_NOISE_RE.test(flat)) return;                                       // passcodes, statements and the like
+  const id = msg.getId(), list = getSettings_().unread || [];
+  if (list.some(x => x.id === id)) return;
+  const a = flat.match(/(?:SGD|S\$|\$)\s?([\d,]+\.\d{2})/i);
+  list.push({ id: id, t: msg.getDate().getTime(), bank: bankOf_(msg.getFrom()), amt: a ? parseAmount_(a[1]) : 0, text: flat.slice(0, 700) });
+  setSetting_('unread', list.slice(-20));
+}
+function forgetUnread_(id) {
+  const list = getSettings_().unread || [];
+  if (list.some(x => x.id === id)) setSetting_('unread', list.filter(x => x.id !== id));
 }
 
 function tidyThread_(th, mode) {
@@ -646,6 +704,21 @@ function api_(d) {
       const out = { n: String(x.n || '').slice(0, 30), off: !!x.off, c: ids(x.c).slice(-400), a: ids(x.a) };
       if (x.lc === true || x.lc === false) out.lc = x.lc;
       setSetting_('pax', out);
+      return { ok: true };
+    }
+    if (d.action === 'addManual' || d.action === 'unreadAdd') {     // a payment typed in by the person, or one the app could not read
+      const amt = parseAmount_(d.amount);
+      if (!(amt > 0) || amt > 1000000) return { ok: false, error: 'Enter an amount above 0' };
+      const merchant = String(d.merchant || '').trim().slice(0, 60);
+      if (!merchant) return { ok: false, error: 'Enter who you paid' };
+      let when = new Date(Number(d.t));
+      if (isNaN(when.getTime()) || when.getTime() > Date.now() + 864e5) when = new Date();
+      const r = addTransaction_(merchant, amt, d.source ? String(d.source).slice(0, 40) : 'Added by hand', when, '', 'SGD');
+      if (d.action === 'unreadAdd') setSetting_('unread', (getSettings_().unread || []).filter(x => x.id !== String(d.id)));
+      return { ok: true, result: r };
+    }
+    if (d.action === 'unreadDismiss') {
+      setSetting_('unread', (getSettings_().unread || []).filter(x => x.id !== String(d.id)));
       return { ok: true };
     }
     if (d.action === 'dismissAlert') {

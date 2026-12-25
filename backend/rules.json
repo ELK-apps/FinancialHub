@@ -1,1 +1,17 @@
-{"version":1,"spend":[],"incoming":[],"noiseExtra":"","extraFrom":[],"extraSubjects":[],"codebook":{}}
+{
+ "version": 1,
+ "spend": [
+  {
+   "re": "\\b([A-Z]{3})\\s?([\\d,]+\\.\\d{2}) was charged at [\\d:]+ on \\S+ to your card \\(-?(\\d{4})\\) at (.+?)\\.?\\s*(?:Did not make this|If you did not|Dear|Please call)",
+   "amount": 2,
+   "merchant": 4,
+   "cur": 1,
+   "source": "OCBC card $3"
+  }
+ ],
+ "incoming": [],
+ "noiseExtra": "",
+ "extraFrom": [],
+ "extraSubjects": [],
+ "codebook": {}
+}

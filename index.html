@@ -681,7 +681,7 @@ function verLine(){
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
   return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
 }
-var LATEST_ENGINE='2026.12.24.5',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
+var LATEST_ENGINE='2026.12.25.1',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
 function latestEngine(){return /^\d{4}\./.test(LATEST_ENGINE)?LATEST_ENGINE:'';}
 // Asks the sheet script whether it has the small loader that can update itself (older scripts do not).
 function checkLatest(){
@@ -722,12 +722,12 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   }).catch(function(x){toast('Could not reach your sheet script: '+(x.message||x),true);b.disabled=false;b.textContent='Check again';});
 });
 function viewOv(x){
-  if(!D.rows.length)return '<main>'+oldScriptNote()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
+  if(!D.rows.length)return '<main>'+oldScriptNote()+unreadHtml()+iconCard()+missionsCard()+'<div class="card empty">No payments in '+esc(D.label)+' yet. They appear here as soon as you pay with a set-up card, PayNow or NETS.</div>'+verLine()+'</main>';
   var max=x.cats[0].a;
   var catRows=x.cats.map(function(c){var s=st(c.c);return '<button class="cat" data-filter="'+esc(c.c)+'"><span class="ico" style="background:'+s[0]+'">'+s[1]+'</span><span class="mid"><div class="nm"><span>'+esc(c.c)+'</span><b class="num">S$'+money(c.a)+'</b></div><div class="track"><div style="width:'+(c.a/max*100)+'%;background:'+s[0]+'"></div></div><div class="pc">'+Math.round(c.a/x.total*100)+'% of spending</div></span></button>';}).join('');
   var nq=paxCount(),rq=nq?'<button class="note duenote" data-go="rv">'+nq+' payment'+(nq>1?'s':'')+' may have been shared. Open Review to say who it was for.</button>':'';
   var rv=rq+(D.review.length?'<div class="note">'+D.review.length+' payment'+(D.review.length>1?'s were':' was')+' categorised by best guess. Open Review to confirm.</div>':'');
-  return '<main>'+oldScriptNote()+iconCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
+  return '<main>'+oldScriptNote()+unreadHtml()+iconCard()+missionsCard()+badges()+dueNote()+owedNote()+rv+'<div class="cols"><div class="card"><h2>Where it went</h2>'+donut(x.cats,x.total)+'</div>'+
     '<div class="card"><h2>Day by day</h2>'+bars(x)+'</div></div><div class="card"><h2>Categories</h2>'+catRows+'</div>'+verLine()+'</main>';
 }
 
@@ -743,7 +743,7 @@ function viewTx(){
   });
   if(open)out+='</div>';
   if(!rows.length)out='<div class="empty">Nothing matches.</div>';
-  return '<main><div class="search"><input id="q" type="search" placeholder="Search payments" value="'+esc(state.q)+'" autocomplete="off"></div>'+chips+'<div id="txlist">'+out+'</div></main>';
+  return '<main>'+unreadHtml()+'<div class="search"><input id="q" type="search" placeholder="Search payments" value="'+esc(state.q)+'" autocomplete="off"><button class="btn sm" id="addpay" style="flex:none;margin-left:8px">+ Add</button></div>'+chips+'<div id="txlist">'+out+'</div></main>';
 }
 
 /* ================= Shared spending: who I cover, usual amounts per payee, solo-or-shared questions ================= */
@@ -2250,7 +2250,7 @@ function wire(){
   document.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){state.cat=b.dataset.cat;render();};});
   document.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openSheet(b.dataset.edit);};});
   document.querySelectorAll('[data-confirm]').forEach(function(b){b.onclick=function(){confirmRow(b.dataset.confirm);};});
-  wireMo();
+  wireMo();wireUnread();
   document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){state.tab=b.dataset.go;render();window.scrollTo(0,0);};});
   var q=$('#q'); if(q)q.oninput=function(){state.q=q.value;var pos=q.selectionStart;render();var q2=$('#q');q2.focus();q2.setSelectionRange(pos,pos);};
   var svg=$('#bars'); if(svg){
@@ -2261,6 +2261,49 @@ function wire(){
       r.onmouseenter=show;r.onclick=show;r.onmouseleave=function(){tip.style.display='none';};
     });
   }
+}
+
+
+/* ---- Add a payment by hand, and bank alerts the app could not read ---- */
+function unreadList(){return (SET.unread||[]);}
+function unreadHtml(){
+  var l=unreadList();if(!l.length)return '';
+  return '<div class="card" style="margin-bottom:14px"><h2>'+l.length+' bank alert'+(l.length>1?'s':'')+' not read</h2><p class="fine" style="margin-left:0">The app could not work out '+(l.length>1?'these payments':'this payment')+'. Add '+(l.length>1?'them':'it')+' yourself.</p>'+
+    l.map(function(u){return '<div class="urow" style="align-items:center"><span><b>'+(u.amt?'S$'+money(u.amt):'Amount?')+'</b> <span style="font-size:12px;color:var(--ink3)">'+esc(dlabel(u.t))+(u.bank?' \u00B7 '+esc(u.bank):'')+'</span><br><span style="font-size:12px;color:var(--ink3)">'+esc(String(u.text).slice(0,90))+'\u2026</span></span><button class="btn pri sm" data-unread="'+esc(u.id)+'">Fix</button></div>';}).join('')+'</div>';
+}
+function localNow(t){var d=new Date(t||Date.now()),z=function(n){return ('0'+n).slice(-2);};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());}
+function addApiErr(e){var m=String(e&&e.message||e);return /no longer exists/.test(m)?'Tap Update now on Home first, then try again.':m;}
+function openAddPayment(u){
+  var h='<h3>'+(u?'Add this payment':'Add a payment')+'</h3>'+
+   (u?'<div class="note" style="margin:0 0 6px;white-space:pre-wrap;word-break:break-word;font-size:12px">'+esc(u.text)+'</div>':'<p class="fine" style="margin:0">For cash or anything the app did not catch.</p>')+
+   '<label class="fld">Amount (S$)<input id="apa" type="number" inputmode="decimal" step="0.01" min="0" value="'+(u&&u.amt?u.amt:'')+'"></label>'+
+   '<label class="fld">Who you paid<input id="apm" type="text" maxlength="60" placeholder="e.g. Grab, hawker stall" autocomplete="off"></label>'+
+   '<label class="fld">When<input id="apt" type="datetime-local" value="'+localNow(u?u.t:0)+'"></label>'+
+   '<div style="height:14px"></div><div style="display:flex;gap:8px">'+'<button class="btn pri" id="apsave">Add</button></div>'+
+   (u?'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn bad" id="apign">Ignore this alert</button></div>':'');
+  openCustom(h,function(){
+    $('#apsave').onclick=function(){
+      var a=Number($('#apa').value),m=$('#apm').value.trim(),t=new Date($('#apt').value).getTime();
+      if(!(a>0)){toast('Enter an amount above 0',true);return;}
+      if(!m){toast('Enter who you paid',true);return;}
+      var b=$('#apsave');b.disabled=true;b.textContent='Adding\u2026';
+      post({action:u?'unreadAdd':'addManual',id:u?u.id:'',amount:a,merchant:m,t:isNaN(t)?Date.now():t}).then(function(res){
+        if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');
+        if(u)SET.unread=unreadList().filter(function(x){return x.id!==u.id;});
+        closeSheet();toast('Added');go(D.offset);
+      }).catch(function(e){b.disabled=false;b.textContent='Add';toast(addApiErr(e),true);});
+    };
+    if(u){
+      $('#apign').onclick=function(){
+        SET.unread=unreadList().filter(function(x){return x.id!==u.id;});closeSheet();render();
+        post({action:'unreadDismiss',id:u.id}).catch(function(e){toast('Could not save: '+addApiErr(e),true);});
+      };
+    }
+  });
+}
+function wireUnread(){
+  document.querySelectorAll('[data-unread]').forEach(function(b){b.onclick=function(){var u=unreadList().filter(function(x){return x.id===b.dataset.unread;})[0];if(u)openAddPayment(u);};});
+  var ap=$('#addpay');if(ap)ap.onclick=function(){openAddPayment(null);};
 }
 
 function find(id){var a=D.rows.concat(D.review,D.ext||[]);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}
@@ -2358,11 +2401,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2026.12.24-1320'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2026.12.25-0507'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.24-1320')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2026.12.25-0507')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
