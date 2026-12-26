@@ -13,7 +13,7 @@ const CATS = ['Food & Dining', 'Groceries', 'Transport', 'Shopping', 'Bills & Ut
 // ---- Edit these two lines once if you host your own copy of the app ----
 const FRONTEND_URL = 'https://elk-apps.github.io/FinancialHub/';   // the shared app everyone opens
 const SHORTCUT_URL = 'https://www.icloud.com/shortcuts/0a401d05f0014a639e031e37ac6cd8f3';                                            // iCloud link to the shared "FinancialHub" shortcut
-const BACKEND_VERSION = '2026.12.25.1';
+const BACKEND_VERSION = '2026.12.26';
 const ST = 'Settings';
 const IN = 'Incoming';
 
@@ -218,7 +218,7 @@ const SOFT_NOISE_RE = /\b(promo(?:tion)?|offer|voucher|cashback|rebate|points?|m
 const CCY = '(SGD|USD|EUR|GBP|JPY|CNY|RMB|HKD|MYR|AUD|NZD|THB|IDR|KRW|TWD|INR|VND|PHP|CAD|CHF|AED)';
 
 function parseBankText_(raw, strict) {
-  const t = String(raw || '').replace(/[\r\n]+/g, ' ');
+  const t = String(raw || '').replace(/\s+/g, ' ');   // one plain space: emails use line breaks, double and non-breaking spaces
   let m;
   const R = getRules_();
   for (const x of R.spend) {   // formats shipped from GitHub are tried first
@@ -889,7 +889,7 @@ function checkCardNews() {
 
 /* ---------- money coming in (friends paying back) ---------- */
 function parseIncoming_(raw) {
-  const t = String(raw || '').replace(/\r/g, '');
+  const t = String(raw || '').replace(/\r/g, '').replace(/[\u00a0\u2007\u202f]/g, ' ');
   let m;
   for (const x of getRules_().incoming) {   // formats shipped from GitHub are tried first
     if ((m = t.replace(/\n+/g, ' ').match(x.re)) && m[x.amount])
