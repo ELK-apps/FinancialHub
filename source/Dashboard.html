@@ -2304,7 +2304,7 @@ function find(id){var a=D.rows.concat(D.review,D.ext||[]);for(var i=0;i<a.length
 function openSheet(id){
   var r=find(id); if(!r)return;
   state.sel=r;state.pick=r.c;state.apply=r.st==='guess';
-  state.splitN=1;state.share='';state.cov=isCov(r)?true:(PX().lc!==undefined?!!PX().lc:!!PX().n);
+  state.splitN=1;state.share='';state.cov=isSplit(r)?isCov(r):(PX().lc!==undefined?!!PX().lc:!!PX().n);   // a split bill shows what it really is; only a new split uses the last choice
   if(isSplit(r)){state.splitN='c';state.share=Number(r.sh);for(var n=2;n<=6;n++)if(Math.abs(Math.round(r.a/n*100)/100-Number(r.sh))<0.011){state.splitN=n;break;}}
   drawSheet();
   $('#scrim').style.display='block';
@@ -2318,7 +2318,7 @@ function splitHtml(r){
   var v=shareVal(r);
   return '<h4>Split the bill</h4><div class="schips">'+opts+'</div>'+
     (state.splitN==='c'?'<label class="fld">My share (S$)<input id="shr" type="number" inputmode="decimal" step="0.01" value="'+esc(state.share)+'"></label>':'')+
-    (paxOn()&&v<r.a-0.004?'<div class="tog" id="covtog"><div>I am covering the rest<small>Not owed back and no reminders'+(PX().n?'. Counted as covered for '+esc(PX().n):'')+'</small></div><span class="sw'+(state.cov?' on':'')+'"></span></div>':'')+
+    (paxOn()&&v<r.a-0.004?'<h4 style="margin-top:14px">Who pays the rest?</h4><div class="schips"><button class="schip'+(state.cov?'':' on')+'" data-cov="0">'+(PX().n?esc(PX().n)+' or others pay me back':'Others pay me back')+'</button><button class="schip'+(state.cov?' on':'')+'" data-cov="1">I am covering it</button></div>':'')+
     '<div class="fine" id="shtxt" style="margin:8px 0 0">'+shareText(r)+'</div>';
 }
 function drawSheet(){
@@ -2331,7 +2331,7 @@ function drawSheet(){
   $('#tog').onclick=function(){state.apply=!state.apply;drawSheet();};
   s.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){var n=b.dataset.n;state.splitN=n==='c'?'c':Number(n);if(n==='c'&&state.share==='')state.share=Math.round(r.a/2*100)/100;drawSheet();if(n==='c'){var i=$('#shr');i.focus();}};});
   var shr=$('#shr');if(shr)shr.oninput=function(){state.share=shr.value;$('#shtxt').textContent=shareText(r);};
-  var ct=$('#covtog');if(ct)ct.onclick=function(){state.cov=!state.cov;drawSheet();};
+  s.querySelectorAll('[data-cov]').forEach(function(b){b.onclick=function(){state.cov=b.dataset.cov==='1';drawSheet();};});
   $('#save').onclick=save; $('#del').onclick=del;
 }
 function openCustom(html,wireFn){var s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;wireFn(s);$('#scrim').style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('open');});});}
