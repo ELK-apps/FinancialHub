@@ -1243,7 +1243,7 @@ function openLink(id){
   var x=(D.incoming||[]).filter(function(i){return i.id===id;})[0];if(!x)return;
   var l=openSplits(),cur=x.link?(D.ext||[]).filter(function(r){return r.id===x.link;})[0]:null;
   var opts=(cur&&!l.some(function(o){return o.r.id===cur.id;})?[{r:cur,left:0}]:[]).concat(l);
-  var full=x.link?[]:(D.ext||[]).filter(function(r){return !isSplit(r)&&r.a>=x.a-0.011&&r.t<=x.t+3600000&&x.t-r.t<30*864e5;}).sort(function(a,b){return b.t-a.t;}).slice(0,6);
+  var full=x.link?[]:(D.ext||[]).filter(function(r){return (!isSplit(r)||(r.se&&!isCov(r)))&&r.a>=x.a-0.011&&r.t<=x.t+3600000&&x.t-r.t<30*864e5;}).sort(function(a,b){return b.t-a.t;}).slice(0,6);
   var h='<h3>S$'+money(x.a)+(x.from?' from '+esc(x.from):'')+'</h3><div class="meta">'+esc(dlabel(x.t))+', '+tlabel(x.t)+'</div>'+
     '<button class="opt'+(x.link==='income'?' on':'')+'" data-link="income"><span><b>This is income</b><br><small>Salary, bonus, side income</small></span></button>'+
     (x.from?'<label class="remember"><input type="checkbox" id="remember" checked> Always count money from '+esc(x.from)+' as income</label>':'')+
