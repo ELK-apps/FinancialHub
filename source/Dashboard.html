@@ -1243,18 +1243,28 @@ function openLink(id){
   var x=(D.incoming||[]).filter(function(i){return i.id===id;})[0];if(!x)return;
   var l=openSplits(),cur=x.link?(D.ext||[]).filter(function(r){return r.id===x.link;})[0]:null;
   var opts=(cur&&!l.some(function(o){return o.r.id===cur.id;})?[{r:cur,left:0}]:[]).concat(l);
+  var full=x.link?[]:(D.ext||[]).filter(function(r){return !isSplit(r)&&r.a>=x.a-0.011&&r.t<=x.t+3600000&&x.t-r.t<30*864e5;}).sort(function(a,b){return b.t-a.t;}).slice(0,6);
   var h='<h3>S$'+money(x.a)+(x.from?' from '+esc(x.from):'')+'</h3><div class="meta">'+esc(dlabel(x.t))+', '+tlabel(x.t)+'</div>'+
     '<button class="opt'+(x.link==='income'?' on':'')+'" data-link="income"><span><b>This is income</b><br><small>Salary, bonus, side income</small></span></button>'+
     (x.from?'<label class="remember"><input type="checkbox" id="remember" checked> Always count money from '+esc(x.from)+' as income</label>':'')+
     '<h4>Or a friend paying back a bill</h4>'+(opts.length?opts.map(function(o){return '<button class="opt'+(x.link===o.r.id?' on':'')+'" data-link="'+esc(o.r.id)+'"><span>'+esc(o.r.m)+'<br><small>'+esc(dlabel(o.r.t))+(o.left?', S$'+money(o.left)+' still owed':'')+'</small></span></button>';}).join('')
-      :'<p class="fine" style="margin-left:0">No split bills waiting to be paid back. Split a bill from Payments first.</p>')+
+      :'<p class="fine" style="margin-left:0">No split bills waiting to be paid back.</p>')+
+    (full.length?'<h4>Or a payment you paid in full</h4>'+full.map(function(r){return '<button class="opt" data-full="'+esc(r.id)+'"><span>'+esc(r.m)+'<br><small>'+esc(dlabel(r.t))+', S$'+money(r.a)+' \u00B7 your share becomes S$'+money(Math.max(0,Math.round((r.a-x.a)*100)/100))+'</small></span></button>';}).join(''):'')+
     '<div style="display:flex;gap:8px;margin-top:18px">'+(x.link?'<button class="btn" data-link="">Unlink</button>':'')+'<button class="btn" data-link="ignore">Not a payback</button></div>';
   openCustom(h,function(s){s.querySelectorAll('[data-link]').forEach(function(b){b.onclick=function(){
     var t=b.dataset.link,prev=x.link,rem=t==='income'&&$('#remember')&&$('#remember').checked;x.link=t;
     if(rem)(D.incoming||[]).forEach(function(y){if(!y.link&&y.from&&y.from===x.from)y.link='income';});
     closeSheet();refreshSettledLocal();render();
     post({action:'linkIncoming',id:x.id,txid:t,remember:rem}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast(t==='ignore'?'Hidden':t==='income'?(rem?'Counted as income. Future money from this sender will be too.':'Counted as income'):t?'Linked':'Unlinked');})
-    .catch(function(e){x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});});
+    .catch(function(e){x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});
+    s.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(){
+      var id=b.dataset.full,r=find(id);if(!r)return;
+      var sh=Math.max(0,Math.round((r.a-x.a)*100)/100),pSh=r.sh,pSe=r.se,prev=x.link;
+      setLocal(id,function(z){z.sh=sh;z.se=false;});x.link=id;closeSheet();refreshSettledLocal();render();
+      post({action:'split',id:id,share:sh}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');return post({action:'linkIncoming',id:x.id,txid:id,remember:false});})
+        .then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');toast('Linked. Your share of that bill is S$'+money(sh));})
+        .catch(function(e){setLocal(id,function(z){z.sh=pSh;z.se=pSe;});x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});
+  });
 }
 function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual&&!isCov(r))r.se=(got[r.id]||0)>=r.a-mine(r)-0.011;});}
 function owedNote(){
@@ -2318,7 +2328,7 @@ function splitHtml(r){
   var v=shareVal(r);
   return '<h4>Split the bill</h4><div class="schips">'+opts+'</div>'+
     (state.splitN==='c'?'<label class="fld">My share (S$)<input id="shr" type="number" inputmode="decimal" step="0.01" value="'+esc(state.share)+'"></label>':'')+
-    (paxOn()&&v<r.a-0.004?'<h4 style="margin-top:14px">Who pays the rest?</h4><div class="schips"><button class="schip'+(state.cov?'':' on')+'" data-cov="0">'+(PX().n?esc(PX().n)+' or others pay me back':'Others pay me back')+'</button><button class="schip'+(state.cov?' on':'')+'" data-cov="1">I am covering it</button></div>':'')+
+    (paxOn()&&v<r.a-0.004?'<h4 style="margin-top:14px">Who pays the rest?</h4><div class="schips"><button class="schip'+(state.cov?'':' on')+'" data-cov="0">'+'Others pay me back</button><button class="schip'+(state.cov?' on':'')+'" data-cov="1">I am covering it'+(PX().n?' (for '+esc(PX().n)+')':'')+'</button></div>':'')+
     '<div class="fine" id="shtxt" style="margin:8px 0 0">'+shareText(r)+'</div>';
 }
 function drawSheet(){
