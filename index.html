@@ -574,7 +574,8 @@ var STYLE = {
   'Personal Care':['var(--rest)',icon(ICONS.spark)],'Transfers':['var(--rest)',icon(ICONS.swap)],'Other':['var(--rest)',icon(ICONS.dots)]
 };
 function st(c){return STYLE[c]||['var(--rest)',icon(ICONS.dots)];}
-function mine(r){return (r.sh!=null&&r.sh!=='')?Number(r.sh):r.a;}
+function mine(r){return (r.sh!=null&&r.sh!=='')?Math.max(0,Number(r.sh)-covPart(r)):r.a;}   // a part I cover for someone else is inside the stored share, not my own spending
+function covPart(r){var x=((SET.pax&&SET.pax.pc)||{})[r.id];return (x>0&&r.sh!=null&&r.sh!==''&&Number(r.sh)<r.a-0.004)?Number(x):0;}
 function isSplit(r){return r.sh!=null&&r.sh!==''&&Number(r.sh)<r.a-0.004;}
 function $(s,r){return (r||document).querySelector(s);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -681,7 +682,7 @@ function verLine(){
   if(m){var dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));t='<b>App updated '+esc(dt.toLocaleString('en-SG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))+'</b><br>';}
   return '<p class="fine" style="text-align:center;margin-top:18px">'+t+'Version '+esc(v||'sheet')+', sheet script '+esc(BOOT.bv||'older than 2026.12.18')+'</p>';
 }
-var LATEST_ENGINE='2026.12.26',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
+var LATEST_ENGINE='2027.01.03',ENGINE=null;   // ENGINE: null = not asked yet, {loader:true|false|null}
 function latestEngine(){return /^\d{4}\./.test(LATEST_ENGINE)?LATEST_ENGINE:'';}
 // Asks the sheet script whether it has the small loader that can update itself (older scripts do not).
 function checkLatest(){
@@ -747,12 +748,13 @@ function viewTx(){
 }
 
 /* ================= Shared spending: who I cover, usual amounts per payee, solo-or-shared questions ================= */
-var PAX_SCRIPT='2026.12.24',PAX_CATS=['Food & Dining','Groceries','Shopping','Entertainment','Personal Care'];
+var PAX_PART='2027.01.03',PAX_SCRIPT='2026.12.24',PAX_CATS=['Food & Dining','Groceries','Shopping','Entertainment','Personal Care'];
 function paxOn(){return !!BOOT.bv&&!vlt(BOOT.bv,PAX_SCRIPT);}
-function PX(){if(!SET.pax||typeof SET.pax!=='object')SET.pax={};var p=SET.pax;if(!Array.isArray(p.c))p.c=[];if(!Array.isArray(p.a))p.a=[];return p;}
+function PX(){if(!SET.pax||typeof SET.pax!=='object')SET.pax={};var p=SET.pax;if(!Array.isArray(p.c))p.c=[];if(!Array.isArray(p.a))p.a=[];if(!p.pc||typeof p.pc!=='object'||Array.isArray(p.pc))p.pc={};return p;}
+function paxPart(){return paxOn()&&!vlt(BOOT.bv,PAX_PART);}
 function paxName(){return PX().n||'my partner';}
 var paxTimer=0;
-function paxSave(){clearTimeout(paxTimer);paxTimer=setTimeout(function(){var p=PX();p.c=p.c.slice(-400);p.a=p.a.slice(-600);
+function paxSave(){clearTimeout(paxTimer);paxTimer=setTimeout(function(){var p=PX();p.c=p.c.slice(-400);p.a=p.a.slice(-600);var pk=Object.keys(p.pc||{});if(pk.length>400)pk.slice(0,pk.length-400).forEach(function(k){delete p.pc[k];});
   post({action:'pax',pax:p}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'Server said no');}).catch(function(e){toast('Could not save: '+(e.message||e),true);});},500);}
 function isCov(r){return isSplit(r)&&PX().c.indexOf(r.id)>=0;}
 function med(a){var q=a.slice().sort(function(x,y){return x-y;}),n=q.length;return n?(n%2?q[(n-1)/2]:(q[n/2-1]+q[n/2])/2):0;}
@@ -807,8 +809,8 @@ function paxAuto(){
   render();toast('Counted '+n+' payment'+(n>1?'s':'')+' as shared with '+paxName()+' from your usual pattern. Tap one to undo.');
 }
 // What I covered = the bill minus my share minus anything others already paid back (e.g. a friend's part).
-function covAmt(r,got){return Math.max(0,r.a-mine(r)-((got||received())[r.id]||0));}
-function paxCovered(mk){var t=0,n=0,g=received();(D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk&&isCov(r)){t+=covAmt(r,g);n++;}});return {t:t,n:n};}
+function covAmt(r,got){if(!isCov(r))return covPart(r);return Math.max(0,r.a-mine(r)-((got||received())[r.id]||0));}
+function paxCovered(mk){var t=0,n=0,g=received();(D.ext||[]).forEach(function(r){if(dkey(r.t)>=mk&&(isCov(r)||covPart(r)>0)){t+=covAmt(r,g);n++;}});return {t:t,n:n};}
 function paxAsksHtml(){
   var pl=paxPlan();if(!pl.ask.length)return '';
   return '<h4 style="margin:4px 0 8px">Solo or shared?</h4>'+pl.ask.slice(0,5).map(function(x,i){var g=x.g,r=g.rows[0];
@@ -823,7 +825,7 @@ function paxWire(){
   document.querySelectorAll('[data-pxo]').forEach(function(b){b.onclick=function(){var x=pl[+b.dataset.pxo];if(!x)return;var p=PX();x.g.rows.forEach(function(r){if(p.a.indexOf(r.id)<0)p.a.push(r.id);});paxSave();openSheet(x.g.rows[0].id);};});
 }
 function openCovered(){
-  var mk=monthKey(),l=(D.ext||[]).filter(function(r){return dkey(r.t)>=mk&&isCov(r);}).sort(function(a,b){return b.t-a.t;}),cv=paxCovered(mk);
+  var mk=monthKey(),l=(D.ext||[]).filter(function(r){return dkey(r.t)>=mk&&(isCov(r)||covPart(r)>0);}).sort(function(a,b){return b.t-a.t;}),cv=paxCovered(mk);
   var h='<h3>Covered for '+esc(paxName())+'</h3><div class="meta">'+cv.n+' payment'+(cv.n===1?'':'s')+' this month \u00B7 S$'+money(cv.t)+' covered</div>'+
     (function(g){return l.map(function(r){var pb=g[r.id]||0;return '<button class="opt" data-covid="'+esc(r.id)+'" style="display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left"><span>'+esc(r.m)+'<br><small>'+esc(dlabel(r.t))+', '+tlabel(r.t)+' \u00B7 you paid S$'+money(r.a)+(pb>0?', S$'+money(pb)+' paid back':'')+'</small></span><span style="text-align:right;flex:none"><b class="num">S$'+money(covAmt(r,g))+'</b><br><small>covered</small></span></button>';}).join('');})(received())+
     '<p class="fine" style="margin:10px 0 0">Tap a payment to change or remove the split.</p>';
@@ -1221,7 +1223,7 @@ function received(){var o={};(D.incoming||[]).forEach(function(x){if(x.link&&x.l
 function openSplits(){
   var got=received();
   return (D.ext||[]).filter(function(r){return isSplit(r)&&!r.se;}).map(function(r){
-    var owed=r.a-mine(r),g=got[r.id]||0;return {r:r,owed:owed,got:g,left:Math.max(0,owed-g),days:Math.floor((Date.now()-r.t)/864e5)};
+    var owed=r.a-mine(r)-covPart(r),g=got[r.id]||0;return {r:r,owed:owed,got:g,left:Math.max(0,owed-g),days:Math.floor((Date.now()-r.t)/864e5)};
   }).filter(function(o){return o.left>0.004;}).sort(function(a,b){return b.r.t-a.r.t;});
 }
 function owedHtml(){
@@ -1273,7 +1275,7 @@ function openLink(id){
         .catch(function(e){setLocal(id,function(z){z.sh=pSh;z.se=pSe;});x.link=prev;refreshSettledLocal();render();toast('Could not save: '+(e.message||e),true);});};});
   });
 }
-function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual&&!isCov(r))r.se=(got[r.id]||0)>=r.a-mine(r)-0.011;});}
+function refreshSettledLocal(){var got=received();(D.ext||[]).forEach(function(r){if(isSplit(r)&&!r.manual&&!isCov(r))r.se=(got[r.id]||0)>=r.a-mine(r)-covPart(r)-0.011;});}
 function owedNote(){
   var l=openSplits().filter(function(o){return o.days>=3;});if(!l.length)return '';
   var tot=0;l.forEach(function(o){tot+=o.left;});
@@ -2322,12 +2324,14 @@ function openSheet(id){
   var r=find(id); if(!r)return;
   state.sel=r;state.pick=r.c;state.apply=r.st==='guess';
   state.splitN=1;state.share='';state.cov=isSplit(r)?isCov(r):(PX().lc!==undefined?!!PX().lc:!!PX().n);   // a split bill shows what it really is; only a new split uses the last choice
-  if(isSplit(r)){state.splitN='c';state.share=Number(r.sh);for(var n=2;n<=6;n++)if(Math.abs(Math.round(r.a/n*100)/100-Number(r.sh))<0.011){state.splitN=n;break;}}
+  state.part=false;state.pcv='';
+  if(isSplit(r)){var mv=mine(r),pc0=covPart(r);state.splitN='c';state.share=mv;for(var n=2;n<=6;n++)if(Math.abs(Math.round(r.a/n*100)/100-mv)<0.011){state.splitN=n;break;}if(pc0>0){state.part=true;state.pcv=pc0;state.cov=false;}}
   drawSheet();
   $('#scrim').style.display='block';
   requestAnimationFrame(function(){requestAnimationFrame(function(){$('#sheet').classList.add('open');});});
 }
-function shareText(r){var v=shareVal(r);return v<r.a-0.004?'Your spending counts S$'+money(v)+'. '+(paxOn()&&state.cov?(received()[r.id]>0?'S$'+money(received()[r.id])+' was paid back. ':'')+'S$'+money(Math.max(0,r.a-v-(received()[r.id]||0)))+' is covered, not owed back.':'S$'+money(r.a-v)+' is owed back to you.')+' The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';}
+function pcvVal(r){if(!(paxPart()&&state.part))return 0;var v=shareVal(r);return Math.max(0,Math.min(Number(state.pcv)||0,r.a-v-0.01));}
+function shareText(r){var v=shareVal(r);if(paxPart()&&state.part&&v<r.a-0.004){var q=pcvVal(r);return 'Your spending counts S$'+money(v)+'. S$'+money(q)+' is covered for '+esc(paxName())+'. S$'+money(Math.max(0,r.a-v-q))+' is owed back to you. The card still shows S$'+money(r.a)+' for miles and the bill.';}return v<r.a-0.004?'Your spending counts S$'+money(v)+'. '+(paxOn()&&state.cov?(received()[r.id]>0?'S$'+money(received()[r.id])+' was paid back. ':'')+'S$'+money(Math.max(0,r.a-v-(received()[r.id]||0)))+' is covered, not owed back.':'S$'+money(r.a-v)+' is owed back to you.')+' The card still shows S$'+money(r.a)+' for miles and the bill.':'The full S$'+money(r.a)+' counts as your spending.';}
 function shareVal(r){if(state.splitN===1)return r.a;if(state.splitN==='c'){var v=Number(state.share);return (state.share===''||isNaN(v))?r.a:Math.min(r.a,Math.max(0,v));}return Math.round(r.a/state.splitN*100)/100;}
 function splitHtml(r){
   var opts=[1,2,3,4,5,6].map(function(n){return '<button class="schip'+(state.splitN===n?' on':'')+'" data-n="'+n+'">'+(n===1?'Not split':n+' ways')+'</button>';}).join('')+
@@ -2335,7 +2339,7 @@ function splitHtml(r){
   var v=shareVal(r);
   return '<h4>Split the bill</h4><div class="schips">'+opts+'</div>'+
     (state.splitN==='c'?'<label class="fld">My share (S$)<input id="shr" type="number" inputmode="decimal" step="0.01" value="'+esc(state.share)+'"></label>':'')+
-    (paxOn()&&v<r.a-0.004?'<h4 style="margin-top:14px">Who pays the rest?</h4><div class="schips"><button class="schip'+(state.cov?'':' on')+'" data-cov="0">'+'Others pay me back</button><button class="schip'+(state.cov?' on':'')+'" data-cov="1">I am covering it'+(PX().n?' (for '+esc(PX().n)+')':'')+'</button></div>':'')+
+    (paxOn()&&v<r.a-0.004?'<h4 style="margin-top:14px">Who pays the rest?</h4><div class="schips"><button class="schip'+(state.cov||state.part?'':' on')+'" data-cov="0">Others pay me back</button><button class="schip'+(state.cov?' on':'')+'" data-cov="1">I am covering it'+(PX().n?' (for '+esc(PX().n)+')':'')+'</button>'+(paxPart()?'<button class="schip'+(state.part?' on':'')+'" data-cov="2">I cover some, others pay the rest</button>':'')+'</div>'+(paxPart()&&state.part?'<label class="fld">Covered for '+esc(paxName())+' (S$)<input id="pcv" type="number" inputmode="decimal" step="0.01" value="'+esc(state.pcv)+'"></label>':''):'')+
     '<div class="fine" id="shtxt" style="margin:8px 0 0">'+shareText(r)+'</div>';
 }
 function drawSheet(){
@@ -2348,7 +2352,8 @@ function drawSheet(){
   $('#tog').onclick=function(){state.apply=!state.apply;drawSheet();};
   s.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){var n=b.dataset.n;state.splitN=n==='c'?'c':Number(n);if(n==='c'&&state.share==='')state.share=Math.round(r.a/2*100)/100;drawSheet();if(n==='c'){var i=$('#shr');i.focus();}};});
   var shr=$('#shr');if(shr)shr.oninput=function(){state.share=shr.value;$('#shtxt').textContent=shareText(r);};
-  s.querySelectorAll('[data-cov]').forEach(function(b){b.onclick=function(){state.cov=b.dataset.cov==='1';drawSheet();};});
+  s.querySelectorAll('[data-cov]').forEach(function(b){b.onclick=function(){var m=b.dataset.cov;state.cov=m==='1';state.part=m==='2';if(state.part&&state.pcv===''){var v0=shareVal(r);state.pcv=typeof state.splitN==='number'?Math.round(r.a/state.splitN*100)/100:Math.round((r.a-v0)/2*100)/100;}drawSheet();};});
+  var pcv=$('#pcv');if(pcv)pcv.oninput=function(){state.pcv=pcv.value;$('#shtxt').textContent=shareText(r);};
   $('#save').onclick=save; $('#del').onclick=del;
 }
 function openCustom(html,wireFn){var s=$('#sheet');s.innerHTML='<div class="grab"></div>'+html;s.scrollTop=0;wireFn(s);$('#scrim').style.display='block';requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.add('open');});});}
@@ -2366,18 +2371,20 @@ function restore(s){var o=JSON.parse(s);D.rows=o[0];D.review=o[1];D.ext=o[2];}
 function setLocal(id,fn){[D.rows,D.review,D.ext||[]].forEach(function(a){a.forEach(function(z){if(z.id===id)fn(z);});});}
 function save(){
   var r=state.sel,cat=state.pick,apply=state.apply;
-  var v=shareVal(r),newSh=v<r.a-0.004?v:null,oldSh=isSplit(r)?Number(r.sh):null;
-  var wantCov=paxOn()&&newSh!=null&&!!state.cov,wasCov=isCov(r);
-  if(newSh!==oldSh||wantCov!==wasCov){
-    var prevSh=r.sh,prevSe=r.se,pp=PX(),prevC=pp.c.slice();
+  var v=shareVal(r),q=(v<r.a-0.004)?Math.round(pcvVal(r)*100)/100:0,sent=Math.round((v+q)*100)/100,newSh=v<r.a-0.004?sent:null,oldSh=isSplit(r)?Number(r.sh):null;
+  var wantCov=paxOn()&&newSh!=null&&!!state.cov&&!q,wasCov=isCov(r),oldQ=covPart(r);
+  if(newSh!==oldSh||wantCov!==wasCov||q!==oldQ){
+    var prevSh=r.sh,prevSe=r.se,pp=PX(),prevC=pp.c.slice(),prevPc=JSON.stringify(pp.pc);
+    if(q>0)pp.pc[r.id]=q;else delete pp.pc[r.id];
+    if(q!==oldQ||wantCov!==wasCov){if(pp.a.indexOf(r.id)<0)pp.a.push(r.id);paxSave();}
     setLocal(r.id,function(z){z.sh=newSh;if(newSh==null)z.se=false;else if(paxOn()){z.se=wantCov;z.manual=wantCov;}});
     if(wantCov){if(pp.c.indexOf(r.id)<0)pp.c.push(r.id);}else pp.c=pp.c.filter(function(x){return x!==r.id;});
     if(paxOn()&&(wantCov||wasCov)){if(pp.a.indexOf(r.id)<0)pp.a.push(r.id);pp.lc=wantCov;paxSave();}
     post({action:'split',id:r.id,share:newSh==null?'':newSh}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'Server said no');
       return (paxOn()&&newSh!=null&&wantCov!==wasCov)?post({action:'settle',id:r.id,settled:wantCov}):res;})
-    .catch(function(e){setLocal(r.id,function(z){z.sh=prevSh;z.se=prevSe;});pp.c=prevC;render();toast('Could not save the split: '+(e.message||e),true);});
+    .catch(function(e){setLocal(r.id,function(z){z.sh=prevSh;z.se=prevSe;});pp.c=prevC;pp.pc=JSON.parse(prevPc);render();toast('Could not save the split: '+(e.message||e),true);});
   }
-  if(cat===r.c&&!apply){closeSheet();render();toast(newSh!==oldSh||wantCov!==wasCov?(newSh==null?'Split removed':'Split saved'):'No changes');return;}
+  if(cat===r.c&&!apply){closeSheet();render();toast(newSh!==oldSh||wantCov!==wasCov||q!==oldQ?(newSh==null?'Split removed':'Split saved'):'No changes');return;}
   var ids=[r.id]; if(apply){var k=sameKey(r.m);D.rows.concat(D.review).forEach(function(z){if(sameKey(z.m)===k&&ids.indexOf(z.id)<0)ids.push(z.id);});}
   var snap=snapshot();
   applyLocal(ids,cat);closeSheet();render();
@@ -2411,11 +2418,11 @@ else{render();maybeIntro();}
 <script>
 (function(){
 var app=document.getElementById('app'), cur=0, last=0, c=null;
-var APP_VERSION='2027.01.01-1614'; window.APP_VERSION=APP_VERSION;
+var APP_VERSION='2027.01.02-1654'; window.APP_VERSION=APP_VERSION;
 // Phones may keep an old copy of this page; check for a newer one and reload once if found.
 function selfUpdate(){
   fetch('./index.html?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
-    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2027.01.01-1614')return;
+    var m=t.match(/APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||m[1]==='2027.01.02-1654')return;
     try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1]);}catch(e){}
     location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);
   }).catch(function(){});
